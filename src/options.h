@@ -88,15 +88,15 @@ enum tidy_test {
  * @sa opt_verbose_parse()
  */
 enum tidy_verbose {
-  TIDY_VERBOSE_NONE,                            ///< Don't be verbose.
-  TIDY_VERBOSE_ARGS                 = 1 << 0,   ///< Command-line arguments.
-  TIDY_VERBOSE_CONFIG_FILES         = 1 << 1,   ///< Configuration files.
-  TIDY_VERBOSE_CONFIG_SYMBOLS       = 1 << 2,   ///< Configuration symbols.
-  TIDY_VERBOSE_CURSORS              = 1 << 3,   ///< Libclang cursors.
-  TIDY_VERBOSE_DIRECTORY            = 1 << 4,   ///< Changing directory.
-  TIDY_VERBOSE_SRC_FILE_PATH        = 1 << 5,   ///< Print source file path?
-  TIDY_VERBOSE_STATISTICS           = 1 << 6,   ///< Print statistics?
-  TIDY_VERBOSE_SYMBOLS              = 1 << 7,   ///< Symbols referenced.
+  TIDY_VERBOSE_NONE           = 0,      ///< Don't be verbose.
+  TIDY_VERBOSE_ARGS           = 1 << 0, ///< Command-line arguments.
+  TIDY_VERBOSE_CFG_FILES      = 1 << 1, ///< Configuration files.
+  TIDY_VERBOSE_CFG_SYMBOLS    = 1 << 2, ///< Configuration symbols.
+  TIDY_VERBOSE_CURSORS        = 1 << 3, ///< Libclang cursors.
+  TIDY_VERBOSE_DIRECTORY      = 1 << 4, ///< Changing directory.
+  TIDY_VERBOSE_SRC_FILE_PATH  = 1 << 5, ///< Print source file path?
+  TIDY_VERBOSE_STATISTICS     = 1 << 6, ///< Print statistics?
+  TIDY_VERBOSE_SYMBOLS        = 1 << 7, ///< Symbols referenced.
 };
 
 ////////// typedefs ///////////////////////////////////////////////////////////
@@ -112,14 +112,14 @@ extern bool         opt_config_layers;  ///< Do configuration file layering?
 extern char const  *opt_config_path;    ///< Configuration file path.
 extern bool         opt_debug;          ///< Print debugging output?
 extern tidy_error   opt_error;          ///< When to exit with non-zero.
-extern config_bool  opt_ignore_cxx_copy_assigns; ///< Ignore copy assignments?
-extern config_bool  opt_ignore_cxx_copy_ctors;   ///< Ignore copy constructors?
-extern config_bool  opt_ignore_cxx_move_assigns; ///< Ignore move assignments?
-extern config_bool  opt_ignore_cxx_move_ctors;   ///< Ignore move constructors?
-extern config_bool  opt_ignore_extern;  ///< Ignore external linkage?
-extern config_bool  opt_ignore_forward; ///< Ignore forward declarations?
-extern config_bool  opt_ignore_undefined; ///< Ignore undefined symbols?
-extern config_bool  opt_ignore_unused;  ///< Ignore unused symbols?
+extern cfg_bool     opt_ignore_cxx_copy_assigns; ///< Ignore copy assignments?
+extern cfg_bool     opt_ignore_cxx_copy_ctors;   ///< Ignore copy constructors?
+extern cfg_bool     opt_ignore_cxx_move_assigns; ///< Ignore move assignments?
+extern cfg_bool     opt_ignore_cxx_move_ctors;   ///< Ignore move constructors?
+extern cfg_bool     opt_ignore_extern;  ///< Ignore external linkage?
+extern cfg_bool     opt_ignore_forward; ///< Ignore forward declarations?
+extern cfg_bool     opt_ignore_undefined; ///< Ignore undefined symbols?
+extern cfg_bool     opt_ignore_unused;  ///< Ignore unused symbols?
 extern bool         opt_read_config;    ///< Read configuration file?
 extern tidy_test    opt_test;           ///< Is **symbol-tidy** under test?
 extern tidy_verbose opt_verbose;        ///< Print verbose output?

@@ -101,7 +101,7 @@ static void include_visitor( CXFile included_file,
   path_cs = path_no_dot_slash( path_cs );
   if ( STRNCMPLIT( path_cs, "../" ) == 0 )
     goto skip;
-  if ( config_path_is_ignored( path_cs ) )
+  if ( cfg_path_is_ignored( path_cs ) )
     goto skip;
   if ( !source_path_add( path_cs ) )
     goto skip;
@@ -378,7 +378,7 @@ void source_parse( symbols_visit_data *svd ) {
 
 bool source_path_add( char const *path ) {
   assert( path != NULL );
-  if ( config_path_is_ignored( path ) )
+  if ( cfg_path_is_ignored( path ) )
     return false;
   path = path_no_dot_slash( path );
   ht_insert_rv_t const hti = ht_table_insert(

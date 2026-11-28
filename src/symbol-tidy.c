@@ -186,7 +186,7 @@ int main( int argc, char const *argv[] ) {
   cli_options_init( argc, argv, &sources );
   colors_init();
   if ( opt_read_config )
-    config_init();
+    cfg_init();
   sources_init();
   symbols_init();
 

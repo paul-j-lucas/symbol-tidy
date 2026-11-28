@@ -57,14 +57,14 @@ bool          opt_config_layers = true;
 char const   *opt_config_path;
 bool          opt_debug;
 tidy_error    opt_error;
-config_bool   opt_ignore_cxx_copy_assigns;
-config_bool   opt_ignore_cxx_copy_ctors;
-config_bool   opt_ignore_cxx_move_assigns;
-config_bool   opt_ignore_cxx_move_ctors;
-config_bool   opt_ignore_extern;
-config_bool   opt_ignore_forward;
-config_bool   opt_ignore_undefined;
-config_bool   opt_ignore_unused;
+cfg_bool      opt_ignore_cxx_copy_assigns;
+cfg_bool      opt_ignore_cxx_copy_ctors;
+cfg_bool      opt_ignore_cxx_move_assigns;
+cfg_bool      opt_ignore_cxx_move_ctors;
+cfg_bool      opt_ignore_extern;
+cfg_bool      opt_ignore_forward;
+cfg_bool      opt_ignore_undefined;
+cfg_bool      opt_ignore_unused;
 bool          opt_read_config = true;
 tidy_test     opt_test;
 tidy_verbose  opt_verbose;
@@ -190,7 +190,7 @@ bool opt_verbose_parse( char const *verbose_format ) {
         // LCOV_EXCL_STOP
       case 'c':
         // LCOV_EXCL_START: config. files are printed as absolute paths.
-        verbose |= TIDY_VERBOSE_CONFIG_FILES;
+        verbose |= TIDY_VERBOSE_CFG_FILES;
         break;
         // LCOV_EXCL_STOP
       case 'C':
@@ -211,7 +211,7 @@ bool opt_verbose_parse( char const *verbose_format ) {
         // LCOV_EXCL_START: even though a symbol specifies a fixed set of
         // headers it's declared it, an actual dump is the subset of those
         // headers that are actually used.
-        verbose |= TIDY_VERBOSE_CONFIG_SYMBOLS;
+        verbose |= TIDY_VERBOSE_CFG_SYMBOLS;
         break;
         // LCOV_EXCL_STOP
       case 'z':
@@ -227,27 +227,27 @@ bool opt_verbose_parse( char const *verbose_format ) {
 }
 
 static void options_cleanup( void ) {
-  config_bool_cleanup( &opt_ignore_cxx_copy_assigns );
-  config_bool_cleanup( &opt_ignore_cxx_copy_ctors );
-  config_bool_cleanup( &opt_ignore_cxx_move_assigns );
-  config_bool_cleanup( &opt_ignore_cxx_move_ctors );
-  config_bool_cleanup( &opt_ignore_extern );
-  config_bool_cleanup( &opt_ignore_forward );
-  config_bool_cleanup( &opt_ignore_undefined );
-  config_bool_cleanup( &opt_ignore_unused );
+  cfg_bool_cleanup( &opt_ignore_cxx_copy_assigns );
+  cfg_bool_cleanup( &opt_ignore_cxx_copy_ctors );
+  cfg_bool_cleanup( &opt_ignore_cxx_move_assigns );
+  cfg_bool_cleanup( &opt_ignore_cxx_move_ctors );
+  cfg_bool_cleanup( &opt_ignore_extern );
+  cfg_bool_cleanup( &opt_ignore_forward );
+  cfg_bool_cleanup( &opt_ignore_undefined );
+  cfg_bool_cleanup( &opt_ignore_unused );
 }
 
 void options_init( void ) {
   ASSERT_RUN_ONCE();
 
-  config_bool_init( &opt_ignore_cxx_copy_assigns );
-  config_bool_init( &opt_ignore_cxx_copy_ctors );
-  config_bool_init( &opt_ignore_cxx_move_assigns );
-  config_bool_init( &opt_ignore_cxx_move_ctors );
-  config_bool_init( &opt_ignore_extern );
-  config_bool_init( &opt_ignore_forward );
-  config_bool_init( &opt_ignore_undefined );
-  config_bool_init( &opt_ignore_unused );
+  cfg_bool_init( &opt_ignore_cxx_copy_assigns );
+  cfg_bool_init( &opt_ignore_cxx_copy_ctors );
+  cfg_bool_init( &opt_ignore_cxx_move_assigns );
+  cfg_bool_init( &opt_ignore_cxx_move_ctors );
+  cfg_bool_init( &opt_ignore_extern );
+  cfg_bool_init( &opt_ignore_forward );
+  cfg_bool_init( &opt_ignore_undefined );
+  cfg_bool_init( &opt_ignore_unused );
 
   ATEXIT( &options_cleanup );
 }

@@ -47,7 +47,7 @@
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct config_bool config_bool;
+typedef struct cfg_bool cfg_bool;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -56,7 +56,7 @@ typedef struct config_bool config_bool;
  *
  * @remarks
  * @parblock
- * A `config_bool` is like a built-in `bool` except it can have per-string
+ * A `cfg_bool` is like a built-in `bool` except it can have per-string
  * constraint (file or symbol) overrides.  For example, a configuration file
  * that contains:
  *
@@ -70,7 +70,7 @@ typedef struct config_bool config_bool;
  * `my_class`, it's `false`.
  * @endparblock
  */
-struct config_bool {
+struct cfg_bool {
   bool          global_value;           // The global value.
   hash_table_t  bool_constraint_set;    // Contraint-specific value(s).
 };
@@ -78,40 +78,40 @@ struct config_bool {
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
- * Cleans-up a config_bool.
+ * Cleans-up a cfg_bool.
  *
- * @param cb The config_bool to clean-up.  If NULL, does nothing.
+ * @param cb The cfg_bool to clean-up.  If NULL, does nothing.
  *
- * @sa config_bool_init()
+ * @sa cfg_bool_init()
  */
-void config_bool_cleanup( config_bool *cb );
+void cfg_bool_cleanup( cfg_bool *cb );
 
 /**
- * Gets the value of a config_bool.
+ * Gets the value of a cfg_bool.
  *
- * @param cb The config_bool to get the value of.
+ * @param cb The cfg_bool to get the value of.
  * @param constraint The constraint, if any, to get the value for.
  * @return Returns the Boolean value for \a constraint, if any, or the global
  * value, if not.
  */
 NODISCARD
-bool config_bool_get( config_bool *cb, char const *constraint );
+bool cfg_bool_get( cfg_bool *cb, char const *constraint );
 
 /**
- * Initializes a config_bool.
+ * Initializes a cfg_bool.
  *
- * @param cb The config_bool to initialize.
+ * @param cb The cfg_bool to initialize.
  *
- * @sa config_bool_cleanup()
+ * @sa cfg_bool_cleanup()
  */
-void config_bool_init( config_bool *cb );
+void cfg_bool_init( cfg_bool *cb );
 
 /**
  * Reads an **symbol-tidy** configuration file, if any.
  *
  * @note This function must be called at most once.
  */
-void config_init( void );
+void cfg_init( void );
 
 /**
  * Gets whether \a path should be ignored.
@@ -120,7 +120,7 @@ void config_init( void );
  * @return Returns `true` only if \a path should be ignored.
  */
 NODISCARD
-bool config_path_is_ignored( char const *path );
+bool cfg_path_is_ignored( char const *path );
 
 /**
  * Gets whether \a sym_name should be ignored.
@@ -130,7 +130,7 @@ bool config_path_is_ignored( char const *path );
  * @return Returns `true` only if \a sym_name should be ignored.
  */
 NODISCARD
-bool config_symbol_is_ignored( char const *sym_name, char const *sym_path );
+bool cfg_symbol_is_ignored( char const *sym_name, char const *sym_path );
 
 /**
  * Gets whether \a sym_name is a root symbol.
@@ -140,7 +140,7 @@ bool config_symbol_is_ignored( char const *sym_name, char const *sym_path );
  * @return Returns `true` only if \a sym_name is a root symbol.
  */
 NODISCARD
-bool config_symbol_is_root( char const *sym_name, char const *sym_path );
+bool cfg_symbol_is_root( char const *sym_name, char const *sym_path );
 
 ///////////////////////////////////////////////////////////////////////////////
 
