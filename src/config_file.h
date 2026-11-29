@@ -107,7 +107,7 @@ bool cfg_bool_get( cfg_bool *cb, char const *constraint );
 void cfg_bool_init( cfg_bool *cb );
 
 /**
- * Reads an **symbol-tidy** configuration file, if any.
+ * Reads a **symbol-tidy** configuration file, if any.
  *
  * @note This function must be called at most once.
  */
