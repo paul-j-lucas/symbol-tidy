@@ -1,5 +1,11 @@
 2026-11-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * config_file.c: Added asserts.
+   * cxx_util.c: Simplification.
+   * man/man1/symbol-tidy.1: Removed ignore-as-argument; added ignore-paths.
+   * man/man1/symbol-tidy.1, config_file.c, options.h, symbol.c,
+     home/.config/symbol-tidy/config.toml,
+     xdg_config_home/symbol-tidy/config.toml: s/-unneeded//
    * symbol-tidy.toml, verbose.c, verbose.h: Added verbose_print_type().
    * type_ctors_param-deep.cpp, type_ctors_param.out, type_ctors_param.test:
      Another cxx_type_ctors_param test.
