@@ -28,11 +28,6 @@ root-symbols-from = [
   "strbuf.h"
 ]
 
-[cli_options.c]
-ignore-symbols = [
-  "PUT_CONFIG_OPT"
-]
-
 [cli_options.h]
 ignore-symbols = [
   "OPT_COLOR",
@@ -73,9 +68,9 @@ ignore-symbols = [
   "SGR_FG_YELLOW",
 ]
 
-[strbuf.h]
+[print.c]
 ignore-symbols = [
-  "strbuf_sepsn_puts"
+  "PUT_CONFIG_OPT"
 ]
 
 [util.h]
