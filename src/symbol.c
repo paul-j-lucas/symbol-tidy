@@ -96,7 +96,7 @@ struct tidy_header {
 
 NODISCARD
 static bool cursor_is_explicit_config_root( CXCursor, char const* ),
-            cursor_is_ignored( CXCursor );
+            cursor_is_ignored( CXCursor, tidy_ignore );
 
 static void symbol_add_def( tidy_symbol*, CXSourceLocation,
                             symbols_visit_data const* );
@@ -206,7 +206,7 @@ static bool cursor_in_ignored_class( CXCursor cursor ) {
       break;
 
     if ( (tidy_Cursor_isClassDecl( scope_csr ) || kind == CXCursor_EnumDecl) &&
-         cursor_is_ignored( scope_csr ) ) {
+         cursor_is_ignored( scope_csr, TIDY_IGNORE_ALL ) ) {
       return true;
     }
 
@@ -308,68 +308,54 @@ static bool cursor_is_definition( CXCursor cursor ) {
  * Gets whether \a sym_csr should be excluded from the global set.
  *
  * @param sym_csr The symbol's cursor to check.
- * @param sym_file The cursor's file.
  * @param sym_name The scoped name of \a sym_csr.
+ * @param sym_path The cursor's file.
  * @return Returns `true` only if \a sym_csr is excluded.
  */
 NODISCARD
-static bool cursor_is_excluded( CXCursor sym_csr, CXFile sym_file,
-                                char const *sym_name ) {
+static bool cursor_is_excluded( CXCursor sym_csr, char const *sym_name,
+                                char const *sym_path ) {
   assert( sym_name != NULL );
+  assert( sym_path != NULL );
 
-  CXString const    sym_path_cxs = clang_getFileName( sym_file );
-  char const *const sym_path_cs = clang_getCString( sym_path_cxs );
-  bool const ignored = cfg_symbol_is_ignored( sym_name, sym_path_cs );
-  clang_disposeString( sym_path_cxs );
+  if ( cfg_symbol_is_ignored( TIDY_IGNORE_ALL, sym_name, sym_path ) )
+    return true;
 
   char                   *cls_name = NULL;
   bool                    is_excluded = false;
-  CXCursor const          parent_csr = clang_getCursorSemanticParent( sym_csr );
-  enum CXCursorKind const sym_kind = clang_getCursorKind( sym_csr );
+  enum CXCursorKind const kind = clang_getCursorKind( sym_csr );
+  CXCursor                parent_csr;
 
-  switch ( sym_kind ) {
-    case CXCursor_ClassDecl:
-    case CXCursor_ClassTemplate:
-    case CXCursor_ClassTemplatePartialSpecialization:
-    case CXCursor_EnumConstantDecl:
-    case CXCursor_EnumDecl:
-    case CXCursor_FieldDecl:
-    case CXCursor_FunctionDecl:
-    case CXCursor_MacroDefinition:
-    case CXCursor_ParmDecl:
-    case CXCursor_StructDecl:
-    case CXCursor_TypeAliasDecl:
-    case CXCursor_TypedefDecl:
-    case CXCursor_UnionDecl:
-    case CXCursor_VarDecl:
-      is_excluded = ignored;
-      break;
-
+  switch ( kind ) {
     case CXCursor_Constructor:
+      parent_csr = clang_getCursorSemanticParent( sym_csr );
       cls_name = tidy_Cursor_getScopedSpelling( parent_csr );
       if ( clang_CXXConstructor_isCopyConstructor( sym_csr ) &&
-           cfg_bool_get( &opt_ignore_cxx_copy_ctors, cls_name ) ) {
+           cfg_symbol_is_ignored( TIDY_IGNORE_CXX_COPY_CTOR, cls_name,
+                                  sym_path ) ) {
         is_excluded = true;
       }
       if ( clang_CXXConstructor_isMoveConstructor( sym_csr ) &&
-           cfg_bool_get( &opt_ignore_cxx_move_ctors, cls_name ) ) {
+           cfg_symbol_is_ignored( TIDY_IGNORE_CXX_MOVE_CTOR, cls_name,
+                                  sym_path ) ) {
         is_excluded = true;
       }
       break;
 
     case CXCursor_CXXMethod:
-      if ( ignored ) {
-        is_excluded = true;
-        break;
-      }
+      parent_csr = clang_getCursorSemanticParent( sym_csr );
       cls_name = tidy_Cursor_getScopedSpelling( parent_csr );
       if ( clang_CXXMethod_isCopyAssignmentOperator( sym_csr ) ) {
-        if ( cfg_bool_get( &opt_ignore_cxx_copy_assigns, cls_name ) )
+        if ( cfg_symbol_is_ignored( TIDY_IGNORE_CXX_COPY_ASSIGN,
+                                    cls_name, sym_path ) ) {
           is_excluded = true;
+        }
       }
       else if ( clang_CXXMethod_isMoveAssignmentOperator( sym_csr ) ) {
-        if ( cfg_bool_get( &opt_ignore_cxx_move_assigns, cls_name ) )
+        if ( cfg_symbol_is_ignored( TIDY_IGNORE_CXX_MOVE_ASSIGN,
+                                    cls_name, sym_path ) ) {
           is_excluded = true;
+        }
       }
       break;
 
@@ -379,7 +365,8 @@ static bool cursor_is_excluded( CXCursor sym_csr, CXFile sym_file,
       // excluded even if re-opened in user code.
       //
       sym_csr = clang_getCanonicalCursor( sym_csr );
-      return tidy_Cursor_isInSystemHeader( sym_csr );
+      is_excluded = tidy_Cursor_isInSystemHeader( sym_csr );
+      break;
 
     default:
       /* suppress warning */;
@@ -420,10 +407,12 @@ static bool cursor_is_explicit_config_root( CXCursor sym_csr,
  * Gets whether \a cursor should be ignored.
  *
  * @param cursor The cursor to check.
- * @return Returns `true` only if \a cursor should be ignored.
+ * @param ignore That \a cursor should be ignored with respect to.
+ * @return Returns `true` only if \a cursor should be ignored with respect to
+ * \a ignore.
  */
 NODISCARD
-static bool cursor_is_ignored( CXCursor cursor ) {
+static bool cursor_is_ignored( CXCursor cursor, tidy_ignore ignore ) {
   CXFile const file = tidy_getCursorLocation_File( cursor );
   if ( unlikely( file == NULL ) )
     return false;                       // LCOV_EXCL_LINE
@@ -433,7 +422,7 @@ static bool cursor_is_ignored( CXCursor cursor ) {
   if ( !null_or_empty( name ) ) {
     CXString const    path_cxs = clang_getFileName( file );
     char const *const path_cs = clang_getCString( path_cxs );
-    is_ignored = cfg_symbol_is_ignored( name, path_cs );
+    is_ignored = cfg_symbol_is_ignored( ignore, name, path_cs );
     clang_disposeString( path_cxs );
   }
 
@@ -704,23 +693,6 @@ static char* dup_if_source_path( CXFile file ) {
 }
 
 /**
- * Gets whether symbols declared in \a file are exempt from being reported as
- * unused, either globally or for \a file specifically via `opt_ignore_unused`.
- *
- * @param file The file in which a symbol is declared.
- * @return Returns `true` only if unused symbols declared in \a file are not to
- * be reported.
- */
-NODISCARD
-static bool file_ignores_unused( CXFile file ) {
-  CXString const    path_cxs = clang_getFileName( file );
-  char const *const path_cs = path_no_dot_slash( clang_getCString( path_cxs ) );
-  bool const        is_ignored = cfg_bool_get( &opt_ignore_unused, path_cs );
-  clang_disposeString( path_cxs );
-  return is_ignored;
-}
-
-/**
  * Gets whether the file for a top-level cursor can be skipped because it was
  * already visted for an earlier translation unit of the same language.
  *
@@ -810,8 +782,10 @@ static ht_hash_val_t header_hash( tidy_header const *hdr ) {
  * @param tloc The tidy_loc to clean up.  If NULL, does nothing.
  */
 static void loc_cleanup( tidy_loc *tloc ) {
-  if ( tloc != NULL )
+  if ( tloc != NULL ) {
     FREE( tloc->path );
+    *tloc = (tidy_loc){ 0 };
+  }
 }
 
 /**
@@ -1181,10 +1155,18 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_loc,
   assert( sym != NULL );
 
   CXFile    ref_file, def_file;
-  unsigned  def_line, def_col;
+  unsigned  ref_line, ref_col, def_line, def_col;
+
+  //
+  // Start from an empty location.  If we return early below (e.g., the
+  // definition isn't in a source file), a path left over from an earlier
+  // source must not stay paired with a different line and column; an empty
+  // location (NULL path, line 0) is what makes the symbol dead.
+  //
+  loc_cleanup( &sym->def_loc );
 
   clang_getExpansionLocation(
-    sym_loc, &ref_file, &sym->def_loc.line, &sym->def_loc.col, /*offset=*/NULL
+    sym_loc, &ref_file, &ref_line, &ref_col, /*offset=*/NULL
   );
   if ( unlikely( ref_file == NULL ) )
     return;                             // LCOV_EXCL_LINE
@@ -1201,8 +1183,8 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_loc,
 
   bool const is_defined_in_macro =
     !clang_File_isEqual( def_file, ref_file ) ||
-    def_line != sym->def_loc.line ||
-    def_col  != sym->def_loc.col;
+    def_line != ref_line ||
+    def_col  != ref_col;
 
   char *macro_path = NULL;
 
@@ -1212,8 +1194,11 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_loc,
       goto skip;                        // LCOV_EXCL_LINE
   }
 
-  loc_cleanup( &sym->def_loc );
-  sym->def_loc.path = str_move( &ref_path );
+  sym->def_loc = (tidy_loc){
+    .path = str_move( &ref_path ),
+    .line = ref_line,
+    .col  = ref_col
+  };
 
   if ( is_defined_in_macro ) {
     loc_cleanup( &sym->macro.spelling_loc );
@@ -1365,12 +1350,7 @@ static bool symbol_ignores_forwards( tidy_symbol const *sym, CXCursor sym_csr,
   if ( unlikely( tidy_Cursor_isInvalid( sym_csr ) ) )
     return false;                       // LCOV_EXCL_LINE
 
-  char *const name = tidy_Cursor_getScopedSpelling( sym_csr );
-  if ( unlikely( name == NULL ) )
-    return false;                       // LCOV_EXCL_LINE
-  bool const is_ignored = cfg_bool_get( &opt_ignore_forward, name );
-  free( name );
-  return is_ignored;
+  return cursor_is_ignored( sym_csr, TIDY_IGNORE_FORWARD );
 }
 
 /**
@@ -1806,8 +1786,18 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
         sym->is_defined = true;
         if ( sym->parent_sym == NULL )
           sym->parent_sym = svd->curr_sym;
+        //
+        // If symbol_add_def() couldn't record a path (the definition isn't in
+        // a source file), there's no path to look up, and passing NULL would
+        // make cfg_symbol_is_ignored() match a constraint for any path. Such
+        // a definition can't be in the main file, so symbol_check_int_link()
+        // would just record def_tsid and return; call it without the lookup.
+        //
+        char const *const def_path = sym->def_loc.path;
         if ( !svd->ignore_extern &&
-             !cfg_bool_get( &opt_ignore_extern, sym->name ) ) {
+             (def_path == NULL ||
+              !cfg_symbol_is_ignored( TIDY_IGNORE_EXTERN, sym->name,
+                                      def_path )) ) {
           symbol_check_int_link( sym, cursor, sym_loc, svd );
         }
         cursor_visit_def( cursor, sym, svd );
@@ -2389,9 +2379,15 @@ void svd_init( symbols_visit_data *svd, tidy_source *source ) {
 
   *svd = (symbols_visit_data){
     .source = source,
-    .ignore_extern = cfg_bool_get( &opt_ignore_extern, source->path ),
-    .ignore_forward = cfg_bool_get( &opt_ignore_forward, source->path ),
-    .ignore_undefined = cfg_bool_get( &opt_ignore_undefined, source->path ),
+    .ignore_extern =
+      cfg_symbol_is_ignored( TIDY_IGNORE_EXTERN,
+                             /*sym_name=*/NULL, source->path ),
+    .ignore_forward =
+      cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD,
+                             /*sym_name=*/NULL, source->path ),
+    .ignore_undefined =
+      cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED,
+                             /*sym_name=*/NULL, source->path ),
     .cxx_constructor = {
       .ctor_csr = clang_getNullCursor()
     },
@@ -2433,9 +2429,11 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   if ( sym_name == NULL )
     return NULL;
 
-  tidy_symbol *sym = NULL;
+  tidy_symbol      *sym = NULL;
+  CXString const    sym_path_cxs = clang_getFileName( sym_file );
+  char const *const sym_path = clang_getCString( sym_path_cxs );
 
-  if ( cursor_is_excluded( sym_csr, sym_file, sym_name ) )
+  if ( cursor_is_excluded( sym_csr, sym_name, sym_path ) )
     goto skip;
 
   char *key = tidy_getCursorUSR( sym_csr );
@@ -2482,7 +2480,7 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   // (Ignoring them for the source being visited is checked separately via
   // svd->ignore_forward.)
   //
-  if ( cfg_bool_get( &opt_ignore_forward, sym->name ) )
+  if ( cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD, sym->name, sym_path ) )
     sym->ignore_forward = true;
 
   //
@@ -2491,10 +2489,8 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   // is done only when the symbol is first added, the result doesn't depend on
   // the order of sources either.
   //
-  if ( cfg_bool_get( &opt_ignore_unused, sym->name ) ||
-       file_ignores_unused( sym_file ) ) {
+  if ( cfg_symbol_is_ignored( TIDY_IGNORE_UNUSED, sym->name, sym_path ) )
     sym->ignore_unused = true;
-  }
 
   //
   // If the symbol's name is "main", we have to mark it as a root since nothing
@@ -2543,12 +2539,13 @@ done:
   //
   if ( !sym->is_defined && sym->dec_loc.path == NULL &&
        !svd->ignore_undefined &&
-       !cfg_bool_get( &opt_ignore_undefined, sym->name ) ) {
+       !cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED, sym->name, sym_path ) ) {
     sym->dec_loc = loc_from_SourceLocation( sym_loc );
   }
 
 skip:
   free( sym_name );
+  clang_disposeString( sym_path_cxs );
   return sym;
 }
 

@@ -52,6 +52,7 @@
 # include <pwd.h>                       /* for getpwuid() */
 #endif /* HAVE_PWD_H */
 #include <stdbool.h>                    /* for uint64_t */
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>                     /* for getenv(), ... */
 #include <string.h>
@@ -66,6 +67,19 @@
  */
 
 ////////// macros /////////////////////////////////////////////////////////////
+
+/**
+ * A prefix for a symbol name to mean "in any C++ scope."
+ */
+#define ANY_CXX_SCOPE_PREFIX      "*::"
+
+/**
+ * The maximum number of configuration file layers.
+ *
+ * @sa cfg_file_find()
+ * @sa cfg_read_files()
+ */
+#define CFG_LAYER_MAX             4
 
 /**
  * The name of the **symbol-tidy** table.
@@ -97,12 +111,12 @@ enum cfg_table_kind {
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct  bool_constraint   bool_constraint;
 typedef enum    cfg_opts          cfg_opts;
 typedef struct  cfg_key           cfg_key;
 typedef struct  cfg_parse_fn_args cfg_parse_fn_args;
 typedef enum    cfg_table_kind    cfg_table_kind;
-typedef struct  ignore_symbol     ignore_symbol;
+typedef struct  ignore_path       ignore_path;
+typedef struct  ignore_spec       ignore_spec;
 typedef struct  root_symbol       root_symbol;
 
 /**
@@ -118,41 +132,6 @@ typedef void (*cfg_parse_fn)( cfg_parse_fn_args const *cfg );
 ////////// structs ////////////////////////////////////////////////////////////
 
 /**
- * A Boolean value plus a possible constraint to make it constraint-specific.
- */
-struct bool_constraint {
-  /**
-   * The constraint, if any.
-   *
-   * @remarks
-   * @parblock
-   * A constraint can be any string that's interpreted however the user wants,
-   * e.g.:
-   *
-   *  + A path so \ref value applies only for that path; or:
-   *  + A symbol's name so \ref value applies only to that symbol.
-   *
-   * @endparblock
-   *
-   * @note
-   * @parblock
-   * This member _must_ be declared first since both comparison and hash
-   * functions rely on C11 §6.7.2.1¶15:
-   *
-   * > Within a structure object, the ... members ... have addresses that
-   * > increase in the order in which they are declared. A pointer to a
-   * > structure object ... points to its initial member ... and vice versa.
-   * > There may be unnamed padding within a structure object, but not at its
-   * > beginning.
-   *
-   * @endparblock
-   */
-  char const *constraint;
-
-  bool        value;                    ///< The Boolean value.
-};
-
-/**
  * Configuration key (in a table).
  */
 struct cfg_key {
@@ -166,6 +145,7 @@ struct cfg_key {
  */
 struct cfg_parse_fn_args {
   char const       *cfg_path;           ///< Configuration file path.
+  unsigned          layer_id;           ///< Current configuration file layer.
   toml_table const *table;              ///< Current table.
   cfg_table_kind    table_kind;         ///< Current table kind.
   toml_key const   *key;                ///< Current key.
@@ -173,11 +153,11 @@ struct cfg_parse_fn_args {
 };
 
 /**
- * A symbol to ignore set via the `ignore-symbols` key.
+ * A path to ignore.
  */
-struct ignore_symbol {
+struct ignore_path {
   /**
-   * The symbol's name.
+   * The path to ignore.
    *
    * @note
    * @parblock
@@ -192,27 +172,55 @@ struct ignore_symbol {
    *
    * @endparblock
    */
-  char const *name;
+  char const *path;
 
-  char const *path;                     ///< Symbol path; if NULL, any path.
-  bool        in_any_cxx_scope;         ///< Match \ref name in any C++ scope?
+  unsigned    last_mod_layer_id;        ///< Last modified configuration layer.
+};
+
+/**
+ * An ignore specification, i.e., what to ignore.
+ *
+ * @remarks
+ * @parblock
+ * An instance of this is keyed by `(sym_name, path)`:
+ *
+ *  | sym_name | path | Means ...                      |
+ *  |----------|------|--------------------------------|
+ *  | NULL     | set  | Every symbol in that path.     |
+ *  | set      | NULL | That symbol in any path.       |
+ *  | set      | set  | that symbol only in that path. |
+ *
+ * Entries with the same name but different paths (including `NULL`) are
+ * distinct and can coexist.  When looking up a symbol, more specific entries
+ * override less specific ones.
+ * @endparblock
+ *
+ * @sa cfg_symbol_is_ignored()
+ */
+struct ignore_spec {
+  char const   *sym_name;               ///< A symbol name; if NULL, any name.
+  char const   *path;                   ///< A path; if NULL, any path.
+  unsigned      last_mod_layer_id;      ///< Last modified configuration layer.
+  tidy_ignore   ignore;                 ///< What to ignore.
+  tidy_ignore   mask;                   ///< Which bits of \ref ignore matter?
+  bool          in_any_cxx_scope;       ///< Match \ref sym_name in any scope?
 };
 
 /**
  * A root symbol set via the `root-symbols` or `root-symbols-from` keys.
  *
- * @remarks If \ref name is NULL (set via `root-symbols-from`), then \ref path
- * is non-NULL and every symbol declared in that path is a root.
+ * @remarks If \ref sym_name is NULL (set via `root-symbols-from`), then \ref
+ * path is non-NULL and every symbol declared in that path is a root.
  */
 struct root_symbol {
-  char const *name;                     ///< Symbol name; if NULL, any name.
+  char const *sym_name;                 ///< Symbol name; if NULL, any name.
   char const *path;                     ///< Symbol path; if NULL, any path.
+  unsigned    last_mod_layer_id;        ///< Last modified configuration layer.
 };
 
 ////////// local functions ////////////////////////////////////////////////////
 
 static void   color_parse( cfg_parse_fn_args const* );
-static void   cfg_bool_set( cfg_bool*, bool, char const* );
 
 NODISCARD
 static FILE*  cfg_open( char const*, cfg_opts );
@@ -227,14 +235,25 @@ static void   ignore_cxx_copy_ctors_parse( cfg_parse_fn_args const* );
 static void   ignore_cxx_move_assigns_parse( cfg_parse_fn_args const* );
 static void   ignore_cxx_move_ctors_parse( cfg_parse_fn_args const* );
 static void   ignore_extern_parse( cfg_parse_fn_args const* );
+static void   ignore_extern_symbols_parse( cfg_parse_fn_args const* );
+static void   ignore_extern_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_forward_parse( cfg_parse_fn_args const* );
+static void   ignore_forward_symbols_parse( cfg_parse_fn_args const* );
+static void   ignore_forward_symbols_parse_string( cfg_parse_fn_args const* );
+static void   ignore_path_cleanup( ignore_path* );
 static void   ignore_paths_parse( cfg_parse_fn_args const* );
 static void   ignore_paths_parse_string( cfg_parse_fn_args const* );
-static void   ignore_symbol_cleanup( ignore_symbol* );
+static void   ignore_spec_add( cfg_parse_fn_args const*, tidy_ignore,
+                               char const*, char const*, bool );
+static void   ignore_spec_cleanup( ignore_spec* );
 static void   ignore_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_undefined_parse( cfg_parse_fn_args const* );
+static void   ignore_undefined_symbols_parse( cfg_parse_fn_args const* );
+static void   ignore_undefined_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_unused_parse( cfg_parse_fn_args const* );
+static void   ignore_unused_symbols_parse( cfg_parse_fn_args const* );
+static void   ignore_unused_symbols_parse_string( cfg_parse_fn_args const* );
 static void   print_invalid_value( cfg_parse_fn_args const*, toml_value const*,
                                    toml_type );
 static void   print_statistics( verbose_stat_ctx* );
@@ -286,14 +305,29 @@ static cfg_key const CFG_KEYS[] = {
     &ignore_extern_parse
   },
 
+  { "ignore-extern-symbols",
+    TABLE_SYMBOL_TIDY | TABLE_SOURCE,
+    &ignore_extern_symbols_parse
+  },
+
   { "ignore-forward",
     TABLE_ANY,
     &ignore_forward_parse
   },
 
+  { "ignore-forward-symbols",
+    TABLE_SYMBOL_TIDY | TABLE_SOURCE,
+    &ignore_forward_symbols_parse
+  },
+
   { "ignore-undefined",
     TABLE_ANY,
     &ignore_undefined_parse
+  },
+
+  { "ignore-undefined-symbols",
+    TABLE_SYMBOL_TIDY | TABLE_SOURCE,
+    &ignore_undefined_symbols_parse
   },
 
   { "ignore-paths",
@@ -309,6 +343,11 @@ static cfg_key const CFG_KEYS[] = {
   { "ignore-unused",
     TABLE_ANY,
     &ignore_unused_parse
+  },
+
+  { "ignore-unused-symbols",
+    TABLE_SYMBOL_TIDY | TABLE_SOURCE,
+    &ignore_unused_symbols_parse
   },
 
   { "root-symbols",
@@ -337,9 +376,58 @@ static char const *const TABLE_KINDS[] = {
 
 static unsigned     error_count;          ///< Configuration file error count.
 static hash_table_t ignore_path_set;      ///< Set of paths to ignore.
-static hash_table_t ignore_symbol_set;    ///< Set of symbols to ignore.
+static hash_table_t ignore_spec_set;      ///< Set of ignore specifications.
 static hash_table_t root_symbol_set;      ///< Set of root symbols.
 static unsigned     warning_count;        ///< Configuration file warning count.
+
+////////// inline functions ///////////////////////////////////////////////////
+
+/**
+ * Applies the ignore overrides in \a spec to \a ignore.
+ *
+ * @param ignore What to ignore.
+ * @param spec The ignore_spec to whose overrides to apply.  Only the bits set
+ * in its \ref ignore_spec::mask "mask" are overridden: each takes its value
+ * from its \ref ignore_spec::ignore "ignore".
+ * @return Returns \a ignore with the bits in \a spec's mask replaced by \a
+ * spec's values.  Bits in \a spec's `ignore` that are outside its mask are are
+ * discarded.
+ */
+NODISCARD
+static inline tidy_ignore ignore_apply_spec( tidy_ignore ignore,
+                                             ignore_spec const *spec ) {
+  return (ignore & ~spec->mask) | (spec->ignore & spec->mask);
+}
+
+/**
+ * Updates \a dst_ignore with \a src_ignore.
+ *
+ * @param dst_ignore The tidy_ignore to be updated.
+ * @param src_ignore The tidy_ignore to update with.
+ * @param is_ignored Whether to ignore \a src_ignore or not.
+ */
+static inline void ignore_update( tidy_ignore *dst_ignore,
+                                  tidy_ignore src_ignore, bool is_ignored ) {
+  if ( is_ignored )
+    *dst_ignore |= src_ignore;
+  else
+    *dst_ignore &= ~src_ignore;
+}
+
+/**
+ * Updates \a spec's \ref ignore_spec::mask "mask" based on \a ignore and calls
+ * ignore_update on \a spec's \ref ignore_spec::ignore "ignore".
+ *
+ * @param spec The ignore_spec to set the \ref ignore_spec::ignore "ignore" of.
+ * @param ignore What to ignore (or not).
+ * @param is_ignored Whether to ignore \a ignore (or not).
+ */
+static inline void ignore_spec_update_ignore( ignore_spec *spec,
+                                              tidy_ignore ignore,
+                                              bool is_ignored ) {
+  spec->mask |= ignore;
+  ignore_update( &spec->ignore, ignore, is_ignored );
+}
 
 ////////// local TOML type parsing functions //////////////////////////////////
 
@@ -372,9 +460,8 @@ static bool toml_bool_parse( cfg_parse_fn_args const *cfg, bool *rv_bool ) {
  *
  * @sa toml_string_parse()
  */
-static
-void toml_string_or_string_array_parse( cfg_parse_fn_args const *cfg,
-                                        cfg_parse_fn parse_fn ) {
+static void toml_string_or_string_array_parse( cfg_parse_fn_args const *cfg,
+                                               cfg_parse_fn parse_fn ) {
   assert( cfg != NULL );
   assert( parse_fn != NULL );
 
@@ -438,37 +525,67 @@ static bool toml_string_parse( cfg_parse_fn_args const *cfg,
   return true;
 }
 
-////////// local configutation key parsing functions //////////////////////////
+////////// local configutation key parsing helper functions ///////////////////
 
 /**
- * Parses a cfg_bool value.
+ * Parses a TOML bool value into an ignore specification.
  *
  * @param cfg The cfg_parse_fn_args to use.
- * @param rv_cb Receives the cfg_bool value.
+ * @param ignore What to ignore.
  */
-static void cfg_bool_parse( cfg_parse_fn_args const *cfg, cfg_bool *rv_cb ) {
-  assert( rv_cb != NULL );
-
+static void ignore_bool_parse( cfg_parse_fn_args const *cfg,
+                               tidy_ignore ignore ) {
   bool value;
   if ( !toml_bool_parse( cfg, &value ) )
     return;
 
-  char const *constraint;
+  char const *sym_name, *path;
 
   switch ( cfg->table_kind ) {
     case TABLE_SYMBOL_TIDY:
-      constraint = NULL;
-      break;
+      ignore_update( &opt_ignore, ignore, value );
+      return;
     case TABLE_SOURCE:
-      constraint = path_no_dot_slash( cfg->table->key.name );
+      sym_name = NULL;
+      path = path_no_dot_slash( cfg->table->key.name );
       break;
     case TABLE_SYMBOL:
-      constraint = cfg->table->key.name;
+      sym_name = cfg->table->key.name;
+      path = NULL;
       break;
   } // switch
 
-  cfg_bool_set( rv_cb, value, constraint );
+  ignore_spec_add( cfg, ignore, sym_name, path, value );
 }
+
+/**
+ * Parses a TOML string value into an ignore specification.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ * @param ignore What to ignore.
+ */
+static void ignore_string_parse( cfg_parse_fn_args const *cfg,
+                                 tidy_ignore ignore ) {
+  assert( cfg != NULL );
+  assert( cfg->value->type == TOML_STRING );
+
+  char const *path;
+
+  switch ( cfg->table_kind ) {
+    case TABLE_SYMBOL_TIDY:
+      path = NULL;
+      break;
+    case TABLE_SOURCE:
+      path = path_no_dot_slash( cfg->table->key.name );
+      break;
+    case TABLE_SYMBOL:
+      unreachable();
+  } // switch
+
+  ignore_spec_add( cfg, ignore, cfg->value->s, path, true );
+}
+
+////////// local configutation key parsing functions //////////////////////////
 
 /**
  * Parses the value of an `"color"` key.
@@ -479,7 +596,7 @@ static void color_parse( cfg_parse_fn_args const *cfg ) {
   char const *string_value;
   if ( !toml_string_parse( cfg, &string_value ) )
     return;
-  if ( option_is_set( COPT(COLOR) ) )
+  if ( cli_option_is_set( COPT(COLOR) ) )
     return;                             // LCOV_EXCL_LINE
   if ( !opt_color_parse( string_value ) ) {
     print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
@@ -490,7 +607,6 @@ static void color_parse( cfg_parse_fn_args const *cfg ) {
     );
     return;
   }
-  option_mark_set( COPT(COLOR) );
 }
 
 /**
@@ -502,13 +618,12 @@ static void error_parse( cfg_parse_fn_args const *cfg ) {
   char const *string_value;
   if ( !toml_string_parse( cfg, &string_value ) )
     return;
-  if ( option_is_set( COPT(ERROR) ) )
+  if ( cli_option_is_set( COPT(ERROR) ) )
     return;                             // LCOV_EXCL_LINE
   if ( !opt_error_parse( string_value ) ) {
     print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
     EPUTS( "; must be one of \"always\", \"never\", or \"violations\"\n" );
   }
-  option_mark_set( COPT(ERROR) );
 }
 
 /**
@@ -518,7 +633,7 @@ static void error_parse( cfg_parse_fn_args const *cfg ) {
  */
 static
 void ignore_cxx_copy_assigns_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_cxx_copy_assigns );
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_ASSIGN );
 }
 
 /**
@@ -527,7 +642,7 @@ void ignore_cxx_copy_assigns_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_cxx_copy_ctors_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_cxx_copy_ctors );
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_CTOR );
 }
 
 /**
@@ -536,7 +651,7 @@ static void ignore_cxx_copy_ctors_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_cxx_move_assigns_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_cxx_move_assigns );
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_ASSIGN );
 }
 
 /**
@@ -545,7 +660,7 @@ static void ignore_cxx_move_assigns_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_cxx_move_ctors_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_cxx_move_ctors );
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_CTOR );
 }
 
 /**
@@ -554,7 +669,30 @@ static void ignore_cxx_move_ctors_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_extern_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_extern );
+  ignore_bool_parse( cfg, TIDY_IGNORE_EXTERN );
+}
+
+/**
+ * Parses the value of an `"ignore-extern-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_extern_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_extern_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-extern-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_extern_symbols_parse()
+ */
+static
+void ignore_extern_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_EXTERN );
 }
 
 /**
@@ -563,7 +701,30 @@ static void ignore_extern_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_forward_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_forward );
+  ignore_bool_parse( cfg, TIDY_IGNORE_FORWARD );
+}
+
+/**
+ * Parses the value of an `"ignore-forward-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_forward_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_forward_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-forward-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_forward_symbols_parse()
+ */
+static
+void ignore_forward_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_FORWARD );
 }
 
 /**
@@ -572,7 +733,30 @@ static void ignore_forward_parse( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_undefined_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_undefined );
+  ignore_bool_parse( cfg, TIDY_IGNORE_UNDEFINED );
+}
+
+/**
+ * Parses the value of an `"ignore-undefined-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_undefined_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_undefined_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-undefined-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_undefined_symbols_parse()
+ */
+static
+void ignore_undefined_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_UNDEFINED );
 }
 
 /**
@@ -584,7 +768,7 @@ static void ignore_undefined_parse( cfg_parse_fn_args const *cfg ) {
  */
 static void ignore_paths_parse( cfg_parse_fn_args const *cfg ) {
   toml_string_or_string_array_parse( cfg, &ignore_paths_parse_string );
-};
+}
 
 /**
  * Parses a single string value of an `"ignore-paths"` key.
@@ -598,16 +782,29 @@ static void ignore_paths_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg->value->type == TOML_STRING );
 
   char const *const path = path_no_dot_slash( cfg->value->s );
+  ignore_path new_path = {
+    .path = path,
+    .last_mod_layer_id = cfg->layer_id
+  };
   ht_insert_rv_t const hti = ht_table_insert(
-    &ignore_path_set, CONST_CAST( char*, path ), strlen( path ) + 1/*\0*/
+    &ignore_path_set, &new_path, sizeof new_path
   );
-  if ( !hti.inserted ) {
-    print_file_warning(
-      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-      "\"%s\" already ignored\n",
-      cfg->value->s
-    );
-    ++warning_count;
+  ignore_path *const ig_path = HT_DINT( hti.entry );
+  if ( hti.inserted ) {
+    ig_path->path = strdup_or_exit( path );
+  }
+  else {
+    if ( ig_path->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already ignored\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      ig_path->last_mod_layer_id = cfg->layer_id;
+    }
   }
 }
 
@@ -630,37 +827,7 @@ static void ignore_symbols_parse( cfg_parse_fn_args const *cfg ) {
  * @sa ignore_symbols_parse()
  */
 static void ignore_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  assert( cfg != NULL );
-  assert( cfg->value->type == TOML_STRING );
-
-  bool const in_any_cxx_scope = STRNCMPLIT( cfg->value->s, "*::" ) == 0;
-  //
-  // The .name field needs to be just the name without the *:: so it will have
-  // the same hash as the plain name.
-  //
-  ignore_symbol new_igsym = {
-    .name = in_any_cxx_scope ? cfg->value->s + 3 : cfg->value->s,
-    .in_any_cxx_scope = in_any_cxx_scope
-  };
-
-  ht_insert_rv_t const hti =
-    ht_table_insert( &ignore_symbol_set, &new_igsym, sizeof new_igsym );
-  if ( hti.inserted ) {
-    ignore_symbol *const igsym = HT_DINT( hti.entry );
-    igsym->name = strdup_or_exit( igsym->name );
-    if ( cfg->table_kind != TABLE_SYMBOL_TIDY ) {
-      char const *const path = path_no_dot_slash( cfg->table->key.name );
-      igsym->path = strdup_or_exit( path );
-    }
-  }
-  else {
-    print_file_warning(
-      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-      "\"%s\" already ignored\n",
-      cfg->value->s
-    );
-    ++warning_count;
-  }
+  ignore_string_parse( cfg, TIDY_IGNORE_ALL );
 }
 
 /**
@@ -669,7 +836,30 @@ static void ignore_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
  * @param cfg The cfg_parse_fn_args to use.
  */
 static void ignore_unused_parse( cfg_parse_fn_args const *cfg ) {
-  cfg_bool_parse( cfg, &opt_ignore_unused );
+  ignore_bool_parse( cfg, TIDY_IGNORE_UNUSED );
+}
+
+/**
+ * Parses the value of an `"ignore-unused-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_unused_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_unused_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-unused-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_unused_symbols_parse()
+ */
+static
+void ignore_unused_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_UNUSED );
 }
 
 /**
@@ -695,21 +885,29 @@ void root_symbols_from_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
-  // A NULL name means any name in path.
-  root_symbol new_rsym = { .path = path_no_dot_slash( cfg->value->s ) };
+  root_symbol new_rsym = {
+    .sym_name = NULL,                   // Any name in path.
+    .path = path_no_dot_slash( cfg->value->s ),
+    .last_mod_layer_id = cfg->layer_id
+  };
   ht_insert_rv_t const hti =
     ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
+  root_symbol *const rsym = HT_DINT( hti.entry );
   if ( hti.inserted ) {
-    root_symbol *const rsym = HT_DINT( hti.entry );
     rsym->path = strdup_or_exit( rsym->path );
   }
   else {
-    print_file_warning(
-      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-      "\"%s\" already rooted from\n",
-      cfg->value->s
-    );
-    ++warning_count;
+    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already rooted from\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      rsym->last_mod_layer_id = cfg->layer_id;
+    }
   }
 }
 
@@ -735,76 +933,57 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
-  root_symbol new_rsym = { .name = cfg->value->s };
+  root_symbol new_rsym = {
+    .sym_name = cfg->value->s,
+    .path = NULL,                       // Name in any path.
+    .last_mod_layer_id = cfg->layer_id
+  };
   ht_insert_rv_t const hti =
     ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
+  root_symbol *const rsym = HT_DINT( hti.entry );
   if ( hti.inserted ) {
-    root_symbol *const rsym = HT_DINT( hti.entry );
-    rsym->name = strdup_or_exit( rsym->name );
+    rsym->sym_name = strdup_or_exit( rsym->sym_name );
     if ( cfg->table_kind != TABLE_SYMBOL_TIDY ) {
       char const *const path = path_no_dot_slash( cfg->table->key.name );
       rsym->path = strdup_or_exit( path );
     }
   }
   else {
-    print_file_warning(
-      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-      "\"%s\" already rooted\n",
-      cfg->value->s
-    );
-    ++warning_count;
+    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already rooted\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      rsym->last_mod_layer_id = cfg->layer_id;
+    }
   }
 }
 
 ////////// local functions ////////////////////////////////////////////////////
 
 /**
- * Cleans-up a bool_constraint.
- *
- * @param bc The bool_constraint to clean-up.  If NULL, does nothing.
- */
-static void bool_constraint_cleanup( bool_constraint *bc ) {
-  if ( bc != NULL )
-    FREE( bc->constraint );
-}
-
-/**
- * Sets the Boolean value for \a cb, either globally or only for \a constraint.
- *
- * @param cb The cfg_bool to set or insert \a constraint into.
- * @param value The Boolean value.
- * @param constraint The constraint this cfg_bool applies to, if any.
- */
-static void cfg_bool_set( cfg_bool *cb, bool value, char const *constraint ) {
-  assert( cb != NULL );
-  if ( constraint == NULL ) {
-    cb->global_value = value;
-  }
-  else {
-    bool_constraint new_bc = { .value = value, .constraint = constraint };
-    ht_insert_rv_t const hti =
-      ht_table_insert( &cb->bool_constraint_set, &new_bc, sizeof new_bc );
-    if ( hti.inserted ) {
-      bool_constraint *const bc = HT_DINT( hti.entry );
-      bc->constraint = strdup_or_exit( constraint );
-    }
-  }
-}
-
-/**
  * Cleans-up all configuration data.
  */
 static void cfg_cleanup( void ) {
-  if ( ignore_path_set.size > 0 || ignore_symbol_set.size > 0 ||
+  if ( ignore_spec_set.size > 0 || ignore_path_set.size > 0 ||
        root_symbol_set.size > 0 ) {
     verbose_print_statistics( &print_statistics );
   }
-  ht_table_cleanup( &ignore_path_set, /*free_fn=*/NULL );
   ht_table_cleanup(
-    &ignore_symbol_set, POINTER_CAST( ht_free_fn_t, &ignore_symbol_cleanup )
+    &ignore_path_set,
+    POINTER_CAST( ht_free_fn_t, &ignore_path_cleanup )
   );
   ht_table_cleanup(
-    &root_symbol_set, POINTER_CAST( ht_free_fn_t, &root_symbol_cleanup )
+    &ignore_spec_set,
+    POINTER_CAST( ht_free_fn_t, &ignore_spec_cleanup )
+  );
+  ht_table_cleanup(
+    &root_symbol_set,
+    POINTER_CAST( ht_free_fn_t, &root_symbol_cleanup )
   );
 }
 
@@ -1000,8 +1179,10 @@ static FILE* cfg_open( char const *cfg_path, cfg_opts opts ) {
  *
  * @param cfg_path The configurarion file path.
  * @param cfg_file The `FILE*` corresponding to \a cfg_path.
+ * @param layer_id Current configuration file layer.
  */
-static void cfg_parse( char const *cfg_path, FILE *cfg_file ) {
+static void cfg_parse( char const *cfg_path, FILE *cfg_file,
+                       unsigned layer_id ) {
   assert( cfg_path != NULL );
   assert( cfg_file != NULL );
 
@@ -1083,6 +1264,7 @@ static void cfg_parse( char const *cfg_path, FILE *cfg_file ) {
 
       cfg_parse_fn_args const cfg = {
         .cfg_path = cfg_path,
+        .layer_id = layer_id,
         .table = &table,
         .table_kind = table_kind,
         .key = &kv->key,
@@ -1120,6 +1302,42 @@ static void cfg_parse( char const *cfg_path, FILE *cfg_file ) {
 }
 
 /**
+ * Reads configuration files, if any.
+ */
+static void cfg_read_files( void ) {
+  typedef struct cfg_file cfg_file;
+
+  struct cfg_file {
+    FILE *file;                         ///< Configuration file.
+    char *path;                         ///< Path of file.
+  };
+
+  cfg_file cfg_layer[ CFG_LAYER_MAX ];
+  unsigned cfg_layer_count = 0;
+
+  strbuf_t path_buf = STRBUF_INIT();
+  do {
+    FILE *const file = cfg_file_find( opt_config_path, &path_buf );
+    if ( file == NULL )
+      break;
+    assert( cfg_layer_count < ARRAY_SIZE( cfg_layer ) );
+    cfg_layer[ cfg_layer_count++ ] = (cfg_file){
+      .file = file,
+      .path = strbuf_take( &path_buf )
+    };
+  } while ( opt_config_layers );
+  strbuf_cleanup( &path_buf );
+
+  for ( unsigned layer_id = cfg_layer_count; layer_id-- > 0; ) {
+    cfg_file *const layer = &cfg_layer[ layer_id ];
+    cfg_parse( layer->path, layer->file, layer_id );
+    fclose( layer->file );
+    free( layer->path );
+    warning_count = 0;
+  } // for
+}
+
+/**
  * Gets the full path of the user's home directory.
  *
  * @return Returns said directory or NULL if it is not obtainable.
@@ -1147,94 +1365,262 @@ static char const* home_dir( void ) {
 }
 
 /**
- * Cleans-up an ignore_symbol.
+ * Attempts to find an ignore_spec having \a sym_name, \a in_any_cxx_scope, and
+ * \a path: if found, applies what that specification ignores to \a ignore.
  *
- * @param igsym The ignore_symbol to clean-up.
+ * @param ignore What to ignore initially.  If an ignore_spec is found, \a
+ * ignore has what the specification ignores applied.
+ * @param sym_name A symbol's name to look for, if any.
+ * @param in_any_cxx_scope Ignore \a sym_name in any C++ scope?
+ * @param path A path to look for, if any.
  */
-static void ignore_symbol_cleanup( ignore_symbol *igsym ) {
-  if ( igsym != NULL ) {
-    FREE( igsym->name );
-    FREE( igsym->path );
+static void ignore_apply_found_spec( tidy_ignore *ignore, char const *sym_name,
+                                     bool in_any_cxx_scope, char const *path ) {
+  assert( ignore != NULL );
+  assert( sym_name != NULL || path != NULL );
+
+  ignore_spec const find_spec = {
+    .sym_name = sym_name,
+    .in_any_cxx_scope = in_any_cxx_scope,
+    .path = path
+  };
+  ht_entry_t const *const entry = ht_table_find( &ignore_spec_set, &find_spec );
+  if ( entry != NULL ) {
+    ignore_spec const *const found_spec = HT_DINT( entry );
+    *ignore = ignore_apply_spec( *ignore, found_spec );
   }
 }
 
 /**
- * Compares two \ref ignore_symbol objects.
+ * Cleans-up an ignore_path.
+ *
+ * @param path The ignore_path to clean-up.
+ */
+static void ignore_path_cleanup( ignore_path *path ) {
+  if ( path != NULL )
+    FREE( path->path );
+}
+
+/**
+ * Adds a new symbol and/or path to ignore (or not).
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ * @param ignore What to ignore (or not).
+ * @param sym_name A symbol's name to ignore; if NULL, all symbols in \a path.
+ * @param path A path to ignore; if NULL, \a sym_name in any path.
+ * @param is_ignored Whether to ignore \a ignore it (or not).
+ */
+static void ignore_spec_add( cfg_parse_fn_args const *cfg, tidy_ignore ignore,
+                             char const *sym_name, char const *path,
+                             bool is_ignored ) {
+  assert( cfg != NULL );
+  assert( sym_name != NULL || path != NULL );
+
+  char const *const orig_sym_name = sym_name;
+
+  bool in_any_cxx_scope = false;
+  if ( sym_name != NULL && STRNCMPLIT( sym_name, ANY_CXX_SCOPE_PREFIX ) == 0 ) {
+    //
+    // The .sym_name field needs to be just the name without the *:: so it will
+    // have the same hash as the plain name.
+    //
+    sym_name += STRLITLEN( ANY_CXX_SCOPE_PREFIX );
+    if ( strchr( sym_name, ':' ) != NULL ) {
+      print_file_error(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\": \"" ANY_CXX_SCOPE_PREFIX "\" can be used"
+        " only with an unqualified name\n",
+        orig_sym_name
+      );
+      ++error_count;
+      return;
+    }
+    in_any_cxx_scope = true;
+  }
+
+  ignore_spec new_spec = {
+    .sym_name = sym_name,
+    .in_any_cxx_scope = in_any_cxx_scope,
+    .path = path,
+    .last_mod_layer_id = cfg->layer_id
+  };
+  ignore_spec_update_ignore( &new_spec, ignore, is_ignored );
+
+  ht_insert_rv_t const hti =
+    ht_table_insert( &ignore_spec_set, &new_spec, sizeof new_spec );
+  ignore_spec *const spec = HT_DINT( hti.entry );
+
+  if ( hti.inserted ) {
+    if ( sym_name != NULL )
+      spec->sym_name = strdup_or_exit( sym_name );
+    if ( path != NULL )
+      spec->path = strdup_or_exit( path );
+    return;
+  }
+
+  if ( spec->last_mod_layer_id == cfg->layer_id && is_ignored &&
+       sym_name != NULL && is_0n_bit_only_in_set( ignore, spec->ignore ) ) {
+    //
+    // The symbol is already being ignored for everything requested.
+    //
+    print_file_warning(
+      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+      "\"%s\" already ignored\n", orig_sym_name
+    );
+    ++warning_count;
+  }
+
+  ignore_spec_update_ignore( spec, ignore, is_ignored );
+  spec->last_mod_layer_id = cfg->layer_id;
+}
+
+/**
+ * Cleans-up an ignore_spec.
+ *
+ * @param spec The ignore_spec to clean-up.
+ */
+static void ignore_spec_cleanup( ignore_spec *spec ) {
+  if ( spec != NULL ) {
+    FREE( spec->sym_name );
+    FREE( spec->path );
+  }
+}
+
+/**
+ * Compares two \ref ignore_spec objects.
  *
  * @remarks
  * @parblock
- * Two ignore_symbol objects compare equal only if their \ref
- * ignore_symbol::in_any_cxx_scope "in_any_cxx_scope" values match and:
+ * Two ignore_spec objects compare equal only if their \ref
+ * ignore_spec::in_any_cxx_scope "in_any_cxx_scope" values match and:
  *
  *  + If both are true, then their unqualified names must match; or:
  *  + If both are false, then their qualified names must match.
  *
- * Additionally, if both their \ref ignore_symbol::path "paths" are not NULL,
- * then they must also match.
+ * Additionally, their \ref ignore_spec::path "paths" must match where a NULL
+ * path equals only another NULL path (and not any path).
  * @endparblock
  *
- * @param i_igsym The first ignore_symbol.
- * @param j_igsym The second ignore_symbol.
- * @return eturns a number less than 0, 0, or greater than 0 if the name of \a
- * i_igsym is less than, equal to, or greater than the name of \a j_igsym,
- * respectively.
+ * @param i_spec The first ignore_spec.
+ * @param j_spec The second ignore_spec.
+ * @return Returns a number less than 0, 0, or greater than 0 if \a i_spec is
+ * less than, equal to, or greater than \a j_spec, respectively.
  */
-static int ignore_symbol_cmp( ignore_symbol const *i_igsym,
-                              ignore_symbol const *j_igsym ) {
-  assert( i_igsym != NULL );
-  assert( j_igsym != NULL );
+static int ignore_spec_cmp( ignore_spec const *i_spec,
+                            ignore_spec const *j_spec ) {
+  assert( i_spec != NULL );
+  assert( j_spec != NULL );
 
-  int cmp = i_igsym->in_any_cxx_scope - j_igsym->in_any_cxx_scope;
+  int cmp = i_spec->in_any_cxx_scope - j_spec->in_any_cxx_scope;
   if ( cmp != 0 )
     return cmp;
 
-  cmp = i_igsym->in_any_cxx_scope ?
-    cxx_unqual_strcmp( i_igsym->name, j_igsym->name ) :
-    strcmp( i_igsym->name, j_igsym->name );
+  cmp = i_spec->in_any_cxx_scope ?
+    cxx_unqual_strcmp( i_spec->sym_name, j_spec->sym_name ) :
+    str_null_cmp( i_spec->sym_name, j_spec->sym_name );
   if ( cmp != 0 )
     return cmp;
 
-  if ( i_igsym->path == NULL || j_igsym->path == NULL )
-    return 0;
-  return strcmp( i_igsym->path, j_igsym->path );
+  return str_null_cmp( i_spec->path, j_spec->path );
 }
 
 /**
- * Dumps all ignored symbols.
+ * Dumps \a spec.
+ *
+ * @param spec The ignore_spec to dump.
  */
-static void ignore_symbols_dump( void ) {
-  if ( ignore_symbol_set.size == 0 )
+static void ignore_spec_dump( ignore_spec const *spec ) {
+  assert( spec != NULL );
+
+  typedef struct ignore_name_map ignore_name_map;
+  struct ignore_name_map {
+    tidy_ignore   ignore;
+    char const   *ignore_str;
+  };
+
+  static ignore_name_map const IGNORE_NAME_MAP[] = {
+    { TIDY_IGNORE_CXX_COPY_CTOR,    "cxx-copy-ctor"   },
+    { TIDY_IGNORE_CXX_COPY_ASSIGN,  "cxx-copy-assign" },
+    { TIDY_IGNORE_CXX_MOVE_CTOR,    "cxx-move-ctor"   },
+    { TIDY_IGNORE_CXX_MOVE_ASSIGN,  "cxx-move-assign" },
+    { TIDY_IGNORE_EXTERN,           "extern"          },
+    { TIDY_IGNORE_FORWARD,          "forward"         },
+    { TIDY_IGNORE_UNDEFINED,        "undefined"       },
+    { TIDY_IGNORE_UNUSED,           "unused"          },
+  };
+
+  verbose_printf( "  \"" );
+  if ( spec->sym_name == NULL ) {
+    putchar( '*' );
+  }
+  else {
+    if ( spec->in_any_cxx_scope )
+      PUTS( "*::" );
+    fputs_escaped( spec->sym_name, stdout );
+  }
+  putchar( '"' );
+
+  if ( spec->mask == TIDY_IGNORE_ALL && spec->ignore == TIDY_IGNORE_ALL ) {
+    PUTS( " all" );
+  }
+  else {
+    FOREACH_ARRAY_ELEMENT( ignore_name_map, map, IGNORE_NAME_MAP ) {
+      if ( (spec->mask & map->ignore) != 0 ) {
+        printf(
+          " %c%s",
+          (spec->ignore & map->ignore) != 0 ? '+' : '-', map->ignore_str
+        );
+      }
+    } // for
+  }
+
+  if ( spec->path != NULL )
+    printf( " @ \"%s\"", spec->path );
+  putchar( '\n' );
+}
+
+/**
+ * Calculates the hash of \a spec.
+ *
+ * @param spec The ignore_spec to hash.
+ * @return Returns said hash.
+ */
+NODISCARD
+static fnv1a_t ignore_spec_hash( ignore_spec const *spec ) {
+  if ( spec->sym_name != NULL )
+    return fnv1a_str( spec->sym_name );
+  assert( spec->path != NULL );
+  return fnv1a_str( spec->path );
+}
+
+/**
+ * Dumps all ignore specifications.
+ */
+static void ignore_specs_dump( void ) {
+  if ( ignore_spec_set.size == 0 )
     return;
 
-  array_t ignore_symbol_array = ARRAY_INIT( sizeof(ignore_symbol) );
-  array_reserve( &ignore_symbol_array, ignore_symbol_set.size );
+  array_t ignore_spec_array = ARRAY_INIT( sizeof(ignore_spec) );
+  array_reserve( &ignore_spec_array, ignore_spec_set.size );
 
   ht_iterator_t it;
-  ht_iterator_init( &it, &ignore_symbol_set );
-  for ( ignore_symbol const *igsym;
-        (igsym = ht_iterator_next( &it )) != NULL; ) {
-    *(ignore_symbol*)array_push_back( &ignore_symbol_array ) = *igsym;
-  } // for
+  ht_iterator_init( &it, &ignore_spec_set );
+  for ( ignore_spec const *spec; (spec = ht_iterator_next( &it )) != NULL; )
+    *(ignore_spec*)array_push_back( &ignore_spec_array ) = *spec;
 
   array_qsort(
-    &ignore_symbol_array,
-    // See comment for ignore_symbol::name.
-    POINTER_CAST( array_cmp_fn_t, &str_ptr_cmp )
+    &ignore_spec_array,
+    POINTER_CAST( array_cmp_fn_t, &ignore_spec_cmp )
   );
 
   verbose_new_section( /*printed_header=*/NULL );
-  verbose_printf( "ignore symbols:\n" );
-  for ( size_t i = 0; i < ignore_symbol_array.len; ++i ) {
-    ignore_symbol const *const igsym = array_at_nc( &ignore_symbol_array, i );
-    verbose_printf( "  \"%s", igsym->in_any_cxx_scope ? "*::" : "" );
-    fputs_escaped( igsym->name, stdout );
-    putchar( '"' );
-    if ( igsym->path != NULL )
-      printf( " @ \"%s\"", igsym->path );
-    putchar( '\n' );
+  verbose_printf( "ignore specifications:\n" );
+  for ( size_t i = 0; i < ignore_spec_array.len; ++i ) {
+    ignore_spec const *const spec = array_at_nc( &ignore_spec_array, i );
+    ignore_spec_dump( spec );
   } // for
 
-  array_cleanup( &ignore_symbol_array, /*free_fn=*/NULL );
+  array_cleanup( &ignore_spec_array, /*free_fn=*/NULL );
 }
 
 /**
@@ -1278,12 +1664,12 @@ static void print_statistics( verbose_stat_ctx *vsc ) {
   );
   verbose_statf( vsc, "ips-size = %u\n", ignore_path_set.size );
 
-  verbose_statf( vsc, "ignored-symbol set:\n" );
+  verbose_statf( vsc, "ignore-specification set:\n" );
   verbose_statf( vsc,
     "iss-load-factor = " TIDY_STAT_LF_FMT "\n",
-    ht_table_load_factor( &ignore_symbol_set )
+    ht_table_load_factor( &ignore_spec_set )
   );
-  verbose_statf( vsc, "iss-size = %u\n", ignore_symbol_set.size );
+  verbose_statf( vsc, "iss-size = %u\n", ignore_spec_set.size );
 
   verbose_statf( vsc, "root-symbol set:\n" );
   verbose_statf( vsc,
@@ -1301,7 +1687,7 @@ static void print_statistics( verbose_stat_ctx *vsc ) {
  */
 static void root_symbol_cleanup( root_symbol *rsym ) {
   if ( rsym != NULL ) {
-    FREE( rsym->name );
+    FREE( rsym->sym_name );
     FREE( rsym->path );
   }
 }
@@ -1315,30 +1701,20 @@ static void root_symbol_cleanup( root_symbol *rsym ) {
  *
  * @param i_rsym The first root_symbol.
  * @param j_rsym The second root_symbol.
- * @return Returns a number less than 0, 0, or greater than 0 if the name of \a
- * i_rsym is less than, equal to, or greater than the name of \a j_rsym,
- * respectively.
+ * @return Returns a number less than 0, 0, or greater than 0 if \a i_rsym is
+ * less than, equal to, or greater than \a j_rsym, respectively.
  */
 static int root_symbol_cmp( root_symbol const *i_rsym,
                             root_symbol const *j_rsym ) {
   assert( i_rsym != NULL );
   assert( j_rsym != NULL );
 
-  if ( i_rsym->name == NULL || j_rsym->name == NULL ) {
-    int const cmp = (i_rsym->name != NULL) - (j_rsym->name != NULL);
-    if ( cmp != 0 )
-      return cmp;
-    assert( i_rsym->path != NULL );
-    assert( j_rsym->path != NULL );
-  }
-  else {
-    int const cmp = strcmp( i_rsym->name, j_rsym->name );
-    if ( cmp != 0 )
-      return cmp;
-    if ( i_rsym->path == NULL || j_rsym->path == NULL )
-      return 0;
-  }
+  int const cmp = str_null_cmp( i_rsym->sym_name, j_rsym->sym_name );
+  if ( cmp != 0 )
+    return cmp;
 
+  if ( i_rsym->path == NULL || j_rsym->path == NULL )
+    return 0;                           // A NULL path matches any path.
   return strcmp( i_rsym->path, j_rsym->path );
 }
 
@@ -1349,8 +1725,8 @@ static int root_symbol_cmp( root_symbol const *i_rsym,
  * @return Returns said hash.
  */
 static fnv1a_t root_symbol_hash( root_symbol const *rsym ) {
-  if ( rsym->name != NULL )
-    return fnv1a_str( rsym->name );
+  if ( rsym->sym_name != NULL )
+    return fnv1a_str( rsym->sym_name );
   assert( rsym->path != NULL );
   return fnv1a_str( rsym->path );
 }
@@ -1380,10 +1756,10 @@ static void root_symbols_dump( void ) {
   for ( size_t i = 0; i < root_symbol_array.len; ++i ) {
     root_symbol const *const rsym = array_at_nc( &root_symbol_array, i );
     verbose_printf( "  \"" );
-    if ( rsym->name != NULL )
-      fputs_escaped( rsym->name, stdout );
-    else
+    if ( rsym->sym_name == NULL )
       putchar( '*' );
+    else
+      fputs_escaped( rsym->sym_name, stdout );
     putchar( '"' );
     if ( rsym->path != NULL )
       printf( " @ \"%s\"", rsym->path );
@@ -1420,55 +1796,19 @@ static void toml_value_print( toml_value const *value, FILE *fout ) {
 
 ////////// extern functions ///////////////////////////////////////////////////
 
-void cfg_bool_cleanup( cfg_bool *cb ) {
-  if ( cb != NULL ) {
-    ht_table_cleanup(
-      &cb->bool_constraint_set,
-      POINTER_CAST( ht_free_fn_t, &bool_constraint_cleanup )
-    );
-  }
-}
-
-bool cfg_bool_get( cfg_bool *cb, char const *constraint ) {
-  assert( cb != NULL );
-
-  if ( constraint != NULL ) {
-    bool_constraint find_bc = { .constraint = constraint };
-    ht_entry_t const *const entry =
-      ht_table_find( &cb->bool_constraint_set, &find_bc );
-    if ( entry != NULL ) {
-      bool_constraint const *const found_bc = HT_DINT( entry );
-      return found_bc->value;
-    }
-  }
-
-  return cb->global_value;
-}
-
-void cfg_bool_init( cfg_bool *cb ) {
-  assert( cb != NULL );
-  cb->global_value = false;
-  ht_table_init(
-    &cb->bool_constraint_set, HT_DINT, 2.0, 10,
-    // See comment for bool_constraint::constraint.
-    POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
-    POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
-  );
-}
-
 void cfg_init( void ) {
   ASSERT_RUN_ONCE();
 
   ht_table_init(
     &ignore_path_set, HT_DINT, 2.0, 10,
-    POINTER_CAST( ht_cmp_fn_t, &strcmp ),
-    POINTER_CAST( ht_hash_fn_t, &fnv1a_str )
+    // See comment for ignore_path::path.
+    POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
+    POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
   );
   ht_table_init(
-    &ignore_symbol_set, HT_DINT, 2.0, 10,
-    POINTER_CAST( ht_cmp_fn_t, &ignore_symbol_cmp ),
-    // See comment for ignore_symbol::name.
-    POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
+    &ignore_spec_set, HT_DINT, 2.0, 100,
+    POINTER_CAST( ht_cmp_fn_t, &ignore_spec_cmp ),
+    POINTER_CAST( ht_hash_fn_t, &ignore_spec_hash )
   );
   ht_table_init(
     &root_symbol_set, HT_DINT, 2.0, 10,
@@ -1477,22 +1817,10 @@ void cfg_init( void ) {
   );
   ATEXIT( &cfg_cleanup );
 
-  bool found_at_least_1 = false;
-  strbuf_t path_buf = STRBUF_INIT();
-  do {
-    FILE *const cfg_file = cfg_file_find( opt_config_path, &path_buf );
-    if ( cfg_file == NULL )
-      break;
-    cfg_parse( path_buf.str, cfg_file );
-    fclose( cfg_file );
-    found_at_least_1 = true;
-    strbuf_reset( &path_buf );
-    warning_count = 0;
-  } while ( opt_config_layers || !found_at_least_1 );
-  strbuf_cleanup( &path_buf );
+  cfg_read_files();
 
   if ( IS_VERBOSE( CFG_SYMBOLS ) ) {
-    ignore_symbols_dump();
+    ignore_specs_dump();
     root_symbols_dump();
     fflush( stdout );
   }
@@ -1500,46 +1828,64 @@ void cfg_init( void ) {
 
 bool cfg_path_is_ignored( char const *path ) {
   assert( path != NULL );
-  path = path_no_dot_slash( path );
-  ht_entry_t const *const entry = ht_table_find( &ignore_path_set, path );
+  ignore_path const find_path = { .path = path_no_dot_slash( path ) };
+  ht_entry_t const *const entry = ht_table_find( &ignore_path_set, &find_path );
   return entry != NULL;
 }
 
-bool cfg_symbol_is_ignored( char const *sym_name, char const *sym_path ) {
-  assert( sym_name != NULL );
-  assert( sym_path != NULL );
+bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
+                            char const *path ) {
+  assert( sym_name != NULL || path != NULL );
 
-  // First, try looking for the name as-is.
-  ignore_symbol find_igsym = {
-    .name = sym_name,
-    .path = path_no_dot_slash( sym_path )
-  };
-  ht_entry_t const *entry = ht_table_find( &ignore_symbol_set, &find_igsym );
+  if ( path != NULL )
+    path = path_no_dot_slash( path );
 
-  if ( entry == NULL ) {
-    // Second, if the name is qualified, try looking for its unqualified name.
-    char const *const unqual_name = cxx_unqual_name( sym_name );
-    if ( unqual_name == sym_name )
-      return false;
-    find_igsym.name = unqual_name;
-    find_igsym.in_any_cxx_scope = true;
-    entry = ht_table_find( &ignore_symbol_set, &find_igsym );
+  tidy_ignore merged_ignore = opt_ignore;
+  if ( path != NULL ) {
+    ignore_apply_found_spec(
+      &merged_ignore, /*sym_name=*/NULL, /*in_any_cxx_scope=*/false, path
+    );
   }
 
-  return entry != NULL;
+  if ( sym_name != NULL ) {
+    char const *const unqual_name = cxx_unqual_name( sym_name );
+    bool const is_name_qualified = unqual_name != sym_name;
+
+    //
+    // Apply from least to most specific so that more specific entries override
+    // less specific ones ignore-bit by ignore-bit: first, entries for any
+    // path; then (if there is a path) entries for that path.  For each,
+    // "*::name" before the exact name.
+    //
+    char const *const probe_path[] = { NULL, path };
+    unsigned const    probe_path_count = 1 + (path != NULL);
+
+    for ( unsigned i = 0; i < probe_path_count; ++i ) {
+      if ( is_name_qualified ) {
+        ignore_apply_found_spec(
+          &merged_ignore, unqual_name, /*in_any_cxx_scope=*/true, probe_path[i]
+        );
+      }
+      ignore_apply_found_spec(
+        &merged_ignore, sym_name, /*in_any_cxx_scope=*/false, probe_path[i]
+      );
+    } // for
+  }
+
+  return is_0n_bit_only_in_set( ignore, merged_ignore );
 }
 
-bool cfg_symbol_is_root( char const *sym_name, char const *sym_path ) {
+bool cfg_symbol_is_root( char const *sym_name, char const *path ) {
   // First, try looking for the name.
   root_symbol find_rsym = {
-    .name = sym_name,
-    .path = path_no_dot_slash( sym_path )
+    .sym_name = sym_name,
+    .path = path_no_dot_slash( path )
   };
   ht_entry_t const *entry = ht_table_find( &root_symbol_set, &find_rsym );
 
   if ( entry == NULL ) {
     // Second, see if the symbol's path is a root-symbols-from path.
-    find_rsym.name = NULL;
+    find_rsym.sym_name = NULL;
     entry = ht_table_find( &root_symbol_set, &find_rsym );
   }
 

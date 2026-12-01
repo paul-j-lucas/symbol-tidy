@@ -277,7 +277,9 @@ void print_usage( int status ) {
     } // switch
     assert( long_opt_len <= longest_opt_len );
     FPUTNSP( longest_opt_len - long_opt_len, fout );
-    fprintf( fout, " (-%c) %s.\n", option->val, option_help( option->val ) );
+    fprintf( fout,
+      " (-%c) %s.\n", option->val, cli_option_help( option->val )
+    );
   } // for
 
   fputs( "\nother options:\n", fout );
@@ -295,7 +297,9 @@ void print_usage( int status ) {
     assert( option->has_arg == no_argument );
     assert( long_opt_len <= longest_opt_len );
     FPUTNSP( longest_opt_len - long_opt_len, fout );
-    fprintf( fout, " (-%c) %s.\n", option->val, option_help( option->val ) );
+    fprintf( fout,
+      " (-%c) %s.\n", option->val, cli_option_help( option->val )
+    );
   } // for
 
   fputs(

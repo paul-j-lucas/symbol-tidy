@@ -59,6 +59,23 @@ inline bool is_01_bit( uint64_t n ) {
 }
 
 /**
+ * Checks whether there are 0 or more bits set in \a n that are only among the
+ * bits set in \a set.
+ *
+ * @param n The bits to check.
+ * @param set The bits to check against.
+ * @return Returns `true` only if there are 0 or more bits set in \a n that are
+ * only among the bits set in \a set.
+ *
+ * @sa is_01_bit()
+ * @sa is_1_bit()
+ */
+NODISCARD
+inline bool is_0n_bit_only_in_set( uint64_t n, uint64_t set ) {
+  return (n & set) == n;
+}
+
+/**
  * Checks whether \a n has exactly 1 bit is set.
  *
  * @param n The number to check.

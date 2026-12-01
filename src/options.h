@@ -30,7 +30,6 @@
 // local
 #include "pjl_config.h"                 /* must go first */
 #include "color.h"
-#include "config_file.h"
 
 // standard
 #include <stdbool.h>
@@ -58,6 +57,13 @@
 #define OPT_TEST_ALL              "eh"    /**< All test values. */
 #define OPT_VERBOSE_ALL           "acCdFsSz" /**< All verbose values. */
 
+/**
+ * Convenience macro that specifies everything that can be ignored.
+ *
+ * @sa tidy_ignore
+ */
+#define TIDY_IGNORE_ALL           STATIC_CAST( tidy_ignore, ~0 )
+
 ////////// enums //////////////////////////////////////////////////////////////
 
 /**
@@ -67,6 +73,22 @@ enum tidy_error {
   TIDY_ERROR_IF_VIOLATIONS,             ///< Non-zero if violations.
   TIDY_ERROR_ALWAYS,                    ///< Always exit with non-zero.
   TIDY_ERROR_NEVER                      ///< Never exit with non-zero.
+};
+
+/**
+ * What to ignore.
+ *
+ * @sa #TIDY_IGNORE_ALL
+ */
+enum tidy_ignore {
+  TIDY_IGNORE_CXX_COPY_CTOR   = 1 << 0, ///< Ignore C++ copy constructors.
+  TIDY_IGNORE_CXX_COPY_ASSIGN = 1 << 1, ///< Ignore C++ copy assignments.
+  TIDY_IGNORE_CXX_MOVE_CTOR   = 1 << 2, ///< Ignore C++ move constructors.
+  TIDY_IGNORE_CXX_MOVE_ASSIGN = 1 << 3, ///< Ignore C++ move assignments.
+  TIDY_IGNORE_EXTERN          = 1 << 4, ///< Ignore unneeded external linkage.
+  TIDY_IGNORE_FORWARD         = 1 << 5, ///< Ignore unneeded forwards.
+  TIDY_IGNORE_UNDEFINED       = 1 << 6, ///< Ignore undefined symbols.
+  TIDY_IGNORE_UNUSED          = 1 << 7, ///< Ignore unused symbols.
 };
 
 /**
@@ -102,6 +124,7 @@ enum tidy_verbose {
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 typedef enum    tidy_error    tidy_error;
+typedef enum    tidy_ignore   tidy_ignore;
 typedef enum    tidy_test     tidy_test;
 typedef enum    tidy_verbose  tidy_verbose;
 
@@ -112,14 +135,7 @@ extern bool         opt_config_layers;  ///< Do configuration file layering?
 extern char const  *opt_config_path;    ///< Configuration file path.
 extern bool         opt_debug;          ///< Print debugging output?
 extern tidy_error   opt_error;          ///< When to exit with non-zero.
-extern cfg_bool     opt_ignore_cxx_copy_assigns; ///< Ignore copy assignments?
-extern cfg_bool     opt_ignore_cxx_copy_ctors;   ///< Ignore copy constructors?
-extern cfg_bool     opt_ignore_cxx_move_assigns; ///< Ignore move assignments?
-extern cfg_bool     opt_ignore_cxx_move_ctors;   ///< Ignore move constructors?
-extern cfg_bool     opt_ignore_extern;  ///< Ignore external linkage?
-extern cfg_bool     opt_ignore_forward; ///< Ignore forward declarations?
-extern cfg_bool     opt_ignore_undefined; ///< Ignore undefined symbols?
-extern cfg_bool     opt_ignore_unused;  ///< Ignore unused symbols?
+extern tidy_ignore  opt_ignore;         ///< What to ignore by default.
 extern bool         opt_read_config;    ///< Read configuration file?
 extern tidy_test    opt_test;           ///< Is **symbol-tidy** under test?
 extern tidy_verbose opt_verbose;        ///< Print verbose output?
@@ -193,13 +209,6 @@ bool opt_test_parse( char const *test_format );
  */
 NODISCARD
 bool opt_verbose_parse( char const *verbose_format );
-
-/**
- * Initializes options.
- *
- * @note This function must be called exactly once.
- */
-void options_init( void );
 
 ///////////////////////////////////////////////////////////////////////////////
 

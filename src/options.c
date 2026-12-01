@@ -28,7 +28,6 @@
 #include "pjl_config.h"                 /* must go first */
 #include "options.h"
 #include "color.h"
-#include "config_file.h"
 #include "util.h"
 
 /// @cond DOXYGEN_IGNORE
@@ -57,14 +56,7 @@ bool          opt_config_layers = true;
 char const   *opt_config_path;
 bool          opt_debug;
 tidy_error    opt_error;
-cfg_bool      opt_ignore_cxx_copy_assigns;
-cfg_bool      opt_ignore_cxx_copy_ctors;
-cfg_bool      opt_ignore_cxx_move_assigns;
-cfg_bool      opt_ignore_cxx_move_ctors;
-cfg_bool      opt_ignore_extern;
-cfg_bool      opt_ignore_forward;
-cfg_bool      opt_ignore_undefined;
-cfg_bool      opt_ignore_unused;
+tidy_ignore   opt_ignore;
 bool          opt_read_config = true;
 tidy_test     opt_test;
 tidy_verbose  opt_verbose;
@@ -224,32 +216,6 @@ bool opt_verbose_parse( char const *verbose_format ) {
 
   opt_verbose = verbose;
   return true;
-}
-
-static void options_cleanup( void ) {
-  cfg_bool_cleanup( &opt_ignore_cxx_copy_assigns );
-  cfg_bool_cleanup( &opt_ignore_cxx_copy_ctors );
-  cfg_bool_cleanup( &opt_ignore_cxx_move_assigns );
-  cfg_bool_cleanup( &opt_ignore_cxx_move_ctors );
-  cfg_bool_cleanup( &opt_ignore_extern );
-  cfg_bool_cleanup( &opt_ignore_forward );
-  cfg_bool_cleanup( &opt_ignore_undefined );
-  cfg_bool_cleanup( &opt_ignore_unused );
-}
-
-void options_init( void ) {
-  ASSERT_RUN_ONCE();
-
-  cfg_bool_init( &opt_ignore_cxx_copy_assigns );
-  cfg_bool_init( &opt_ignore_cxx_copy_ctors );
-  cfg_bool_init( &opt_ignore_cxx_move_assigns );
-  cfg_bool_init( &opt_ignore_cxx_move_ctors );
-  cfg_bool_init( &opt_ignore_extern );
-  cfg_bool_init( &opt_ignore_forward );
-  cfg_bool_init( &opt_ignore_undefined );
-  cfg_bool_init( &opt_ignore_unused );
-
-  ATEXIT( &options_cleanup );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -122,7 +122,7 @@ static struct option const OPTIONS[] = {
  *
  * @note It is indexed by short option characters.
  *
- * @sa option_help()
+ * @sa cli_option_help()
  * @sa OPTIONS
  */
 static char const *const OPTIONS_HELP[] = {
@@ -415,12 +415,12 @@ error:
  * @param short_opt The option to check for.
  */
 static void check_opt_exclusive( int short_opt ) {
-  if ( !option_is_set( short_opt ) )
+  if ( !cli_option_is_set( short_opt ) )
     return;
   for ( int curr_opt = '0'; curr_opt < 128; ++curr_opt ) {
     if ( curr_opt == short_opt )
       continue;
-    if ( option_is_set( curr_opt ) ) {
+    if ( cli_option_is_set( curr_opt ) ) {
       fatal_error( EX_USAGE,
         "%s can be given only by itself\n",
         get_opt_format( short_opt )
@@ -776,6 +776,20 @@ static void source_add( char const *source_path, enum CXLanguageKind x_lang,
 }
 
 /**
+ * Marks an option as having been set.
+ *
+ * @param short_opt The short option character.  It must be alphanumeric.
+ *
+ * @sa cli_option_is_set()
+ */
+static void option_mark_set( int short_opt ) {
+  assert( short_opt > 0 );
+  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
+  assert( isalnum( short_opt ) );
+  is_opt_set[ short_opt ] = true;
+}
+
+/**
  * Creates a tidy_source object for each source file given in \a argv and adds
  * them to \a rv_sources.
  *
@@ -947,6 +961,20 @@ static void sources_init_argv( array_t *sources, int argc,
 
 ////////// extern functions ///////////////////////////////////////////////////
 
+char const* cli_option_help( int short_opt ) {
+  assert( short_opt > 0 );
+  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( OPTIONS_HELP ) );
+  char const *const help = OPTIONS_HELP[ short_opt ];
+  assert( help != NULL );
+  return help;
+}
+
+bool cli_option_is_set( int short_opt ) {
+  assert( short_opt > 0 );
+  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
+  return is_opt_set[ short_opt ];
+}
+
 struct option const* cli_option_next( struct option const *option ) {
   return option == NULL ? OPTIONS : (++option)->name == NULL ? NULL : option;
 }
@@ -1023,16 +1051,16 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         opt_config_layers = false;
         break;
       case COPT(NO_EXTERN):
-        opt_ignore_extern.global_value = true;
+        opt_ignore |= TIDY_IGNORE_EXTERN;
         break;
       case COPT(NO_FORWARD):
-        opt_ignore_forward.global_value = true;
+        opt_ignore |= TIDY_IGNORE_FORWARD;
         break;
       case COPT(NO_UNDEFINED):
-        opt_ignore_undefined.global_value = true;
+        opt_ignore |= TIDY_IGNORE_UNDEFINED;
         break;
       case COPT(NO_UNUSED):
-        opt_ignore_unused.global_value = true;
+        opt_ignore |= TIDY_IGNORE_UNUSED;
         break;
       case COPT(VERBOSE):
         if ( !opt_verbose_parse( optarg ) ) {
@@ -1129,27 +1157,6 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
     fatal_error( EX_USAGE, "no source files given\n" );
 
   fflush( stdout );
-}
-
-char const* option_help( int short_opt ) {
-  assert( short_opt > 0 );
-  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( OPTIONS_HELP ) );
-  char const *const help = OPTIONS_HELP[ short_opt ];
-  assert( help != NULL );
-  return help;
-}
-
-bool option_is_set( int short_opt ) {
-  assert( short_opt > 0 );
-  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
-  return is_opt_set[ short_opt ];
-}
-
-void option_mark_set( int short_opt ) {
-  assert( short_opt > 0 );
-  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
-  assert( isalnum( short_opt ) );
-  is_opt_set[ short_opt ] = true;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

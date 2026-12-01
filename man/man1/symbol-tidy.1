@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "November 27, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "November 30, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -700,11 +700,49 @@ same as the
 .B \-\-no-extern
 command-line option.
 .TP
+.BI ignore-extern-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as the
+.B \-\-no-extern
+command-line option,
+but only for the symbol name
+(that is specified as a single string)
+or one or more symbol names
+(that are specified as a bracket-enclosed,
+comma-separated
+array of strings).
+.IP
+For C++,
+names may be fully qualified,
+e.g., \f(CWMyClass::size\fP,
+or be wildcard qualified,
+e.g., \f(CW*::value_type\fP,
+where the latter will ignore the given symbol
+in any scope.
+.TP
 .BI ignore-forward " \f1=\fP b"
 If true,
 same as the
 .B \-\-no-forward
 command-line option.
+.TP
+.BI ignore-forward-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as the
+.B \-\-no-forward
+command-line option,
+but only for the symbol name
+(that is specified as a single string)
+or one or more symbol names
+(that are specified as a bracket-enclosed,
+comma-separated
+array of strings).
+.IP
+For C++,
+names may be fully qualified,
+e.g., \f(CWMyClass::size\fP,
+or be wildcard qualified,
+e.g., \f(CW*::value_type\fP,
+where the latter will ignore the given symbol
+in any scope.
 .TP
 .BI ignore-paths " \f1=\fP f" "\f1 | \fP[" f " \f1[,\fP " f "\f1]*\fP ]"
 The path
@@ -738,9 +776,9 @@ or one or more symbol names
 (that are specified as a bracket-enclosed,
 comma-separated
 array of strings)
-are ignored,
+are ignored completely,
 that is,
-even if the symbols are unused,
+even if the symbols are violation,
 they will not be reported as such.
 .IP
 For C++,
@@ -757,11 +795,49 @@ same as the
 .B \-\-no-undefined
 command-line option.
 .TP
+.BI ignore-undefined-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as the
+.B \-\-no-undefined
+command-line option,
+but only for the symbol name
+(that is specified as a single string)
+or one or more symbol names
+(that are specified as a bracket-enclosed,
+comma-separated
+array of strings).
+.IP
+For C++,
+names may be fully qualified,
+e.g., \f(CWMyClass::size\fP,
+or be wildcard qualified,
+e.g., \f(CW*::value_type\fP,
+where the latter will ignore the given symbol
+in any scope.
+.TP
 .BI ignore-unused " \f1=\fP b"
 If true,
 same as the
 .B \-\-no-unused
 command-line option.
+.TP
+.BI ignore-unused-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as the
+.B \-\-no-unused
+command-line option,
+but only for the symbol name
+(that is specified as a single string)
+or one or more symbol names
+(that are specified as a bracket-enclosed,
+comma-separated
+array of strings).
+.IP
+For C++,
+names may be fully qualified,
+e.g., \f(CWMyClass::size\fP,
+or be wildcard qualified,
+e.g., \f(CW*::value_type\fP,
+where the latter will ignore the given symbol
+in any scope.
 .TP
 .BI root-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 The symbol name
@@ -797,7 +873,17 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
+.BI ignore-extern-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
 .BI ignore-forward " \f1=\fP b"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
+.BI ignore-forward-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
@@ -812,7 +898,17 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
+.BI ignore-undefined-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
 .BI ignore-unused " \f1=\fP b"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
+.BI ignore-unused-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.

@@ -308,11 +308,11 @@ struct tidy_symbol {
    *
    * @remarks
    * @parblock
-   * This is determined by \ref opt_ignore_unused for the file in which the
-   * symbol is declared --- _not_ by the source file that happens to include
-   * that file.  For example, if \ref opt_ignore_unused is set for `foo.h`,
-   * then only the symbols declared in `foo.h` are exempt no matter which
-   * source includes it.
+   * This is determined by \ref TIDY_IGNORE_UNUSED bit of \ref opt_ignore for
+   * the file in which the symbol is declared --- _not_ by the source file that
+   * happens to include that file.  For example, if \ref TIDY_IGNORE_UNUSED is
+   * set for `foo.h`, then only the symbols declared in `foo.h` are exempt no
+   * matter which source includes it.
    *
    * Unlike \ref is_dead "is_dead", it affects _only_ whether the symbol is
    * reported as unused: the symbol is still \ref is_defined "defined" (so it

@@ -94,9 +94,8 @@ char const* cxx_unqual_name( char const *name ) {
 }
 
 int cxx_unqual_strcmp( char const *i_name, char const *j_name ) {
-  assert( i_name != NULL );
-  assert( j_name != NULL );
-
+  if ( i_name == NULL || j_name == NULL )
+    return (i_name != NULL) - (j_name != NULL);
   char const *const i_unqual_name = cxx_unqual_name( i_name );
   char const *const j_unqual_name = cxx_unqual_name( j_name );
   return strcmp( i_unqual_name, j_unqual_name );

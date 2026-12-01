@@ -29,7 +29,7 @@
 
 // local
 #include "pjl_config.h"
-#include "hash_table.h"
+#include "options.h"
 
 /// @cond DOXYGEN_IGNORE
 
@@ -45,69 +45,10 @@
  * @{
  */
 
-////////// typedefs ///////////////////////////////////////////////////////////
-
-typedef struct cfg_bool cfg_bool;
-
-////////// structs ////////////////////////////////////////////////////////////
-
-/**
- * A configuration file Boolean value.
- *
- * @remarks
- * @parblock
- * A `cfg_bool` is like a built-in `bool` except it can have per-string
- * constraint (file or symbol) overrides.  For example, a configuration file
- * that contains:
- *
- *      [symbol-tidy]
- *      ignore-cxx-copy-assigns = true
- *
- *      [my_class]
- *      ignore-cxx-copy-assign = false
- *
- * says that the global value for `ignore-cxx-copy-assigns` is `true`, but for
- * `my_class`, it's `false`.
- * @endparblock
- */
-struct cfg_bool {
-  bool          global_value;           // The global value.
-  hash_table_t  bool_constraint_set;    // Contraint-specific value(s).
-};
-
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
- * Cleans-up a cfg_bool.
- *
- * @param cb The cfg_bool to clean-up.  If NULL, does nothing.
- *
- * @sa cfg_bool_init()
- */
-void cfg_bool_cleanup( cfg_bool *cb );
-
-/**
- * Gets the value of a cfg_bool.
- *
- * @param cb The cfg_bool to get the value of.
- * @param constraint The constraint, if any, to get the value for.
- * @return Returns the Boolean value for \a constraint, if any, or the global
- * value, if not.
- */
-NODISCARD
-bool cfg_bool_get( cfg_bool *cb, char const *constraint );
-
-/**
- * Initializes a cfg_bool.
- *
- * @param cb The cfg_bool to initialize.
- *
- * @sa cfg_bool_cleanup()
- */
-void cfg_bool_init( cfg_bool *cb );
-
-/**
- * Reads a **symbol-tidy** configuration file, if any.
+ * Reads an **symbol-tidy** configuration file, if any.
  *
  * @note This function must be called at most once.
  */
@@ -125,22 +66,25 @@ bool cfg_path_is_ignored( char const *path );
 /**
  * Gets whether \a sym_name should be ignored.
  *
+ * @param ignore What \a sym_name should be ignored with respect to.
  * @param sym_name The symbol name to check.
- * @param sym_path The path containing \a sym_name.
- * @return Returns `true` only if \a sym_name should be ignored.
+ * @param path The path containing \a sym_name.
+ * @return Returns `true` only if \a sym_name should be ignored with respect to
+ * \a ignore.
  */
 NODISCARD
-bool cfg_symbol_is_ignored( char const *sym_name, char const *sym_path );
+bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
+                            char const *path );
 
 /**
  * Gets whether \a sym_name is a root symbol.
  *
  * @param sym_name The symbol name to check.
- * @param sym_path The path containing \a sym_name.
+ * @param path The path containing \a sym_name.
  * @return Returns `true` only if \a sym_name is a root symbol.
  */
 NODISCARD
-bool cfg_symbol_is_root( char const *sym_name, char const *sym_path );
+bool cfg_symbol_is_root( char const *sym_name, char const *path );
 
 ///////////////////////////////////////////////////////////////////////////////
 

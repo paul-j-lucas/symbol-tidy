@@ -181,7 +181,6 @@ int main( int argc, char const *argv[] ) {
 
   // Initialization MUST happen in this order.
   test_init( "SYMBOL_TIDY_TEST" );
-  options_init();
   array_t sources = ARRAY_INIT( sizeof( tidy_source ) );
   cli_options_init( argc, argv, &sources );
   colors_init();

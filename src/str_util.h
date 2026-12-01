@@ -236,6 +236,23 @@ NODISCARD
 char* strn_trim( char *s, size_t n );
 
 /**
+ * Like **strcmp**(3) except NULL is allowed, specifically, NULL compares less
+ * than any string.
+ *
+ * @param i_s The first string.
+ * @param j_s The second string.
+ * @return Returns a number less than 0, 0, or greater than 0 if the first
+ * string is less than, equal to, or greater than the second string,
+ * respectively.
+ */
+NODISCARD
+inline int str_null_cmp( char const *i_s, char const *j_s ) {
+  if ( i_s == NULL || j_s == NULL )
+    return (i_s != NULL) - (j_s != NULL);
+  return strcmp( i_s, j_s );
+}
+
+/**
  * Like **strcmp**(3) except compares to _pointers_ to `char` pointers by the
  * string.
  *

@@ -82,6 +82,26 @@
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
+ * Gets the help message for \a short_opt.
+ *
+ * @param short_opt The option to get the help for.
+ * @return Returns said help message.
+ */
+NODISCARD
+char const* cli_option_help( int short_opt );
+
+/**
+ * Gets whether the option has been set.
+ *
+ * @param short_opt The short option character.
+ * @return Returns `true` only if the option has been set.
+ *
+ * @sa option_mark_set()
+ */
+NODISCARD
+bool cli_option_is_set( int short_opt );
+
+/**
  * Iterates to the next **symbol-tidy** command-line option.
  *
  * @param option A pointer to the previous option. For the first iteration,
@@ -106,35 +126,6 @@ struct option const* cli_option_next( struct option const *option );
  * @note This function must be called exactly once.
  */
 void cli_options_init( int argc, char const *argv[], array_t *rv_sources );
-
-/**
- * Gets the help message for \a short_opt.
- *
- * @param short_opt The option to get the help for.
- * @return Returns said help message.
- */
-NODISCARD
-char const* option_help( int short_opt );
-
-/**
- * Gets whether the option has been set.
- *
- * @param short_opt The short option character.
- * @return Returns `true` only if the option has been set.
- *
- * @sa option_mark_set()
- */
-NODISCARD
-bool option_is_set( int short_opt );
-
-/**
- * Marks an option as having been set.
- *
- * @param short_opt The short option character.  It must be alphanumeric.
- *
- * @sa option_is_set()
- */
-void option_mark_set( int short_opt );
 
 ///////////////////////////////////////////////////////////////////////////////
 

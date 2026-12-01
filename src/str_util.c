@@ -129,6 +129,7 @@ extern inline char const* (null_if_empty)( char const* );
 extern inline bool null_or_empty( char const* );
 
 extern inline bool str_ends_with( char const*, char const*, size_t );
+extern inline int str_null_cmp( char const*, char const* );
 
 /// @endcond
 
