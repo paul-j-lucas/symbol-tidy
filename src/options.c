@@ -55,6 +55,7 @@ color_when    opt_color_when = COLOR_NOT_FILE;
 bool          opt_config_layers = true;
 char const   *opt_config_path;
 bool          opt_debug;
+bool          opt_dry_run;
 tidy_error    opt_error;
 tidy_ignore   opt_ignore;
 bool          opt_read_config = true;

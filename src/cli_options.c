@@ -103,6 +103,7 @@ static struct option const OPTIONS[] = {
   { "config",           required_argument,  NULL, COPT(CONFIG)            },
   { "debug",            no_argument,        NULL, COPT(DEBUG)             },
   { "directory",        required_argument,  NULL, COPT(DIRECTORY)         },
+  { "dry-run",          no_argument,        NULL, COPT(DRY_RUN)           },
   { "error",            required_argument,  NULL, COPT(ERROR)             },
   { "files",            required_argument,  NULL, COPT(FILES)             },
   { "help",             no_argument,        NULL, COPT(HELP)              },
@@ -131,6 +132,7 @@ static char const *const OPTIONS_HELP[] = {
   [ COPT(CONFIG) ] = "Configuration file path",
   [ COPT(DEBUG) ] = "Print " PACKAGE " debug output",
   [ COPT(DIRECTORY) ] = "Change directory before tidying",
+  [ COPT(DRY_RUN) ] = "Suppress parsing source files",
   [ COPT(ERROR) ] = "When to exit with a non-zero status",
   [ COPT(FILES) ] = "Read file paths from path or '-' for standard input",
   [ COPT(HELP) ] = "Print this help and exit",
@@ -1028,6 +1030,9 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         // LCOV_EXCL_STOP
       case COPT(DIRECTORY):
         opt_directory = optarg;
+        break;
+      case COPT(DRY_RUN):
+        opt_dry_run = true;
         break;
       case COPT(ERROR):
         if ( !opt_error_parse( optarg ) ) {

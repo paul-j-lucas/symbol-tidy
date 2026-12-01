@@ -134,6 +134,7 @@ extern color_when   opt_color_when;     ///< When to colorize.
 extern bool         opt_config_layers;  ///< Do configuration file layering?
 extern char const  *opt_config_path;    ///< Configuration file path.
 extern bool         opt_debug;          ///< Print debugging output?
+extern bool         opt_dry_run;        ///< Suppress parsing source files?
 extern tidy_error   opt_error;          ///< When to exit with non-zero.
 extern tidy_ignore  opt_ignore;         ///< What to ignore by default.
 extern bool         opt_read_config;    ///< Read configuration file?

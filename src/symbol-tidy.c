@@ -202,6 +202,9 @@ int main( int argc, char const *argv[] ) {
       fflush( stdout );
     }
 
+    if ( opt_dry_run )
+      continue;
+
     symbols_visit_data svd;
     svd_init( &svd, source );
 
