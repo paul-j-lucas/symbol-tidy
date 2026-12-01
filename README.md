@@ -2,13 +2,6 @@
 
 ## Introduction
 
-Most C and C++ compilers can warn only when
-a `static` variable or function,
-a parameter,
-or label
-is unused
-within a single source file.
-
 **symbol-tidy** (**Tidy**) is a command-line tool
 that allows you to tidy-up symbols
 in a set of either C or C++ source files
@@ -28,7 +21,7 @@ Specifically,
 
 C or C++ Compilers can only warn you about unused symbols
 in a single source file;
-**Tidy** can warn you about the above across all source files.
+**Tidy** can warn you about the above across **_all_** source files.
 
 **symbol-tidy** has a companion
 [**include-tidy**](https://github.com/paul-j-lucas/include-tidy/)
