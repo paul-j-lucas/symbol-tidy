@@ -994,10 +994,18 @@ option.
 .I must
 exist.)
 .IP \n+[step].
-\f(CW$(dirname\fP
-.IR source-file \f(CW)/symbol-tidy.toml\fP.
-.IP \n+[step].
 .BR $PWD \f(CW/symbol-tidy.toml\fP.
+(Note that
+.B symbol-tidy
+changes to the directory argument for the
+.B \-\-directory
+or
+.B \-d
+option,
+if given,
+before
+.B $PWD
+is evaluated.)
 .IP \n+[step].
 .BR $XDG_CONFIG_HOME \f(CW/symbol-tidy/config.toml\fP.
 If
@@ -1016,28 +1024,12 @@ If
 .B XDG_CONFIG_DIRS
 is unset or empty,
 it defaults to \f(CW/etc/xdg\fP.
-.PP
-If no configuration file is found,
-it's an error.
 .SS Layering
-Every configuration file found is read.
+By default,
+every configuration file found is read.
 Settings in files earier in order
 take precedence over the same settings
 in files later in order.
-For example,
-if in \f(CW./symbol-tidy.toml\fP,
-.B error
-is set to
-.BR always ,
-but in \f(CWconfig.toml\fP
-in \f(CW/etc/xdg/symbol-tidy\fP,
-it's set to
-.BR never ,
-then
-.B error
-(the value in the first file found in order)
-will be used.
-.PP
 However,
 if either the
 .B \-\-no-config-layers
@@ -1048,6 +1040,32 @@ then
 .I only
 the first configuration file found
 is read.
+Command-line options take precedence over all files.
+.PP
+For example,
+if in \f(CW./symbol-tidy.toml\fP,
+.B error
+is set to
+.BR never ,
+but in \f(CWconfig.toml\fP
+in \f(CW/etc/xdg/symbol-tidy\fP,
+it's set to
+.BR always ,
+then
+.B never
+will be used.
+.SH Specificity
+For the
+.B ignore-*
+keys,
+a more specific value
+takes precedence over a less specific value
+regardless of which configuration file
+either value came from.
+(See
+.BR EXAMPLES .)
+Layering precedence matters
+only for equally specific values.
 .SH STATISTICS
 Including
 .B z
@@ -1203,6 +1221,22 @@ and the full set of relational operators,
 are often declared
 as part of a class's boiletplate
 and you don't want them reported as unused.
+.SS Specificity Example
+To illustrate specificity:
+.cS
+[symbol-tidy]
+ignore-extern = true
+
+[foo.c]
+ignore-extern = false
+.cE
+Symbols having unnecessary external linkage
+are ignored everywhere
+except in \f(CWfoo.c\fP
+since \f(CWfoo.c\fP is more specific
+than the global setting.
+This would be true even if the two tables
+were in different configuration files.
 .SH EXIT STATUS
 .PD 0
 .IP 0
