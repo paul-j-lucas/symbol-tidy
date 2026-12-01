@@ -1,5 +1,8 @@
 2026-12-01  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * man/man1/symbol-tidy.1, cli_options.c, cli_options.h, options.c,
+     options.h, symbol-tidy.c, cli-help.out, cli-options-error.out: Added
+     --dry-run/-n option.
    * man/man1/symbol-tidy.1, bit_util.c, bit_util.h, cli_options.c,
      cli_options.h, config_file.c, config_file.h, cxx_util.c, options.c,
      options.h, print.c, str_util.c, str_util.h, symbol-tidy.c, symbol.c,
