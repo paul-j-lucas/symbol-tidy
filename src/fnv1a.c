@@ -64,6 +64,7 @@ fnv1a_t fnv1a_str( char const *s ) {
 }
 
 fnv1a_t fnv1a_str_ptr( char const *const *ps ) {
+  assert( ps != NULL );
   return fnv1a_str( *ps );
 }
 
