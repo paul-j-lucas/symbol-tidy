@@ -969,7 +969,8 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
  * Cleans-up all configuration data.
  */
 static void cfg_cleanup( void ) {
-  if ( ignore_spec_set.size > 0 || ignore_path_set.size > 0 ||
+  if ( ignore_path_set.size > 0 ||
+       ignore_spec_set.size > 0 ||
        root_symbol_set.size > 0 ) {
     verbose_print_statistics( &print_statistics );
   }
