@@ -337,6 +337,8 @@ static void source_parse_impl( tidy_source *source ) {
       break;
   } // switch
 
+  source->file = clang_getFile( source->tu, source->path );
+
   static unsigned tsid;
   source->tsid = ++tsid;
 }
@@ -371,7 +373,6 @@ void source_cleanup( tidy_source *source ) {
 void source_parse( symbols_visit_data *svd ) {
   assert( svd != NULL );
   source_parse_impl( svd->source );
-  svd->source->file = clang_getFile( svd->source->tu, svd->source->path );
   source_cpp_visit( svd, svd->source->file );
   clang_getInclusions( svd->source->tu, &include_visitor, svd );
 }
