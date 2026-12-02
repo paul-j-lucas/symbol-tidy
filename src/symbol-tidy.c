@@ -151,15 +151,13 @@ static void test_init( char const *env_var ) {
 /**
  * Gets the status **symbol-tidy** should exit with.
  *
- * @param summary The tidy_summary to use.
+ * @param violations_count The number of violations.
  * @return Returns said exit status.
  */
 NODISCARD
-static int tidy_status( tidy_summary const *summary ) {
-  assert( summary != NULL );
-
+static int tidy_status( unsigned violations_count ) {
   if ( opt_error != TIDY_ERROR_NEVER ) {
-    if ( summary->violations_count > 0 )
+    if ( violations_count > 0 )
       return TIDY_EX_VIOLATIONS;
     if ( opt_error == TIDY_ERROR_ALWAYS )
       return TIDY_EX_NO_VIOLATIONS_ERROR;
@@ -236,5 +234,6 @@ int main( int argc, char const *argv[] ) {
       + unused_symbols
   };
   summary_print( &summary );
-  return tidy_status( &summary );
+
+  return tidy_status( summary.violations_count );
 }
