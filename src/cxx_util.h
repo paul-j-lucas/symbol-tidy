@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef cxx_util_h
-#define cxx_util_h
+#ifndef pjl_cxx_util_h
+#define pjl_cxx_util_h
 
 /**
  * @file
@@ -82,5 +82,5 @@ int cxx_unqual_strcmp( char const *i_name, char const *j_name );
 
 /** @} */
 
-#endif /* cxx_util_h */
+#endif /* pjl_cxx_util_h */
 /* vim:set et sw=2 ts=2: */
