@@ -11,7 +11,7 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-conf
 symbol-tidy: 1 unused symbol; 1 undefined symbol
 
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=undefined-lib.toml -Xtidy --verbose=S undefined-lib.c
-// tidy | root symbols:
+// tidy | configuration root symbols:
 // tidy |   "*" @ "undefined-lib.h"
 "undefined-lib.h": warning: undefined symbols:
     5, 6 | "library_function_undefined"

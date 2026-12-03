@@ -1620,7 +1620,7 @@ static void ignore_specs_dump( void ) {
   );
 
   verbose_new_section( /*printed_header=*/NULL );
-  verbose_printf( "ignore specifications:\n" );
+  verbose_printf( "configuration ignore specifications:\n" );
   for ( size_t i = 0; i < ignore_spec_array.len; ++i ) {
     ignore_spec const *const spec = array_at_nc( &ignore_spec_array, i );
     ignore_spec_dump( spec );
@@ -1758,7 +1758,7 @@ static void root_symbols_dump( void ) {
   );
 
   verbose_new_section( /*printed_header=*/NULL );
-  verbose_printf( "root symbols:\n" );
+  verbose_printf( "configuration root symbols:\n" );
   for ( size_t i = 0; i < root_symbol_array.len; ++i ) {
     root_symbol const *const rsym = array_at_nc( &root_symbol_array, i );
     verbose_printf( "  \"" );
