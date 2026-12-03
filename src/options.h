@@ -113,7 +113,7 @@ enum tidy_verbose {
   TIDY_VERBOSE_NONE           = 0,      ///< Don't be verbose.
   TIDY_VERBOSE_ARGS           = 1 << 0, ///< Command-line arguments.
   TIDY_VERBOSE_CFG_FILES      = 1 << 1, ///< Configuration files.
-  TIDY_VERBOSE_CFG_SYMBOLS    = 1 << 2, ///< Configuration symbols.
+  TIDY_VERBOSE_CFG_SETTINGS   = 1 << 2, ///< Configuration settings.
   TIDY_VERBOSE_CURSORS        = 1 << 3, ///< Libclang cursors.
   TIDY_VERBOSE_DIRECTORY      = 1 << 4, ///< Changing directory.
   TIDY_VERBOSE_SRC_FILE_PATH  = 1 << 5, ///< Print source file path?

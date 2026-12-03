@@ -82,6 +82,13 @@
 #define CFG_LAYER_MAX             4
 
 /**
+ * Shorthand to mean any table kind.
+ *
+ * @sa cfg_table_kind
+ */
+#define TABLE_ANY                 STATIC_CAST( cfg_table_kind, ~0 )
+
+/**
  * The name of the **symbol-tidy** table.
  */
 #define TABLE_SYMBOL_TIDY_NAME    "symbol-tidy"
@@ -98,16 +105,14 @@ enum cfg_opts {
 
 /**
  * Table kind.
+ *
+ * @sa #TABLE_ANY
  */
 enum cfg_table_kind {
   TABLE_SYMBOL_TIDY = 1 << 0,           ///< The `symbol-tidy` table.
   TABLE_SOURCE      = 1 << 1,           ///< Source table.
   TABLE_SYMBOL      = 1 << 2            ///< Symbol table.
 };
-
-/// @cond DOXYGEN_IGNORE
-#define TABLE_ANY                 STATIC_CAST( cfg_table_kind, ~0 )
-/// @endcond
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
@@ -1820,7 +1825,7 @@ void cfg_init( void ) {
 
   cfg_read_files();
 
-  if ( IS_VERBOSE( CFG_SYMBOLS ) ) {
+  if ( IS_VERBOSE( CFG_SETTINGS ) ) {
     ignore_specs_dump();
     root_symbols_dump();
     fflush( stdout );
