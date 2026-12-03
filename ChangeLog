@@ -1,5 +1,16 @@
+2026-12-03  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * config_file.c, undefined.out: Configuration dump headings now start with
+     "configuration".
+   * man/man1/symbol-tidy.1, config_file.c, options.c, options.h:
+     s/CFG_SYMBOLS/CFG_SETTINGS/
+
 2026-12-01  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * fnv1a.c: Added assert().
+   * source.c: Moved where source->file is being set.
+   * symbol-tidy.c: tidy_status() now takes violations_count.
+   * man/man1/symbol-tidy.1: Added info about specificity.
    * man/man1/symbol-tidy.1, cli_options.c, cli_options.h, options.c,
      options.h, symbol-tidy.c, cli-help.out, cli-options-error.out: Added
      --dry-run/-n option.
