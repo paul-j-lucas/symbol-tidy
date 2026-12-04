@@ -171,6 +171,11 @@ static array_t ptu_argv[2] = {
   ARRAY_INIT( sizeof(char*) ),
 };
 
+/////////// local functions ///////////////////////////////////////////////////
+
+NODISCARD
+static unsigned argv_get_include_index( array_t* );
+
 /////////// inline functions //////////////////////////////////////////////////
 
 /**
@@ -185,87 +190,6 @@ static inline bool is_opt_arg( char const *s ) {
 }
 
 /////////// local functions ///////////////////////////////////////////////////
-
-/**
- * Gets the index within \a argv to insert include-path options.
- *
- * @param argv An array of command-line options.
- * @return Returns said index.
- */
-NODISCARD
-static unsigned argv_get_include_index( array_t *argv ) {
-  assert( argv != NULL );
-
-  size_t const argc = argv->len;
-  unsigned first_arg_after = 0;
-  char const *opt = NULL;
-
-  for ( size_t i = 0; i < argv->len; ++i ) {
-    char *const argv_i = *(char**)array_at_nc( argv, i );
-
-    if ( STRNCMPLIT( argv_i, "-I" ) == 0 ) {
-      if ( argv_i[2] == '\0' ) {       // -I <dir>
-        if ( ++i >= argc || argv_i[0] == '-' ) {
-          opt = "I";
-          goto short_opt_requires_argument;
-        }
-      }
-      first_arg_after = STATIC_CAST( unsigned, i ) + 1;
-      continue;
-    }
-
-    static char const *const LONG_INCLUDE_OPTIONS[] = {
-      "--include-directory-after",
-      "--include-directory",
-      "-isystem-after",
-      "-cxx-isystem",
-      "-idirafter",
-      "-isystem",
-      "-iquote",
-    };
-
-    FOREACH_ARRAY_ELEMENT( char const*, popt, LONG_INCLUDE_OPTIONS ) {
-      size_t const opt_len = strlen( *popt );
-      if ( strncmp( argv_i, *popt, opt_len ) == 0 ) {
-        char const *const argv_rest = argv_i + opt_len;
-        char const *dir_arg;
-
-        switch ( argv_rest[0] ) {
-          case '\0':                    // --<long_opt> <dir>
-            if ( ++i >= argc )
-              fatal_error( EX_USAGE, "\"%s\" requires an argument\n", *popt );
-            dir_arg = argv_i;
-            break;
-          case '=':                     // --<long_opt>=<dir>
-            dir_arg = argv_rest + 1;
-            break;
-          default:                      // --<long_opt><dir>
-            dir_arg = argv_rest;
-            break;
-        } // switch
-
-        if ( dir_arg[0] == '\0' || dir_arg[0] == '-' ) {
-          opt = *popt;
-          goto long_opt_requires_argument;
-        }
-        first_arg_after = STATIC_CAST( unsigned, i ) + 1;
-      }
-    } // for
-  } // for
-
-  return first_arg_after;
-
-long_opt_requires_argument:
-  assert( opt != NULL );
-  if ( opt[0] == '-' )
-    fatal_error( EX_USAGE, "\"%s\" requires an argument\n", opt );
-  fatal_error( EX_USAGE, "\"--%s\" requires an argument\n", opt );
-
-short_opt_requires_argument:
-  assert(  opt != NULL );
-  assert( isalnum( *opt ) );
-  fatal_error( EX_USAGE, "\"-%c\" requires an argument\n", *opt );
-}
 
 /**
  * Calls the C or C++ compiler, either **clang**(1) or **gcc**(1), and parses
@@ -407,6 +331,87 @@ error:
   fatal_error( EX_UNAVAILABLE,
     "\"%s\": invocation failed: %s\n", compiler_path, STRERROR()
   );
+}
+
+/**
+ * Gets the index within \a argv to insert include-path options.
+ *
+ * @param argv An array of command-line options.
+ * @return Returns said index.
+ */
+NODISCARD
+static unsigned argv_get_include_index( array_t *argv ) {
+  assert( argv != NULL );
+
+  size_t const argc = argv->len;
+  unsigned first_arg_after = 0;
+  char const *opt = NULL;
+
+  for ( size_t i = 0; i < argv->len; ++i ) {
+    char *const argv_i = *(char**)array_at_nc( argv, i );
+
+    if ( STRNCMPLIT( argv_i, "-I" ) == 0 ) {
+      if ( argv_i[2] == '\0' ) {       // -I <dir>
+        if ( ++i >= argc || argv_i[0] == '-' ) {
+          opt = "I";
+          goto short_opt_requires_argument;
+        }
+      }
+      first_arg_after = STATIC_CAST( unsigned, i ) + 1;
+      continue;
+    }
+
+    static char const *const LONG_INCLUDE_OPTIONS[] = {
+      "--include-directory-after",
+      "--include-directory",
+      "-isystem-after",
+      "-cxx-isystem",
+      "-idirafter",
+      "-isystem",
+      "-iquote",
+    };
+
+    FOREACH_ARRAY_ELEMENT( char const*, popt, LONG_INCLUDE_OPTIONS ) {
+      size_t const opt_len = strlen( *popt );
+      if ( strncmp( argv_i, *popt, opt_len ) == 0 ) {
+        char const *const argv_rest = argv_i + opt_len;
+        char const *dir_arg;
+
+        switch ( argv_rest[0] ) {
+          case '\0':                    // --<long_opt> <dir>
+            if ( ++i >= argc )
+              fatal_error( EX_USAGE, "\"%s\" requires an argument\n", *popt );
+            dir_arg = argv_i;
+            break;
+          case '=':                     // --<long_opt>=<dir>
+            dir_arg = argv_rest + 1;
+            break;
+          default:                      // --<long_opt><dir>
+            dir_arg = argv_rest;
+            break;
+        } // switch
+
+        if ( dir_arg[0] == '\0' || dir_arg[0] == '-' ) {
+          opt = *popt;
+          goto long_opt_requires_argument;
+        }
+        first_arg_after = STATIC_CAST( unsigned, i ) + 1;
+      }
+    } // for
+  } // for
+
+  return first_arg_after;
+
+long_opt_requires_argument:
+  assert( opt != NULL );
+  if ( opt[0] == '-' )
+    fatal_error( EX_USAGE, "\"%s\" requires an argument\n", opt );
+  fatal_error( EX_USAGE, "\"--%s\" requires an argument\n", opt );
+
+short_opt_requires_argument:
+  assert(  opt != NULL );
+  assert( isalnum( *opt ) );
+  fatal_error( EX_USAGE, "\"-%c\" requires an argument\n", *opt );
 }
 
 /**
