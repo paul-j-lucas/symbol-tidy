@@ -1,5 +1,11 @@
+2026-12-04  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * cli_options.c, cli-help.out, cli-options-error.out: s/standard
+     input/stdin/
+
 2026-12-03  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * cli_util.c, cli_util.h: Fixed is_opt_set.
    * symbol-tidy.toml: Added OPT_DRY_RUN.
    * config_file.c, undefined.out: Configuration dump headings now start with
      "configuration".
