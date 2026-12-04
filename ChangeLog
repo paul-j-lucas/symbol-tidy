@@ -1,5 +1,6 @@
 2026-12-03  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * symbol-tidy.toml: Added OPT_DRY_RUN.
    * config_file.c, undefined.out: Configuration dump headings now start with
      "configuration".
    * man/man1/symbol-tidy.1, config_file.c, options.c, options.h:
