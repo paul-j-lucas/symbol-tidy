@@ -49,6 +49,10 @@
  * @{
  */
 
+////////// local variables ////////////////////////////////////////////////////
+
+static bool is_opt_set[ 128 ];          ///< Table of options that were set.
+
 ////////// extern functions ///////////////////////////////////////////////////
 
 char const* argv_get_long_value( int argc, char const *const argv[],
