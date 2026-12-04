@@ -1603,7 +1603,7 @@ static fnv1a_t ignore_spec_hash( ignore_spec const *spec ) {
 /**
  * Dumps all ignore specifications.
  */
-static void ignore_specs_dump( void ) {
+static void ignore_spec_set_dump( void ) {
   if ( ignore_spec_set.size == 0 )
     return;
 
@@ -1741,7 +1741,7 @@ static fnv1a_t root_symbol_hash( root_symbol const *rsym ) {
 /**
  * Dumps all root symbols.
  */
-static void root_symbols_dump( void ) {
+static void root_symbol_set_dump( void ) {
   if ( root_symbol_set.size == 0 )
     return;
 
@@ -1827,8 +1827,8 @@ void cfg_init( void ) {
   cfg_read_files();
 
   if ( IS_VERBOSE( CFG_SETTINGS ) ) {
-    ignore_specs_dump();
-    root_symbols_dump();
+    ignore_spec_set_dump();
+    root_symbol_set_dump();
     fflush( stdout );
   }
 }
