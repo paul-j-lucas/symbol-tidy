@@ -30,6 +30,7 @@
 #include "array.h"
 #include "bit_util.h"
 #include "cli_options.h"
+#include "cli_util.h"
 #include "cxx_util.h"
 #include "fnv1a.h"
 #include "hash_table.h"
@@ -601,7 +602,7 @@ static void color_parse( cfg_parse_fn_args const *cfg ) {
   char const *string_value;
   if ( !toml_string_parse( cfg, &string_value ) )
     return;
-  if ( cli_option_is_set( COPT(COLOR) ) )
+  if ( option_is_set( COPT(COLOR) ) )
     return;                             // LCOV_EXCL_LINE
   if ( !opt_color_parse( string_value ) ) {
     print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
@@ -623,7 +624,7 @@ static void error_parse( cfg_parse_fn_args const *cfg ) {
   char const *string_value;
   if ( !toml_string_parse( cfg, &string_value ) )
     return;
-  if ( cli_option_is_set( COPT(ERROR) ) )
+  if ( option_is_set( COPT(ERROR) ) )
     return;                             // LCOV_EXCL_LINE
   if ( !opt_error_parse( string_value ) ) {
     print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );

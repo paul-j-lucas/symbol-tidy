@@ -35,7 +35,6 @@
 
 // standard
 #include <getopt.h>
-#include <stdbool.h>
 #include <stddef.h>                     /* for NULL */
 
 // in ascending option character ASCII order; sort using: sort -k3b,3f -k3b,3r
@@ -90,17 +89,6 @@
  */
 NODISCARD
 char const* cli_option_help( int short_opt );
-
-/**
- * Gets whether the option has been set.
- *
- * @param short_opt The short option character.
- * @return Returns `true` only if the option has been set.
- *
- * @sa option_mark_set()
- */
-NODISCARD
-bool cli_option_is_set( int short_opt );
 
 /**
  * Iterates to the next **symbol-tidy** command-line option.

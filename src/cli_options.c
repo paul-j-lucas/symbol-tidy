@@ -148,8 +148,6 @@ static char const *const OPTIONS_HELP[] = {
 
 ////////// local variables ////////////////////////////////////////////////////
 
-static bool is_opt_set[ 128 ];          ///< Table of options that were set.
-
 /**
  * @anchor ptu_argv_global
  * Each array is a list of command-line arguments that will eventually be
@@ -415,33 +413,11 @@ short_opt_requires_argument:
 }
 
 /**
- * If \a short_opt was given, checks that _only_ it was given and, if not,
- * prints an error message and exits; if \a short_opt was not given, does
- * nothing.
- *
- * @param short_opt The option to check for.
- */
-static void check_opt_exclusive( int short_opt ) {
-  if ( !cli_option_is_set( short_opt ) )
-    return;
-  for ( int curr_opt = '0'; curr_opt < 128; ++curr_opt ) {
-    if ( curr_opt == short_opt )
-      continue;
-    if ( cli_option_is_set( curr_opt ) ) {
-      fatal_error( EX_USAGE,
-        "%s can be given only by itself\n",
-        get_opt_format( short_opt )
-      );
-    }
-  } // for
-}
-
-/**
  * Checks option combinations for semantic errors.
  */
 static void check_options( void ) {
-  check_opt_exclusive( COPT(HELP) );
-  check_opt_exclusive( COPT(VERSION) );
+  options_check_exclusive( COPT(HELP) );
+  options_check_exclusive( COPT(VERSION) );
 }
 
 /**
@@ -651,7 +627,7 @@ static enum CXLanguageKind move_tidy_args( int *pargc, char const *argv[],
       tidy_argv[ tidy_argc++ ] = argv[i];
       if ( isalnum( argv[i][1] ) ) {            // short opt
         for ( opt = &argv[i][1]; *opt != '\0'; ++opt ) {
-          struct option const *const option = get_option_short( *opt );
+          struct option const *const option = option_get_short( *opt );
           if ( option == NULL )
             fatal_error( EX_USAGE, "'%c': %s\n", *opt, INVALID_XTIDY_OPTION );
           if ( option->val == COPT(FILES) )
@@ -669,7 +645,7 @@ static enum CXLanguageKind move_tidy_args( int *pargc, char const *argv[],
       else {                                    // must be long opt
         assert( argv[i][1] == '-' );
         opt = &argv[i][2];
-        struct option const *const option = get_option_long( opt );
+        struct option const *const option = option_get_long( opt );
         if ( option == NULL )
           fatal_error( EX_USAGE, "\"%s\": %s\n", opt, INVALID_XTIDY_OPTION );
         if ( option->val == COPT(FILES) )
@@ -693,9 +669,9 @@ static enum CXLanguageKind move_tidy_args( int *pargc, char const *argv[],
     }
 
     int i_copy = i;
-    char const *lang_value = get_short_opt_value( argc, argv, 'x', &i_copy );
+    char const *lang_value = argv_get_short_value( argc, argv, 'x', &i_copy );
     if ( lang_value == NULL )
-      lang_value = get_long_opt_value( argc, argv, "language", &i_copy );
+      lang_value = argv_get_long_value( argc, argv, "language", &i_copy );
     if ( lang_value != NULL ) {
       if ( !lang_parse_name( lang_value, &x_lang ) ) {
         fatal_error( EX_USAGE,
@@ -783,20 +759,6 @@ static void source_add( char const *source_path, enum CXLanguageKind x_lang,
 }
 
 /**
- * Marks an option as having been set.
- *
- * @param short_opt The short option character.  It must be alphanumeric.
- *
- * @sa cli_option_is_set()
- */
-static void option_mark_set( int short_opt ) {
-  assert( short_opt > 0 );
-  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
-  assert( isalnum( short_opt ) );
-  is_opt_set[ short_opt ] = true;
-}
-
-/**
  * Creates a tidy_source object for each source file given in \a argv and adds
  * them to \a rv_sources.
  *
@@ -845,9 +807,9 @@ static int sources_from_argv( int argc, char const *argv[],
       break;
     }
 
-    char const *lang_value = get_short_opt_value( argc, argv, 'x', &i );
+    char const *lang_value = argv_get_short_value( argc, argv, 'x', &i );
     if ( lang_value == NULL )
-      lang_value = get_long_opt_value( argc, argv, "language", &i );
+      lang_value = argv_get_long_value( argc, argv, "language", &i );
     if ( lang_value != NULL ) {
       MAYBE_UNUSED bool const is_lang_valid =
         lang_parse_name( lang_value, &x_lang );
@@ -976,12 +938,6 @@ char const* cli_option_help( int short_opt ) {
   return help;
 }
 
-bool cli_option_is_set( int short_opt ) {
-  assert( short_opt > 0 );
-  assert( STATIC_CAST( size_t, short_opt ) < ARRAY_SIZE( is_opt_set ) );
-  return is_opt_set[ short_opt ];
-}
-
 struct option const* cli_option_next( struct option const *option ) {
   return option == NULL ? OPTIONS : (++option)->name == NULL ? NULL : option;
 }
@@ -1018,7 +974,7 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         if ( !opt_color_parse( optarg ) ) {
           fatal_error( EX_USAGE,
             "\"%s\": invalid value for %s\n",
-            optarg, get_opt_format( short_opt )
+            optarg, option_get_format( short_opt )
           );
         }
         break;
@@ -1044,7 +1000,7 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
           fatal_error( EX_USAGE,
             "\"%s\": invalid value for %s;"
             " must be one of \"violations\", \"always\", or \"never\"\n",
-            optarg, get_opt_format( short_opt )
+            optarg, option_get_format( short_opt )
           );
         }
         break;
@@ -1076,7 +1032,7 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         if ( !opt_verbose_parse( optarg ) ) {
           fatal_error( EX_USAGE,
             "\"%s\": invalid value for %s; must be [" OPT_VERBOSE_ALL "]+\n",
-            optarg, get_opt_format( short_opt )
+            optarg, option_get_format( short_opt )
           );
         }
         break;
@@ -1090,7 +1046,7 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         // in case.
         fatal_error( EX_USAGE,
           "\"%s\" requires an argument\n",
-          get_opt_format( short_opt == ':' ? optopt : short_opt )
+          option_get_format( short_opt == ':' ? optopt : short_opt )
         );
         // LCOV_EXCL_STOP
 
