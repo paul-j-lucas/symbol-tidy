@@ -179,12 +179,12 @@ static unsigned argv_get_include_index( array_t* );
 /**
  * Gets whether \a s is likely an option's argument.
  *
- * @param s The string to check.
+ * @param s The string to check.  May be NULL.
  * @return Returns `true` only if \a is likely an option's argument.
  */
 NODISCARD
 static inline bool is_opt_arg( char const *s ) {
-  return s[0] != '-' || s[1] == '\0';
+  return s != NULL && s[0] != '\0' && (s[0] != '-' || s[1] == '\0');
 }
 
 /////////// local functions ///////////////////////////////////////////////////
