@@ -249,8 +249,6 @@ static void   ignore_forward_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_path_cleanup( ignore_path* );
 static void   ignore_paths_parse( cfg_parse_fn_args const* );
 static void   ignore_paths_parse_string( cfg_parse_fn_args const* );
-static void   ignore_spec_add( cfg_parse_fn_args const*, tidy_ignore,
-                               char const*, char const*, bool );
 static void   ignore_spec_cleanup( ignore_spec* );
 static void   ignore_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse_string( cfg_parse_fn_args const* );
@@ -529,444 +527,6 @@ static bool toml_string_parse( cfg_parse_fn_args const *cfg,
 
   *rv_string = cfg->value->s;
   return true;
-}
-
-////////// local configutation key parsing helper functions ///////////////////
-
-/**
- * Parses a TOML bool value into an ignore specification.
- *
- * @param cfg The cfg_parse_fn_args to use.
- * @param ignore What to ignore.
- */
-static void ignore_bool_parse( cfg_parse_fn_args const *cfg,
-                               tidy_ignore ignore ) {
-  bool value;
-  if ( !toml_bool_parse( cfg, &value ) )
-    return;
-
-  char const *sym_name, *path;
-
-  switch ( cfg->table_kind ) {
-    case TABLE_SYMBOL_TIDY:
-      ignore_update( &opt_ignore, ignore, value );
-      return;
-    case TABLE_SOURCE:
-      sym_name = NULL;
-      path = path_no_dot_slash( cfg->table->key.name );
-      break;
-    case TABLE_SYMBOL:
-      sym_name = cfg->table->key.name;
-      path = NULL;
-      break;
-  } // switch
-
-  ignore_spec_add( cfg, ignore, sym_name, path, value );
-}
-
-/**
- * Parses a TOML string value into an ignore specification.
- *
- * @param cfg The cfg_parse_fn_args to use.
- * @param ignore What to ignore.
- */
-static void ignore_string_parse( cfg_parse_fn_args const *cfg,
-                                 tidy_ignore ignore ) {
-  assert( cfg != NULL );
-  assert( cfg->value->type == TOML_STRING );
-
-  char const *path;
-
-  switch ( cfg->table_kind ) {
-    case TABLE_SYMBOL_TIDY:
-      path = NULL;
-      break;
-    case TABLE_SOURCE:
-      path = path_no_dot_slash( cfg->table->key.name );
-      break;
-    case TABLE_SYMBOL:
-      unreachable();
-  } // switch
-
-  ignore_spec_add( cfg, ignore, cfg->value->s, path, true );
-}
-
-////////// local configutation key parsing functions //////////////////////////
-
-/**
- * Parses the value of an `"color"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void color_parse( cfg_parse_fn_args const *cfg ) {
-  char const *string_value;
-  if ( !toml_string_parse( cfg, &string_value ) )
-    return;
-  if ( option_is_set( COPT(COLOR) ) )
-    return;                             // LCOV_EXCL_LINE
-  if ( !opt_color_parse( string_value ) ) {
-    print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
-    EPUTS(
-      "; must be one of "
-      "\"always\", \"auto\", \"isatty\", \"never\", "
-      "\"not_file\", \"not_isreg\", or \"tty\"\n"
-    );
-    return;
-  }
-}
-
-/**
- * Parses the value of a `"error"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void error_parse( cfg_parse_fn_args const *cfg ) {
-  char const *string_value;
-  if ( !toml_string_parse( cfg, &string_value ) )
-    return;
-  if ( option_is_set( COPT(ERROR) ) )
-    return;                             // LCOV_EXCL_LINE
-  if ( !opt_error_parse( string_value ) ) {
-    print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
-    EPUTS( "; must be one of \"always\", \"never\", or \"violations\"\n" );
-  }
-}
-
-/**
- * Parses the value of an `"ignore-cxx-copy-assign"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static
-void ignore_cxx_copy_assigns_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_ASSIGN );
-}
-
-/**
- * Parses the value of an `"ignore-cxx-copy-ctors"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_cxx_copy_ctors_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_CTOR );
-}
-
-/**
- * Parses the value of an `"ignore-cxx-move-assign"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_cxx_move_assigns_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_ASSIGN );
-}
-
-/**
- * Parses the value of an `"ignore-cxx-move-ctors"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_cxx_move_ctors_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_CTOR );
-}
-
-/**
- * Parses the value of an `"ignore-extern"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_extern_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_EXTERN );
-}
-
-/**
- * Parses the value of an `"ignore-extern-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_extern_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse(
-    cfg, &ignore_extern_symbols_parse_string
-  );
-}
-
-/**
- * Parses a single string value of an `"ignore-extern-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_extern_symbols_parse()
- */
-static
-void ignore_extern_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  ignore_string_parse( cfg, TIDY_IGNORE_EXTERN );
-}
-
-/**
- * Parses the value of an `"ignore-forward"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_forward_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_FORWARD );
-}
-
-/**
- * Parses the value of an `"ignore-forward-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_forward_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse(
-    cfg, &ignore_forward_symbols_parse_string
-  );
-}
-
-/**
- * Parses a single string value of an `"ignore-forward-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_forward_symbols_parse()
- */
-static
-void ignore_forward_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  ignore_string_parse( cfg, TIDY_IGNORE_FORWARD );
-}
-
-/**
- * Parses the value of an `"ignore-undefined"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_undefined_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_UNDEFINED );
-}
-
-/**
- * Parses the value of an `"ignore-undefined-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_undefined_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse(
-    cfg, &ignore_undefined_symbols_parse_string
-  );
-}
-
-/**
- * Parses a single string value of an `"ignore-undefined-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_undefined_symbols_parse()
- */
-static
-void ignore_undefined_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  ignore_string_parse( cfg, TIDY_IGNORE_UNDEFINED );
-}
-
-/**
- * Parses the value of an `"ignore-paths"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_paths_parse_string()
- */
-static void ignore_paths_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse( cfg, &ignore_paths_parse_string );
-}
-
-/**
- * Parses a single string value of an `"ignore-paths"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_paths_parse()
- */
-static void ignore_paths_parse_string( cfg_parse_fn_args const *cfg ) {
-  assert( cfg != NULL );
-  assert( cfg->value->type == TOML_STRING );
-
-  char const *const path = path_no_dot_slash( cfg->value->s );
-  ignore_path new_path = {
-    .path = path,
-    .last_mod_layer_id = cfg->layer_id
-  };
-  ht_insert_rv_t const hti = ht_table_insert(
-    &ignore_path_set, &new_path, sizeof new_path
-  );
-  ignore_path *const ig_path = HT_DINT( hti.entry );
-  if ( hti.inserted ) {
-    ig_path->path = strdup_or_exit( path );
-  }
-  else {
-    if ( ig_path->last_mod_layer_id == cfg->layer_id ) {
-      print_file_warning(
-        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-        "\"%s\" already ignored\n",
-        cfg->value->s
-      );
-      ++warning_count;
-    }
-    else {
-      ig_path->last_mod_layer_id = cfg->layer_id;
-    }
-  }
-}
-
-/**
- * Parses the value of an `"ignore-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_symbols_parse_string()
- */
-static void ignore_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse( cfg, &ignore_symbols_parse_string );
-}
-
-/**
- * Parses a single string value of an `"ignore-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_symbols_parse()
- */
-static void ignore_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  ignore_string_parse( cfg, TIDY_IGNORE_ALL );
-}
-
-/**
- * Parses the value of an `"ignore-unused"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_unused_parse( cfg_parse_fn_args const *cfg ) {
-  ignore_bool_parse( cfg, TIDY_IGNORE_UNUSED );
-}
-
-/**
- * Parses the value of an `"ignore-unused-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- */
-static void ignore_unused_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse(
-    cfg, &ignore_unused_symbols_parse_string
-  );
-}
-
-/**
- * Parses a single string value of an `"ignore-unused-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa ignore_unused_symbols_parse()
- */
-static
-void ignore_unused_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  ignore_string_parse( cfg, TIDY_IGNORE_UNUSED );
-}
-
-/**
- * Parses the value of a `"root-symbols-from"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa root_symbols_from_parse_string()
- */
-static void root_symbols_from_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse( cfg, &root_symbols_from_parse_string );
-}
-
-/**
- * Parses a single string value of an `"root-symbols-from"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa root_symbols_from_parse()
- */
-static
-void root_symbols_from_parse_string( cfg_parse_fn_args const *cfg ) {
-  assert( cfg != NULL );
-  assert( cfg->value->type == TOML_STRING );
-
-  root_symbol new_rsym = {
-    .sym_name = NULL,                   // Any name in path.
-    .path = path_no_dot_slash( cfg->value->s ),
-    .last_mod_layer_id = cfg->layer_id
-  };
-  ht_insert_rv_t const hti =
-    ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
-  root_symbol *const rsym = HT_DINT( hti.entry );
-  if ( hti.inserted ) {
-    rsym->path = strdup_or_exit( rsym->path );
-  }
-  else {
-    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
-      print_file_warning(
-        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-        "\"%s\" already rooted from\n",
-        cfg->value->s
-      );
-      ++warning_count;
-    }
-    else {
-      rsym->last_mod_layer_id = cfg->layer_id;
-    }
-  }
-}
-
-/**
- * Parses the value of an `"root-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa root_symbols_parse_string()
- */
-static void root_symbols_parse( cfg_parse_fn_args const *cfg ) {
-  toml_string_or_string_array_parse( cfg, &root_symbols_parse_string );
-}
-
-/**
- * Parses a single string value of an `"root-symbols"` key.
- *
- * @param cfg The cfg_parse_fn_args to use.
- *
- * @sa root_symbols_parse()
- */
-static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
-  assert( cfg != NULL );
-  assert( cfg->value->type == TOML_STRING );
-
-  root_symbol new_rsym = {
-    .sym_name = cfg->value->s,
-    .path = NULL,                       // Name in any path.
-    .last_mod_layer_id = cfg->layer_id
-  };
-  ht_insert_rv_t const hti =
-    ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
-  root_symbol *const rsym = HT_DINT( hti.entry );
-  if ( hti.inserted ) {
-    rsym->sym_name = strdup_or_exit( rsym->sym_name );
-    if ( cfg->table_kind != TABLE_SYMBOL_TIDY ) {
-      char const *const path = path_no_dot_slash( cfg->table->key.name );
-      rsym->path = strdup_or_exit( path );
-    }
-  }
-  else {
-    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
-      print_file_warning(
-        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-        "\"%s\" already rooted\n",
-        cfg->value->s
-      );
-      ++warning_count;
-    }
-    else {
-      rsym->last_mod_layer_id = cfg->layer_id;
-    }
-  }
 }
 
 ////////// local functions ////////////////////////////////////////////////////
@@ -1799,6 +1359,444 @@ static void toml_value_print( toml_value const *value, FILE *fout ) {
       fputs( "array", fout );
       break;
   } // switch
+}
+
+////////// local configutation key parsing helper functions ///////////////////
+
+/**
+ * Parses a TOML bool value into an ignore specification.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ * @param ignore What to ignore.
+ */
+static void ignore_bool_parse( cfg_parse_fn_args const *cfg,
+                               tidy_ignore ignore ) {
+  bool value;
+  if ( !toml_bool_parse( cfg, &value ) )
+    return;
+
+  char const *sym_name, *path;
+
+  switch ( cfg->table_kind ) {
+    case TABLE_SYMBOL_TIDY:
+      ignore_update( &opt_ignore, ignore, value );
+      return;
+    case TABLE_SOURCE:
+      sym_name = NULL;
+      path = path_no_dot_slash( cfg->table->key.name );
+      break;
+    case TABLE_SYMBOL:
+      sym_name = cfg->table->key.name;
+      path = NULL;
+      break;
+  } // switch
+
+  ignore_spec_add( cfg, ignore, sym_name, path, value );
+}
+
+/**
+ * Parses a TOML string value into an ignore specification.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ * @param ignore What to ignore.
+ */
+static void ignore_string_parse( cfg_parse_fn_args const *cfg,
+                                 tidy_ignore ignore ) {
+  assert( cfg != NULL );
+  assert( cfg->value->type == TOML_STRING );
+
+  char const *path;
+
+  switch ( cfg->table_kind ) {
+    case TABLE_SYMBOL_TIDY:
+      path = NULL;
+      break;
+    case TABLE_SOURCE:
+      path = path_no_dot_slash( cfg->table->key.name );
+      break;
+    case TABLE_SYMBOL:
+      unreachable();
+  } // switch
+
+  ignore_spec_add( cfg, ignore, cfg->value->s, path, true );
+}
+
+////////// local configutation key parsing functions //////////////////////////
+
+/**
+ * Parses the value of an `"color"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void color_parse( cfg_parse_fn_args const *cfg ) {
+  char const *string_value;
+  if ( !toml_string_parse( cfg, &string_value ) )
+    return;
+  if ( option_is_set( COPT(COLOR) ) )
+    return;                             // LCOV_EXCL_LINE
+  if ( !opt_color_parse( string_value ) ) {
+    print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
+    EPUTS(
+      "; must be one of "
+      "\"always\", \"auto\", \"isatty\", \"never\", "
+      "\"not_file\", \"not_isreg\", or \"tty\"\n"
+    );
+    return;
+  }
+}
+
+/**
+ * Parses the value of a `"error"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void error_parse( cfg_parse_fn_args const *cfg ) {
+  char const *string_value;
+  if ( !toml_string_parse( cfg, &string_value ) )
+    return;
+  if ( option_is_set( COPT(ERROR) ) )
+    return;                             // LCOV_EXCL_LINE
+  if ( !opt_error_parse( string_value ) ) {
+    print_invalid_value( cfg, /*value=*/NULL, TOML_STRING );
+    EPUTS( "; must be one of \"always\", \"never\", or \"violations\"\n" );
+  }
+}
+
+/**
+ * Parses the value of an `"ignore-cxx-copy-assign"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static
+void ignore_cxx_copy_assigns_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_ASSIGN );
+}
+
+/**
+ * Parses the value of an `"ignore-cxx-copy-ctors"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_cxx_copy_ctors_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_COPY_CTOR );
+}
+
+/**
+ * Parses the value of an `"ignore-cxx-move-assign"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_cxx_move_assigns_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_ASSIGN );
+}
+
+/**
+ * Parses the value of an `"ignore-cxx-move-ctors"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_cxx_move_ctors_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_CXX_MOVE_CTOR );
+}
+
+/**
+ * Parses the value of an `"ignore-extern"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_extern_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_EXTERN );
+}
+
+/**
+ * Parses the value of an `"ignore-extern-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_extern_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_extern_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-extern-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_extern_symbols_parse()
+ */
+static
+void ignore_extern_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_EXTERN );
+}
+
+/**
+ * Parses the value of an `"ignore-forward"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_forward_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_FORWARD );
+}
+
+/**
+ * Parses the value of an `"ignore-forward-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_forward_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_forward_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-forward-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_forward_symbols_parse()
+ */
+static
+void ignore_forward_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_FORWARD );
+}
+
+/**
+ * Parses the value of an `"ignore-undefined"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_undefined_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_UNDEFINED );
+}
+
+/**
+ * Parses the value of an `"ignore-undefined-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_undefined_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_undefined_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-undefined-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_undefined_symbols_parse()
+ */
+static
+void ignore_undefined_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_UNDEFINED );
+}
+
+/**
+ * Parses the value of an `"ignore-paths"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_paths_parse_string()
+ */
+static void ignore_paths_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse( cfg, &ignore_paths_parse_string );
+}
+
+/**
+ * Parses a single string value of an `"ignore-paths"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_paths_parse()
+ */
+static void ignore_paths_parse_string( cfg_parse_fn_args const *cfg ) {
+  assert( cfg != NULL );
+  assert( cfg->value->type == TOML_STRING );
+
+  char const *const path = path_no_dot_slash( cfg->value->s );
+  ignore_path new_path = {
+    .path = path,
+    .last_mod_layer_id = cfg->layer_id
+  };
+  ht_insert_rv_t const hti = ht_table_insert(
+    &ignore_path_set, &new_path, sizeof new_path
+  );
+  ignore_path *const ig_path = HT_DINT( hti.entry );
+  if ( hti.inserted ) {
+    ig_path->path = strdup_or_exit( path );
+  }
+  else {
+    if ( ig_path->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already ignored\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      ig_path->last_mod_layer_id = cfg->layer_id;
+    }
+  }
+}
+
+/**
+ * Parses the value of an `"ignore-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_symbols_parse_string()
+ */
+static void ignore_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse( cfg, &ignore_symbols_parse_string );
+}
+
+/**
+ * Parses a single string value of an `"ignore-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_symbols_parse()
+ */
+static void ignore_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_ALL );
+}
+
+/**
+ * Parses the value of an `"ignore-unused"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_unused_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_UNUSED );
+}
+
+/**
+ * Parses the value of an `"ignore-unused-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_unused_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_unused_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-unused-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_unused_symbols_parse()
+ */
+static
+void ignore_unused_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_UNUSED );
+}
+
+/**
+ * Parses the value of a `"root-symbols-from"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa root_symbols_from_parse_string()
+ */
+static void root_symbols_from_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse( cfg, &root_symbols_from_parse_string );
+}
+
+/**
+ * Parses a single string value of an `"root-symbols-from"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa root_symbols_from_parse()
+ */
+static
+void root_symbols_from_parse_string( cfg_parse_fn_args const *cfg ) {
+  assert( cfg != NULL );
+  assert( cfg->value->type == TOML_STRING );
+
+  root_symbol new_rsym = {
+    .sym_name = NULL,                   // Any name in path.
+    .path = path_no_dot_slash( cfg->value->s ),
+    .last_mod_layer_id = cfg->layer_id
+  };
+  ht_insert_rv_t const hti =
+    ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
+  root_symbol *const rsym = HT_DINT( hti.entry );
+  if ( hti.inserted ) {
+    rsym->path = strdup_or_exit( rsym->path );
+  }
+  else {
+    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already rooted from\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      rsym->last_mod_layer_id = cfg->layer_id;
+    }
+  }
+}
+
+/**
+ * Parses the value of an `"root-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa root_symbols_parse_string()
+ */
+static void root_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse( cfg, &root_symbols_parse_string );
+}
+
+/**
+ * Parses a single string value of an `"root-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa root_symbols_parse()
+ */
+static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  assert( cfg != NULL );
+  assert( cfg->value->type == TOML_STRING );
+
+  root_symbol new_rsym = {
+    .sym_name = cfg->value->s,
+    .path = NULL,                       // Name in any path.
+    .last_mod_layer_id = cfg->layer_id
+  };
+  ht_insert_rv_t const hti =
+    ht_table_insert( &root_symbol_set, &new_rsym, sizeof new_rsym );
+  root_symbol *const rsym = HT_DINT( hti.entry );
+  if ( hti.inserted ) {
+    rsym->sym_name = strdup_or_exit( rsym->sym_name );
+    if ( cfg->table_kind != TABLE_SYMBOL_TIDY ) {
+      char const *const path = path_no_dot_slash( cfg->table->key.name );
+      rsym->path = strdup_or_exit( path );
+    }
+  }
+  else {
+    if ( rsym->last_mod_layer_id == cfg->layer_id ) {
+      print_file_warning(
+        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+        "\"%s\" already rooted\n",
+        cfg->value->s
+      );
+      ++warning_count;
+    }
+    else {
+      rsym->last_mod_layer_id = cfg->layer_id;
+    }
+  }
 }
 
 ////////// extern functions ///////////////////////////////////////////////////
