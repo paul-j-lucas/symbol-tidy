@@ -343,17 +343,18 @@ static unsigned argv_get_include_index( array_t *argv ) {
 
   size_t const argc = argv->len;
   unsigned first_arg_after = 0;
-  char const *opt = NULL;
+  char const *long_opt = NULL;
 
-  for ( size_t i = 0; i < argv->len; ++i ) {
-    char *const argv_i = *(char**)array_at_nc( argv, i );
+  for ( size_t i = 0; i < argc; ++i ) {
+    char const *argv_i = *(char const**)array_at_nc( argv, i );
 
     if ( STRNCMPLIT( argv_i, "-I" ) == 0 ) {
       if ( argv_i[2] == '\0' ) {       // -I <dir>
-        if ( ++i >= argc || argv_i[0] == '-' ) {
-          opt = "I";
+        if ( ++i >= argc )
           goto short_opt_requires_argument;
-        }
+        argv_i = *(char**)array_at_nc( argv, i );
+        if ( !is_opt_arg( argv_i ) )
+          goto short_opt_requires_argument;
       }
       first_arg_after = STATIC_CAST( unsigned, i ) + 1;
       continue;
@@ -370,29 +371,28 @@ static unsigned argv_get_include_index( array_t *argv ) {
     };
 
     FOREACH_ARRAY_ELEMENT( char const*, popt, LONG_INCLUDE_OPTIONS ) {
-      size_t const opt_len = strlen( *popt );
-      if ( strncmp( argv_i, *popt, opt_len ) == 0 ) {
+      long_opt = *popt;
+      size_t const opt_len = strlen( long_opt );
+      if ( strncmp( argv_i, long_opt, opt_len ) == 0 ) {
         char const *const argv_rest = argv_i + opt_len;
-        char const *dir_arg;
+        char const *opt_arg = NULL;
 
         switch ( argv_rest[0] ) {
           case '\0':                    // --<long_opt> <dir>
             if ( ++i >= argc )
-              fatal_error( EX_USAGE, "\"%s\" requires an argument\n", *popt );
-            dir_arg = argv_i;
+              goto long_opt_requires_argument;
+            opt_arg = *(char**)array_at_nc( argv, i );
             break;
           case '=':                     // --<long_opt>=<dir>
-            dir_arg = argv_rest + 1;
+            opt_arg = argv_rest + 1;
             break;
           default:                      // --<long_opt><dir>
-            dir_arg = argv_rest;
+            opt_arg = argv_rest;
             break;
         } // switch
 
-        if ( dir_arg[0] == '\0' || dir_arg[0] == '-' ) {
-          opt = *popt;
+        if ( !is_opt_arg( opt_arg ) )
           goto long_opt_requires_argument;
-        }
         first_arg_after = STATIC_CAST( unsigned, i ) + 1;
       }
     } // for
@@ -401,15 +401,14 @@ static unsigned argv_get_include_index( array_t *argv ) {
   return first_arg_after;
 
 long_opt_requires_argument:
-  assert( opt != NULL );
-  if ( opt[0] == '-' )
-    fatal_error( EX_USAGE, "\"%s\" requires an argument\n", opt );
-  fatal_error( EX_USAGE, "\"--%s\" requires an argument\n", opt );
+  assert( long_opt != NULL );
+  fatal_error( EX_USAGE,
+    "\"%s%s\" requires an argument\n",
+    long_opt[0] == '-' ? "" : "--", long_opt
+  );
 
 short_opt_requires_argument:
-  assert(  opt != NULL );
-  assert( isalnum( *opt ) );
-  fatal_error( EX_USAGE, "\"-%c\" requires an argument\n", *opt );
+  fatal_error( EX_USAGE, "\"-I\" requires an argument\n" );
 }
 
 /**
