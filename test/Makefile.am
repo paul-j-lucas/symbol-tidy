@@ -58,10 +58,6 @@ TESTS+=	tests/config-bad-semantics-1.test \
 TESTS+=	tests/enoent.test \
 	tests/error.test
 
-# Other tests.
-TESTS+=	tests/home.test \
-	tests/xdg.test
-
 # C++ tests.
 TESTS+=	tests/auto_delete_pool.test \
 	tests/constructors.test \
@@ -90,7 +86,9 @@ TESTS+=	tests/auto_delete_pool.test \
 TESTS+=	tests/c-cxx-1.test \
 	tests/c-cxx-2.test \
 	tests/dup-source.test \
-	tests/fwd_dec.test
+	tests/fwd_dec.test \
+	tests/home.test \
+	tests/xdg.test
 
 ###############################################################################
 
