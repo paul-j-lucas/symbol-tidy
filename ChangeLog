@@ -1,3 +1,8 @@
+2026-12-06  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * config_file.c, cxx_symbol.c, fwd_dec.c, symbol.c, verbose.c, verbose.h:
+     verbose_print_statistics() no longer checks the opt_verbose itself.
+
 2026-12-05  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * cli_options.c: Fixed is_opt_arg.
