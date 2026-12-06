@@ -94,7 +94,7 @@ static void summary_print( tidy_summary const *summary ) {
   if ( summary->violations_count == 0 )
     return;
 
-  char const *sep ="";
+  char const *sep = "";
 
   EPRINTF( "%s: ", prog_name );
 
