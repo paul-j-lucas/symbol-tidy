@@ -1080,7 +1080,7 @@ static void print_max_lf_stats( verbose_stat_ctx *vsc, size_t mbr_off,
  *
  * @param vsc The verbose_stat_ctx to use.
  */
-static void print_statistics( verbose_stat_ctx *vsc ) {
+static void stats_print( verbose_stat_ctx *vsc ) {
   verbose_statf( vsc, "header set:\n" );
   verbose_statf( vsc,
     "hs-load-factor = " TIDY_STAT_LF_FMT "\n",
@@ -1640,7 +1640,7 @@ static void symbol_update_ref_origin( tidy_symbol const *from_sym,
  */
 static void symbols_cleanup( void ) {
   if ( header_set.size > 0 || tidy_symbol_set.size > 0 )
-    verbose_print_statistics( &print_statistics );
+    verbose_print_statistics( &stats_print );
   ht_table_cleanup( &header_set, /*free_fn=*/NULL );
   ht_table_cleanup(
     &tidy_symbol_set, POINTER_CAST( ht_free_fn_t, &symbol_cleanup )

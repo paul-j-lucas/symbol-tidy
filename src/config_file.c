@@ -260,12 +260,12 @@ static void   ignore_unused_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_unused_symbols_parse_string( cfg_parse_fn_args const* );
 static void   print_invalid_value( cfg_parse_fn_args const*, toml_value const*,
                                    toml_type );
-static void   print_statistics( verbose_stat_ctx* );
 static void   root_symbol_cleanup( root_symbol* );
 static void   root_symbols_from_parse( cfg_parse_fn_args const* );
 static void   root_symbols_from_parse_string( cfg_parse_fn_args const* );
 static void   root_symbols_parse( cfg_parse_fn_args const* );
 static void   root_symbols_parse_string( cfg_parse_fn_args const* );
+static void   stats_print( verbose_stat_ctx* );
 static void   toml_value_print( toml_value const*, FILE* );
 
 ////////// local constants ////////////////////////////////////////////////////
@@ -538,7 +538,7 @@ static void cfg_cleanup( void ) {
   if ( ignore_path_set.size > 0 ||
        ignore_spec_set.size > 0 ||
        root_symbol_set.size > 0 ) {
-    verbose_print_statistics( &print_statistics );
+    verbose_print_statistics( &stats_print );
   }
   ht_table_cleanup(
     &ignore_path_set,
@@ -1217,36 +1217,6 @@ static void print_invalid_value( cfg_parse_fn_args const *cfg,
   ++error_count;
 }
 
-// LCOV_EXCL_START
-/**
- * Prints statistics if requested.
- *
- * @param vsc The verbose_stat_ctx to use.
- */
-static void print_statistics( verbose_stat_ctx *vsc ) {
-  verbose_statf( vsc, "ignore-path set:\n" );
-  verbose_statf( vsc,
-    "ips-load-factor = " TIDY_STAT_LF_FMT "\n",
-    ht_table_load_factor( &ignore_path_set )
-  );
-  verbose_statf( vsc, "ips-size = %u\n", ignore_path_set.size );
-
-  verbose_statf( vsc, "ignore-specification set:\n" );
-  verbose_statf( vsc,
-    "iss-load-factor = " TIDY_STAT_LF_FMT "\n",
-    ht_table_load_factor( &ignore_spec_set )
-  );
-  verbose_statf( vsc, "iss-size = %u\n", ignore_spec_set.size );
-
-  verbose_statf( vsc, "root-symbol set:\n" );
-  verbose_statf( vsc,
-    "rss-load-factor = " TIDY_STAT_LF_FMT "\n",
-    ht_table_load_factor( &root_symbol_set )
-  );
-  verbose_statf( vsc, "rss-size = %u\n", root_symbol_set.size );
-}
-// LCOV_EXCL_STOP
-
 /**
  * Cleans-up a root_symbol.
  *
@@ -1335,6 +1305,36 @@ static void root_symbol_set_dump( void ) {
 
   array_cleanup( &root_symbol_array, /*free_fn=*/NULL );
 }
+
+// LCOV_EXCL_START
+/**
+ * Prints statistics if requested.
+ *
+ * @param vsc The verbose_stat_ctx to use.
+ */
+static void stats_print( verbose_stat_ctx *vsc ) {
+  verbose_statf( vsc, "ignore-path set:\n" );
+  verbose_statf( vsc,
+    "ips-load-factor = " TIDY_STAT_LF_FMT "\n",
+    ht_table_load_factor( &ignore_path_set )
+  );
+  verbose_statf( vsc, "ips-size = %u\n", ignore_path_set.size );
+
+  verbose_statf( vsc, "ignore-specification set:\n" );
+  verbose_statf( vsc,
+    "iss-load-factor = " TIDY_STAT_LF_FMT "\n",
+    ht_table_load_factor( &ignore_spec_set )
+  );
+  verbose_statf( vsc, "iss-size = %u\n", ignore_spec_set.size );
+
+  verbose_statf( vsc, "root-symbol set:\n" );
+  verbose_statf( vsc,
+    "rss-load-factor = " TIDY_STAT_LF_FMT "\n",
+    ht_table_load_factor( &root_symbol_set )
+  );
+  verbose_statf( vsc, "rss-size = %u\n", root_symbol_set.size );
+}
+// LCOV_EXCL_STOP
 
 /**
  * Prints a TOML value.

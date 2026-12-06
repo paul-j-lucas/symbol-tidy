@@ -105,7 +105,7 @@ NODISCARD
 static bool cxx_type_ctors_param( CXType, char const*, unsigned );
 
 static void cxx_type_template_args_dtor_add_ref( CXType, symbols_visit_data* );
-static void print_statistics( verbose_stat_ctx* );
+static void stats_print( verbose_stat_ctx* );
 
 ////////// local variables ////////////////////////////////////////////////////
 
@@ -483,7 +483,7 @@ skip:
  */
 static void cxx_symbols_cleanup( void ) {
   if ( cxx_adl_name_set.size > 0 || cxx_adl_type_set.size > 0 )
-    verbose_print_statistics( &print_statistics );
+    verbose_print_statistics( &stats_print );
   ht_table_cleanup( &cxx_adl_name_set, /*free_fn=*/NULL );
   ht_table_cleanup( &cxx_adl_type_set, /*free_fn=*/NULL );
 }
@@ -767,7 +767,7 @@ static void cxx_type_template_args_dtor_add_ref( CXType type,
  *
  * @param vsc The verbose_stat_ctx to use.
  */
-static void print_statistics( verbose_stat_ctx *vsc ) {
+static void stats_print( verbose_stat_ctx *vsc ) {
   verbose_statf( vsc, "adl-name set:\n" );
   verbose_statf( vsc,
     "adl-ns-load-factor = " TIDY_STAT_LF_FMT "\n",

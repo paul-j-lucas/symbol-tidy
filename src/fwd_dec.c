@@ -106,7 +106,7 @@ struct fwd_statistics {
 
 static void         fwd_statistics_cleanup( fwd_statistics* );
 static void const*  ht_table_get_any( hash_table_t const* );
-static void         print_statistics( verbose_stat_ctx* );
+static void         stats_print( verbose_stat_ctx* );
 
 ////////// local variables ////////////////////////////////////////////////////
 
@@ -275,7 +275,7 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
  */
 static void fwd_decs_cleanup( void ) {
   if ( fwd_stats.max_size > 0 )
-    verbose_print_statistics( &print_statistics );
+    verbose_print_statistics( &stats_print );
   fwd_statistics_cleanup( &fwd_stats );
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
 }
@@ -350,7 +350,7 @@ static void const* ht_table_get_any( hash_table_t const *table ) {
  *
  * @param vsc The verbose_stat_ctx to use.
  */
-static void print_statistics( verbose_stat_ctx *vsc ) {
+static void stats_print( verbose_stat_ctx *vsc ) {
   verbose_statf( vsc, "forward declaration set:\n" );
   verbose_statf( vsc,
     "fds-max-load-factor = " TIDY_STAT_LF_FMT "\n", fwd_stats.max_lf
