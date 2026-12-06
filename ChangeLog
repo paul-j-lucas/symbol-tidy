@@ -1,5 +1,6 @@
 2026-12-06  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * symbol-tidy.c: Now always calling source_cleanup.
    * config_file.c, cxx_symbol.c, fwd_dec.c, symbol.c, verbose.c, verbose.h:
      verbose_print_statistics() no longer checks the opt_verbose itself.
 
