@@ -200,16 +200,15 @@ int main( int argc, char const *argv[] ) {
       fflush( stdout );
     }
 
-    if ( opt_dry_run )
-      continue;
+    if ( !opt_dry_run ) {
+      symbols_visit_data svd;
+      svd_init( &svd, source );
+      source_parse( &svd );
+      symbols_visit( &svd );
+      if ( !svd.ignore_forward )
+        unneeded_forwards += fwd_decs_print_unneeded( svd.source );
+    }
 
-    symbols_visit_data svd;
-    svd_init( &svd, source );
-
-    source_parse( &svd );
-    symbols_visit( &svd );
-    if ( !svd.ignore_forward )
-      unneeded_forwards += fwd_decs_print_unneeded( svd.source );
     source_cleanup( source );
   } // for
 
