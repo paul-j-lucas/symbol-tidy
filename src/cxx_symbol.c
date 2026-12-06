@@ -30,10 +30,11 @@
 #include "clang_util.h"
 #include "fnv1a.h"
 #include "hash_table.h"
+#include "options.h"
 #include "source.h"
 #include "str_util.h"
-#include "symbol.h"
 #include "symbol-tidy.h"
+#include "symbol.h"
 #include "util.h"
 #include "verbose.h"
 
@@ -482,8 +483,11 @@ skip:
  * Cleans-up all C++ symbols.
  */
 static void cxx_symbols_cleanup( void ) {
-  if ( cxx_adl_name_set.size > 0 || cxx_adl_type_set.size > 0 )
+  if ( IS_VERBOSE( STATISTICS ) &&
+       (cxx_adl_name_set.size > 0 || cxx_adl_type_set.size > 0) ) {
     verbose_print_statistics( &stats_print );
+  }
+
   ht_table_cleanup( &cxx_adl_name_set, /*free_fn=*/NULL );
   ht_table_cleanup( &cxx_adl_type_set, /*free_fn=*/NULL );
 }

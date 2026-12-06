@@ -535,11 +535,13 @@ static bool toml_string_parse( cfg_parse_fn_args const *cfg,
  * Cleans-up all configuration data.
  */
 static void cfg_cleanup( void ) {
-  if ( ignore_path_set.size > 0 ||
-       ignore_spec_set.size > 0 ||
-       root_symbol_set.size > 0 ) {
+  if ( IS_VERBOSE( STATISTICS ) &&
+       (ignore_path_set.size > 0 ||
+        ignore_spec_set.size > 0 ||
+        root_symbol_set.size > 0) ) {
     verbose_print_statistics( &stats_print );
   }
+
   ht_table_cleanup(
     &ignore_path_set,
     POINTER_CAST( ht_free_fn_t, &ignore_path_cleanup )

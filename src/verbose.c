@@ -28,7 +28,6 @@
 #include "verbose.h"
 #include "array.h"
 #include "clang_util.h"
-#include "options.h"
 #include "str_util.h"
 #include "util.h"
 
@@ -368,9 +367,6 @@ int verbose_printf( char const *format, ... ) {
 }
 
 void verbose_print_statistics( void (*print_fn)( verbose_stat_ctx* ) ) {
-  if ( !IS_VERBOSE( STATISTICS ) )
-    return;
-
   // LCOV_EXCL_START
   static bool printed_header;
   if ( verbose_new_section( &printed_header ) )

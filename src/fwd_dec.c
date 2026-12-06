@@ -274,8 +274,9 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
  * Cleans-up all forward declarations.
  */
 static void fwd_decs_cleanup( void ) {
-  if ( fwd_stats.max_size > 0 )
+  if ( IS_VERBOSE( STATISTICS ) && fwd_stats.max_size > 0 )
     verbose_print_statistics( &stats_print );
+
   fwd_statistics_cleanup( &fwd_stats );
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
 }

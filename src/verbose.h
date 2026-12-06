@@ -168,11 +168,8 @@ PJL_PRINTF_LIKE_FUNC(1)
 int verbose_printf( char const *format, ... );
 
 /**
- * If statistics should be printed, calls \a print_fn.
- *
- * @remarks If statistics should be printed, the `statistics:` header is
- * printed before \a print_fn is called, but only the first time this function
- * is called.
+ * Prints the `"statistics:"` header (only the first time this function is
+ * called), sets the locale, and calls \a print_fn.
  *
  * @param print_fn The function to call to print statistics.
  */
