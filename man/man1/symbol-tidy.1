@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 3, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 6, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -358,11 +358,6 @@ are also supported.
 .BI \-\-config \f1=\fPf "\f1 | \fP" "" \-c " f"
 Specifies the path of the configuration file to use first.
 .TP
-.BI \-\-directory \f1=\fPd "\f1 | \fP" "" \-d " d"
-Change to directory
-.I d
-before tidying.
-.TP
 .BR \-\-debug " | " \-D
 Turns on
 .B symbol-tidy
@@ -378,6 +373,11 @@ of the code that generated said message.
 (This is a debugging aid for developers of
 .B symbol-tidy
 itself.)
+.TP
+.BI \-\-directory \f1=\fPd "\f1 | \fP" "" \-d " d"
+Change to directory
+.I d
+before tidying.
 .TP
 .BR \-\-dry-run " | " \-n
 Suppresses parsing source files.
