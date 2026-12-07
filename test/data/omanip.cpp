@@ -1,6 +1,7 @@
 #include "omanip.hpp"
 
 #include <cerrno>
+#include <cstring>
 #include <iostream>
 
 static inline std::ostream& error_string( std::ostream &o, int err_code ) {
