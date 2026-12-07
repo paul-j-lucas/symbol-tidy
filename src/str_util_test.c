@@ -74,7 +74,8 @@ static bool test_str_move( void ) {
   char const *s2a = "x";
   char const *s2b = str_move( &s2a );
   TEST( s2a == NULL );
-  TEST( s2b != NULL ) && TEST( s2b[0] == 'x' );
+  if ( TEST( s2b != NULL ) )
+    TEST( s2b[0] == 'x' );
 
   char s3_buf[] = "y";
   char *s3a = s3_buf;
