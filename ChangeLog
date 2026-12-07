@@ -1,5 +1,10 @@
+2026-12-07  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * man/man1/symbol-tidy.1, cfg.c: Added ignore-path.
+
 2026-12-06  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * src/Makefile.am, include-tidy.toml: Updated for include-tidy 4.0.
    * man/man1/symbol-tidy.1: Sorted options.
    * symbol-tidy.c: Now always calling source_cleanup.
    * config_file.c, cxx_symbol.c, fwd_dec.c, symbol.c, verbose.c, verbose.h:
