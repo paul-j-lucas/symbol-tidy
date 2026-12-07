@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 6, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 7, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -893,6 +893,14 @@ but only for the source file given for the table name.
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
+.TP
+.BI ignore-path " \f1=\fP b"
+If true,
+this is like
+.B  ignore-paths
+in the
+.BR "symbol-tidy Table" ,
+but for the source file given by the table name.
 .TP
 .BI ignore-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 Same as in the
