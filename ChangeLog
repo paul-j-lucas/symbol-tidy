@@ -1,5 +1,9 @@
 2026-12-07  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * omanip.cpp: Added missing #include <cstring>.
+   * c-cxx-1.out, c-cxx-1.test: Removed platform-dependent --verbose=s.
+   * new-delete.cpp: Added std::
+   * str_util_test.c: Fixed warning.
    * cfg.c: Fixed warnings.
    * man/man1/symbol-tidy.1, cfg.c: Added ignore-path.
 
