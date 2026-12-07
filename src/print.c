@@ -64,6 +64,10 @@
 
 ////////// local functions ////////////////////////////////////////////////////
 
+static void print_path_line_col( char const*, unsigned, unsigned );
+
+////////// local functions ////////////////////////////////////////////////////
+
 /**
  * Prints a message to standard error.
  *
@@ -94,31 +98,15 @@ static void fl_vprint_impl( char const *caller_file, int caller_line,
   assert( format != NULL );
 
   if ( origin != NULL ) {
-    EPRINTF( "%s (via %s): ", origin, prog_name );
+    EPRINTF( "%s (via %s)", origin, prog_name );
   }
   else if ( source_path != NULL ) {
-    color_start( stderr, sgr_locus );
-    EPRINTF( "\"%s\"", path_no_dot_slash( source_path ) );
-    color_end( stderr, sgr_locus );
-
-    if ( source_line > 0 ) {
-      EPUTC( ':' );
-      color_start( stderr, sgr_locus );
-      EPRINTF( "%u", source_line );
-      color_end( stderr, sgr_locus );
-
-      if ( source_col > 0 ) {
-        EPUTC( ',' );
-        color_start( stderr, sgr_locus );
-        EPRINTF( "%u", source_col );
-        color_end( stderr, sgr_locus );
-      }
-    }
-    EPUTS( ": " );
+    print_path_line_col( source_path, source_line, source_col );
   }
   else {
-    EPRINTF( "%s: ", prog_name );
+    EPUTS( prog_name );
   }
+  EPUTS( ": " );
 
   color_start( stderr, what_color );
   EPUTS( what );
@@ -134,6 +122,37 @@ static void fl_vprint_impl( char const *caller_file, int caller_line,
 #pragma GCC diagnostic ignored "-Wformat-nonliteral"
   vfprintf( stderr, format, args );
 #pragma GCC diagnostic pop
+}
+
+/**
+ * Prints \a path, \a line, and \a col to standard error.
+ *
+ * @param path The path to print.
+ * @param line The line to print.  If zero, neither it nor the column are
+ * printed.
+ * @param col The column to print.  If zero, it's not printed.
+ */
+static void print_path_line_col( char const *path, unsigned line,
+                                 unsigned col ) {
+  assert( path != NULL );
+
+  color_start( stderr, sgr_locus );
+  EPRINTF( "\"%s\"", path_no_dot_slash( path ) );
+  color_end( stderr, sgr_locus );
+
+  if ( line > 0 ) {
+    EPUTC( ':' );
+    color_start( stderr, sgr_locus );
+    EPRINTF( "%u", line );
+    color_end( stderr, sgr_locus );
+
+    if ( col > 0 ) {
+      EPUTC( ',' );
+      color_start( stderr, sgr_locus );
+      EPRINTF( "%u", col );
+      color_end( stderr, sgr_locus );
+    }
+  }
 }
 
 ////////// extern functions ///////////////////////////////////////////////////
