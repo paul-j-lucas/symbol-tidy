@@ -19,9 +19,6 @@
 ##
 
 [symbol-tidy]
-ignore-paths = [
-  "config.h"
-]
 root-symbols-from = [
   "array.h",
   "hash_table.h",
@@ -68,6 +65,9 @@ ignore-symbols = [
   "SGR_FG_WHITE",
   "SGR_FG_YELLOW",
 ]
+
+[config.h]
+ignore-path = true
 
 [print.c]
 ignore-symbols = [
