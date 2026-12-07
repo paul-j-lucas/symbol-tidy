@@ -1,8 +1,8 @@
 #include <new>
 
 struct singleton {
-  void* operator new( size_t )            { return &_instance; }
-  void  operator delete( void*, size_t )  { /* do nothing */ }
+  void* operator new( std::size_t )           { return &_instance; }
+  void  operator delete( void*, std::size_t ) { /* do nothing */ }
 
   static singleton _instance;
 };
