@@ -26,15 +26,15 @@
 // local
 #include "pjl_config.h"
 #include "source.h"
+#include "cfg.h"
 #include "clang_util.h"
-#include "config_file.h"
 #include "fnv1a.h"
 #include "hash_table.h"
 #include "path_util.h"
 #include "print.h"
 #include "str_util.h"
-#include "symbol.h"
 #include "symbol-tidy.h"
+#include "symbol.h"
 #include "util.h"
 
 // libclang

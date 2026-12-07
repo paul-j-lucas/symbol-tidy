@@ -27,9 +27,9 @@
 #include "pjl_config.h"                 /* must go first */
 #include "symbol-tidy.h"
 #include "array.h"
+#include "cfg.h"
 #include "cli_options.h"
 #include "color.h"
-#include "config_file.h"
 #include "fwd_dec.h"
 #include "options.h"
 #include "path_util.h"
