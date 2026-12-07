@@ -1383,19 +1383,17 @@ static void ignore_bool_parse( cfg_parse_fn_args const *cfg,
   if ( !toml_bool_parse( cfg, &value ) )
     return;
 
-  char const *sym_name, *path;
+  char const *sym_name = NULL, *path = NULL;
 
   switch ( cfg->table_kind ) {
     case TABLE_SYMBOL_TIDY:
       ignore_update( &opt_ignore, ignore, value );
       return;
     case TABLE_SOURCE:
-      sym_name = NULL;
       path = path_no_dot_slash( cfg->table->key.name );
       break;
     case TABLE_SYMBOL:
       sym_name = cfg->table->key.name;
-      path = NULL;
       break;
   } // switch
 
@@ -1413,11 +1411,10 @@ static void ignore_string_parse( cfg_parse_fn_args const *cfg,
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
-  char const *path;
+  char const *path = NULL;
 
   switch ( cfg->table_kind ) {
     case TABLE_SYMBOL_TIDY:
-      path = NULL;
       break;
     case TABLE_SOURCE:
       path = path_no_dot_slash( cfg->table->key.name );
