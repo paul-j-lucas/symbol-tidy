@@ -122,10 +122,7 @@ util_test_SOURCES = 	$(BASE_TEST_SOURCES) \
 			util_test.c
 
 itidy:
-	@for file in *.h *.c; do \
-	  [ ! -f "$$file" ] || \
-	    include-tidy $(ITIDY_FLAGS) $(TIDY_CFLAGS) "$$file" || exit $$?; \
-	done
+	@include-tidy $(ITIDY_FLAGS) $(TIDY_CFLAGS) *.[ch]
 
 stidy: symbol-tidy
 	@symbol-tidy $(STIDY_FLAGS) $(TIDY_CFLAGS) *.c
