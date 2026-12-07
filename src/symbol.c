@@ -1322,7 +1322,7 @@ static int symbol_cmp_by_def_loc( tidy_symbol const *i_sym,
 /**
  * Gets whether unneeded forward declarations are to be ignored for a symbol,
  * either because they're ignored for the source being visited or because
- * `opt_ignore_forward` is set for the symbol's name.
+ * #TIDY_IGNORE_FORWARD is set for the symbol's name.
  *
  * @remarks If \a sym is not NULL, uses the result cached in \a sym when it was
  * first added.  Otherwise (e.g., the symbol is excluded so has no
