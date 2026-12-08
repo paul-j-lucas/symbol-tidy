@@ -30,7 +30,6 @@
 #include "array.h"
 #include "clang_util.h"
 #include "color.h"
-#include "fnv1a.h"
 #include "hash_table.h"
 #include "options.h"
 #include "path_util.h"
