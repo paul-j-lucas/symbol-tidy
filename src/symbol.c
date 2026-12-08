@@ -760,9 +760,7 @@ static bool file_previously_seen( CXFile file, symbols_visit_data *svd ) {
 NODISCARD
 static int header_cmp( tidy_header const *i_hdr, tidy_header const *j_hdr ) {
   int const cmp = tidy_FileUniqueID_cmp( &i_hdr->fuid, &j_hdr->fuid );
-  if ( cmp != 0 )
-    return cmp;
-  return (i_hdr->lang > j_hdr->lang) - (i_hdr->lang < j_hdr->lang);
+  return cmp != 0 ? cmp : CMP_3WAY( i_hdr->lang, j_hdr->lang );
 }
 
 /**

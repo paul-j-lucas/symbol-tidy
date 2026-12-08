@@ -138,11 +138,7 @@ static int fwd_dec_cmp( fwd_dec const *i_fwd, fwd_dec const *j_fwd ) {
 NODISCARD
 static int fwd_dec_cmp_by_visit_id( fwd_dec const *i_fwd,
                                     fwd_dec const *j_fwd ) {
-  assert( i_fwd != NULL );
-  assert( j_fwd != NULL );
-
-  return  (i_fwd->dec_visit_id > j_fwd->dec_visit_id) -
-          (i_fwd->dec_visit_id < j_fwd->dec_visit_id);
+  return CMP_3WAY( i_fwd->dec_visit_id, j_fwd->dec_visit_id );
 }
 
 /**

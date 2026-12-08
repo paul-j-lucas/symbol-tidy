@@ -256,6 +256,16 @@
 #define CHARIFY(X)                CHARIFY_HELPER(X)
 
 /**
+ * Performs a 3-way comparison of \a I and \a J
+ *
+ * @param I The value to compare.
+ * @param J The value to compare against.
+ * @return Returns &ndash;1, 0, or 1 if \a I is less than, equal to, or greater
+ * than \a J, respectively.
+ */
+#define CMP_3WAY(I,J)             ( ((I) > (J)) - ((I) < (J)) )
+
+/**
  * C version of C++'s `const_cast`.
  *
  * @param T The type to cast to.

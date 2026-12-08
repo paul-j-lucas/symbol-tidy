@@ -121,20 +121,11 @@ static void red_decs_cleanup( void ) {
  */
 NODISCARD
 static int red_dec_cmp( red_dec const *i_rdec, red_dec const *j_rdec ) {
-  assert( i_rdec != NULL );
-  assert( j_rdec != NULL );
-
   int cmp = tidy_FileUniqueID_cmp( &i_rdec->dec_fuid, &j_rdec->dec_fuid );
   if ( cmp != 0 )
     return cmp;
-
-  cmp = (i_rdec->dec_line > j_rdec->dec_line) -
-        (i_rdec->dec_line < j_rdec->dec_line);
-  if ( cmp != 0 )
-    return cmp;
-
-  return  (i_rdec->dec_col > j_rdec->dec_col) -
-          (i_rdec->dec_col < j_rdec->dec_col);
+  cmp = CMP_3WAY( i_rdec->dec_line, j_rdec->dec_line );
+  return cmp != 0 ? cmp : CMP_3WAY( i_rdec->dec_col, j_rdec->dec_col );
 }
 
 /**
@@ -153,11 +144,7 @@ static int red_dec_cmp( red_dec const *i_rdec, red_dec const *j_rdec ) {
 NODISCARD
 static int red_dec_cmp_by_visit_id( red_dec const *i_rdec,
                                     red_dec const *j_rdec ) {
-  assert( i_rdec != NULL );
-  assert( j_rdec != NULL );
-
-  return (i_rdec->dec_visit_id > j_rdec->dec_visit_id) -
-         (i_rdec->dec_visit_id < j_rdec->dec_visit_id);
+  return CMP_3WAY( i_rdec->dec_visit_id, j_rdec->dec_visit_id );
 }
 
 /**
