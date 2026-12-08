@@ -1,5 +1,11 @@
 2026-12-07  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * man/man1/symbol-tidy.1, cfg.c, clang_util.c, clang_util.h, cli_options.c,
+     cli_options.h, fwd_dec.c, fwd_dec.h, options.h, symbol-tidy.c,
+     symbol-tidy.toml, symbol.c, symbol.h, test/Makefile.am, redundant-1.h,
+     redundant-2.h, redundant.c, cli-help.out, cli-options-error.out,
+     redundant.out, redundant.test: Can now check for redundant declarations in
+     different headers.
    * omanip.cpp: Added missing #include <cstring>.
    * c-cxx-1.out, c-cxx-1.test: Removed platform-dependent --verbose=s.
    * new-delete.cpp: Added std::
