@@ -73,8 +73,8 @@ typedef struct statistics statistics;
  * symbols_visit_data::visit_id, which starts at 1, so 0 means "not seen."
  */
 struct fwd_dec {
-  CXCursor  canon_csr;                  ///< Canonical cursor (the hash key).
-  CXCursor  dec_csr;                    ///< The forward declaration itself.
+  CXCursor  canon_csr;                  ///< Canonical cursor.
+  CXCursor  dec_csr;                    ///< The declaration (hash key).
   unsigned  dec_visit_id;               ///< Where it was declared.
   CXCursor  def_csr;                    ///< The definition, if any.
   unsigned  def_visit_id;               ///< Where it was defined, if at all.
@@ -86,20 +86,14 @@ struct fwd_dec {
 };
 
 /**
- * Forward declaration statistics (in addition to the typical ones for
- * fwd_dec_set).
+ * Forward declaration statistics.
  */
 struct statistics {
-  /**
-   * Statistics for \ref fwd_dec_set.
-   */
-  struct stats_fwd_dec_set {
-    /// The maximum load factor of \ref fwd_dec_set among all translation units.
-    double    max_lf;
+  /// The maximum load factor of \ref fwd_dec_set among all translation units.
+  double    max_lf;
 
-    /// The maximum size of \ref fwd_dec_set among all translation units.
-    unsigned  max_size;
-  } fwd_dec_set;
+  /// The maximum size of \ref fwd_dec_set among all translation units.
+  unsigned  max_size;
 };
 
 ////////// local functions ////////////////////////////////////////////////////
@@ -107,12 +101,6 @@ struct statistics {
 static void stats_print( verbose_stat_ctx* );
 
 ////////// local variables ////////////////////////////////////////////////////
-
-/**
- * Redundant redeclarations for the current translation unit, i.e., ones that
- * are never a function's first declaration.
- */
-static array_t        fwd_dec_redundant = ARRAY_INIT( sizeof(fwd_dec) );
 
 /**
  * The set of possibly unneeded forward declarations for the current
@@ -125,15 +113,19 @@ static statistics     stats;            ///< Forward declaration statistics.
 ////////// local functions ////////////////////////////////////////////////////
 
 /**
- * Compares two fwd_dec objects by their canonical cursors.
+ * Compares two fwd_dec objects by their \ref fwd_dec::dec_csr "declaration
+ * cursors".
+ *
+ * @note Unlike a traditional 3-way comparison function, this function always
+ * returns 1 for "not equal" since that's all that's required by a hash_table.
  *
  * @param i_fwd The first fwd_dec.
  * @param j_fwd The second fwd_dec.
- * @return Returns 0 only if the cursors are equal.
+ * @return Returns 0 only if the cursors are equal and 1 otherwise.
  */
 NODISCARD
 static int fwd_dec_cmp( fwd_dec const *i_fwd, fwd_dec const *j_fwd ) {
-  return !clang_equalCursors( i_fwd->canon_csr, j_fwd->canon_csr );
+  return !clang_equalCursors( i_fwd->dec_csr, j_fwd->dec_csr );
 }
 
 /**
@@ -161,20 +153,20 @@ static int fwd_dec_cmp_by_visit_id( fwd_dec const *i_fwd,
  */
 NODISCARD
 static fwd_dec* fwd_dec_find( CXCursor canon_csr ) {
-  fwd_dec const find_fwd = { .canon_csr = canon_csr };
+  fwd_dec const find_fwd = { .dec_csr = canon_csr };
   ht_entry_t const *const entry = ht_table_find( &fwd_dec_set, &find_fwd );
   return entry != NULL ? HT_DINT( entry ) : NULL;
 }
 
 /**
- * Hashes a fwd_dec by its canonical cursor.
+ * Hashes a fwd_dec by its declaration cursor.
  *
  * @param fwd The fwd_dec to hash.
  * @return Returns said hash.
  */
 NODISCARD
 static fnv1a_t fwd_dec_hash( fwd_dec const *fwd ) {
-  return clang_hashCursor( fwd->canon_csr );
+  return clang_hashCursor( fwd->dec_csr );
 }
 
 /**
@@ -269,7 +261,7 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
  * Cleans-up all forward declarations.
  */
 static void fwd_decs_cleanup( void ) {
-  if ( IS_VERBOSE( STATISTICS ) && stats.fwd_dec_set.max_size > 0 )
+  if ( IS_VERBOSE( STATISTICS ) && stats.max_size > 0 )
     verbose_print_statistics( &stats_print );
 
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
@@ -279,19 +271,17 @@ static void fwd_decs_cleanup( void ) {
  * Resets forward declarations for another translation unit.
  */
 static void fwd_decs_reset( void ) {
-  array_cleanup( &fwd_dec_redundant, /*free_fn=*/NULL );
-
   if ( fwd_dec_set.size == 0 )
     return;
 
   if ( IS_VERBOSE( STATISTICS ) ) {
     // LCOV_EXCL_START
     double const lf = ht_table_load_factor( &fwd_dec_set );
-    if ( lf > stats.fwd_dec_set.max_lf )
-      stats.fwd_dec_set.max_lf = lf;
+    if ( lf > stats.max_lf )
+      stats.max_lf = lf;
 
-    if ( fwd_dec_set.size > stats.fwd_dec_set.max_size )
-      stats.fwd_dec_set.max_size = fwd_dec_set.size;
+    if ( fwd_dec_set.size > stats.max_size )
+      stats.max_size = fwd_dec_set.size;
     // LCOV_EXCL_STOP
   }
 
@@ -307,9 +297,9 @@ static void fwd_decs_reset( void ) {
 static void stats_print( verbose_stat_ctx *vsc ) {
   verbose_statf( vsc, "forward declaration set:\n" );
   verbose_statf( vsc,
-    "fds-max-load-factor = " TIDY_STAT_LF_FMT "\n", stats.fwd_dec_set.max_lf
+    "fds-max-load-factor = " TIDY_STAT_LF_FMT "\n", stats.max_lf
   );
-  verbose_statf( vsc, "fds-max-size = %u\n", stats.fwd_dec_set.max_size );
+  verbose_statf( vsc, "fds-max-size = %u\n", stats.max_size );
 }
 // LCOV_EXCL_STOP
 
@@ -351,13 +341,10 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
     .is_unneeded = is_unneeded
   };
 
-  if ( is_unneeded ) {
+  if ( is_unneeded )
     new_fwd.def_csr = canon_csr;
-    *(fwd_dec*)array_push_back( &fwd_dec_redundant ) = new_fwd;
-  }
-  else {
-    ht_table_insert( &fwd_dec_set, &new_fwd, sizeof new_fwd );
-  }
+
+  ht_table_insert( &fwd_dec_set, &new_fwd, sizeof new_fwd );
 }
 
 void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visit_data const *svd ) {
@@ -400,31 +387,19 @@ void fwd_decs_init( void ) {
 unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
   assert( source != NULL );
 
-  unsigned unneeded_count = STATIC_CAST( unsigned, fwd_dec_redundant.len );
+  array_t fwd_array = ARRAY_INIT( sizeof(fwd_dec) );
+  array_reserve( &fwd_array, fwd_dec_set.size );
 
   ht_iterator_t it;
   ht_iterator_init( &it, &fwd_dec_set );
   for ( fwd_dec const *fwd; (fwd = ht_iterator_next( &it )) != NULL; ) {
     if ( !fwd_dec_is_necessary( fwd ) )
-      ++unneeded_count;
-  } // for
-
-  if ( unneeded_count == 0 )
-    goto done;
-
-  array_t fwd_array = ARRAY_INIT( sizeof(fwd_dec) );
-  array_reserve( &fwd_array, unneeded_count );
-
-  for ( size_t i = 0; i < fwd_dec_redundant.len; ++i ) {
-    fwd_dec const *const fwd = array_at_nc( &fwd_dec_redundant, i );
-    *(fwd_dec*)array_push_back( &fwd_array ) = *fwd;
-  } // for
-
-  ht_iterator_init( &it, &fwd_dec_set );
-  for ( fwd_dec const *fwd; (fwd = ht_iterator_next( &it )) != NULL; ) {
-    if ( !fwd_dec_is_necessary( fwd ) )
       *(fwd_dec*)array_push_back( &fwd_array ) = *fwd;
   } // for
+
+  unsigned unneeded_count = STATIC_CAST( unsigned, fwd_array.len );
+  if ( unneeded_count == 0 )
+    goto done;
 
   array_qsort(
     &fwd_array, POINTER_CAST( array_cmp_fn_t, &fwd_dec_cmp_by_visit_id )
