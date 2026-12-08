@@ -161,8 +161,8 @@ static fwd_dec* fwd_dec_find( CXCursor canon_csr ) {
  * @return Returns said hash.
  */
 NODISCARD
-static fnv1a_t fwd_dec_hash( fwd_dec const *fwd ) {
-  return clang_hashCursor( fwd->dec_csr );
+static ht_hash_val_t fwd_dec_hash( fwd_dec const *fwd ) {
+  return STATIC_CAST( ht_hash_val_t, clang_hashCursor( fwd->dec_csr ) );
 }
 
 /**

@@ -1175,11 +1175,11 @@ static void ignore_spec_dump( ignore_spec const *spec ) {
  * @return Returns said hash.
  */
 NODISCARD
-static fnv1a_t ignore_spec_hash( ignore_spec const *spec ) {
+static ht_hash_val_t ignore_spec_hash( ignore_spec const *spec ) {
   if ( spec->sym_name != NULL )
-    return fnv1a_str( spec->sym_name );
+    return STATIC_CAST( ht_hash_val_t, fnv1a_str( spec->sym_name ) );
   assert( spec->path != NULL );
-  return fnv1a_str( spec->path );
+  return STATIC_CAST( ht_hash_val_t, fnv1a_str( spec->path ) );
 }
 
 /**

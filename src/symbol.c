@@ -775,7 +775,7 @@ static int header_cmp( tidy_header const *i_hdr, tidy_header const *j_hdr ) {
 NODISCARD
 static ht_hash_val_t header_hash( tidy_header const *hdr ) {
   fnv1a_t hash = tidy_FileUniqueID_hash( &hdr->fuid );
-  hash = FNV1A_PRIME * (hash ^ STATIC_CAST( fnv1a_t, hdr->lang ));
+  hash = fnv1a64_mem( hash, &hdr->lang, sizeof hdr->lang );
   return STATIC_CAST( ht_hash_val_t, hash );
 }
 

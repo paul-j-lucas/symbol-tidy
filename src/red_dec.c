@@ -156,8 +156,8 @@ static int red_dec_cmp_by_visit_id( red_dec const *i_rdec,
 NODISCARD
 static ht_hash_val_t red_dec_hash( red_dec const *rdec ) {
   fnv1a_t hash = tidy_FileUniqueID_hash( &rdec->dec_fuid );
-  hash = FNV1A_PRIME * (hash ^ STATIC_CAST( fnv1a_t, rdec->dec_line ));
-  hash = FNV1A_PRIME * (hash ^ STATIC_CAST( fnv1a_t, rdec->dec_col ));
+  hash = fnv1a64_mem( hash, &rdec->dec_line, sizeof rdec->dec_line );
+  hash = fnv1a64_mem( hash, &rdec->dec_col , sizeof rdec->dec_col  );
   return STATIC_CAST( ht_hash_val_t, hash );
 }
 

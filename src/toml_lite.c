@@ -847,7 +847,7 @@ static int toml_key_value_cmp( toml_key_value *i_kv, toml_key_value *j_kv ) {
  */
 NODISCARD
 static ht_hash_val_t toml_key_value_hash( toml_key_value const *kv ) {
-  return fnv1a_str( kv->key.name );
+  return STATIC_CAST( ht_hash_val_t, fnv1a_str( kv->key.name ) );
 }
 
 /**
