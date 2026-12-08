@@ -1,3 +1,11 @@
+2026-12-08  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * cfg.c, clang_util.c, fwd_dec.c, red_dec.c, symbol.c, toml_lite.c: Hash
+     function clean-up.
+   * fwd_dec.c: Eliminated fwd_dec_redundant.
+   * src/Makefile.am, fwd_dec.c, fwd_dec.h, print.c, print.h, red_dec.c,
+     red_dec.h, symbol-tidy.c, symbol.c: Split red_dec.c from fwd_dec.c.
+
 2026-12-07  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * man/man1/symbol-tidy.1, cfg.c, clang_util.c, clang_util.h, cli_options.c,
