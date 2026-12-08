@@ -176,11 +176,8 @@ static int fwd_dec_cmp_by_visit_id( fwd_dec const *i_fwd,
   assert( i_fwd != NULL );
   assert( j_fwd != NULL );
 
-  if ( i_fwd->dec_visit_id < j_fwd->dec_visit_id )
-    return -1;
-  if ( i_fwd->dec_visit_id > j_fwd->dec_visit_id )
-    return 1;
-  return 0;
+  return  (i_fwd->dec_visit_id > j_fwd->dec_visit_id) -
+          (i_fwd->dec_visit_id < j_fwd->dec_visit_id);
 }
 
 /**
@@ -410,6 +407,9 @@ static int redundant_dec_cmp( redundant_dec const *i_rdec,
 NODISCARD
 static int redundant_dec_cmp_by_visit_id( redundant_dec const *i_rdec,
                                           redundant_dec const *j_rdec ) {
+  assert( i_rdec != NULL );
+  assert( j_rdec != NULL );
+
   return (i_rdec->dec_visit_id > j_rdec->dec_visit_id) -
          (i_rdec->dec_visit_id < j_rdec->dec_visit_id);
 }
