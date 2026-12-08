@@ -125,8 +125,7 @@ struct redundant_dec {
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void const*  ht_table_get_any( hash_table_t const* );
-static void         stats_print( verbose_stat_ctx* );
+static void stats_print( verbose_stat_ctx* );
 
 ////////// local variables ////////////////////////////////////////////////////
 
@@ -315,44 +314,20 @@ static void fwd_decs_reset( void ) {
 
   if ( fwd_dec_set.size == 0 )
     return;
-  if ( !IS_VERBOSE( STATISTICS ) )
-    goto skip;
 
-  // LCOV_EXCL_START
-  fwd_dec const *fwd = NULL;
+  if ( IS_VERBOSE( STATISTICS ) ) {
+    // LCOV_EXCL_START
+    double const lf = ht_table_load_factor( &fwd_dec_set );
+    if ( lf > stats.fwd_dec_set.max_lf )
+      stats.fwd_dec_set.max_lf = lf;
 
-  double const lf = ht_table_load_factor( &fwd_dec_set );
-  if ( lf > stats.fwd_dec_set.max_lf ) {
-    stats.fwd_dec_set.max_lf = lf;
-    fwd = ht_table_get_any( &fwd_dec_set );
+    if ( fwd_dec_set.size > stats.fwd_dec_set.max_size )
+      stats.fwd_dec_set.max_size = fwd_dec_set.size;
+    // LCOV_EXCL_STOP
   }
 
-  if ( fwd_dec_set.size > stats.fwd_dec_set.max_size ) {
-    stats.fwd_dec_set.max_size = fwd_dec_set.size;
-    if ( fwd == NULL )
-      fwd = ht_table_get_any( &fwd_dec_set );
-  }
-  // LCOV_EXCL_STOP
-
-skip:
   ht_table_clear( &fwd_dec_set, /*free_fn=*/NULL );
 }
-
-// LCOV_EXCL_START -- called only by fwd_decs_reset() when printing statistics
-/**
- * Gets the data of an arbitrary entry of \a table.
- *
- * @param table The hash table to get an entry of.
- * @return Returns a pointer to the data of an arbitrary entry of \a table or
- * NULL if \a table is empty.
- */
-static void const* ht_table_get_any( hash_table_t const *table ) {
-  assert( table != NULL );
-  ht_iterator_t it;
-  ht_iterator_init( &it, table );
-  return ht_iterator_next( &it );
-}
-// LCOV_EXCL_STOP
 
 /**
  * Prints \a line and \a col.
