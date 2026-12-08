@@ -15,11 +15,15 @@ Specifically,
 + Functions or variables with unnecessary external linkage
   that could instead be declared `static`.
 
++ Redundant function declarations.
+
 + Unnecessary function forward declarations.
 
 + Undefined symbols.
 
-C or C++ Compilers can only warn you about unused symbols
+C or C++ Compilers can only warn you about redundant
+or unused
+symbols
 in a single source file;
 **Tidy** can warn you about the above across **_all_** source files.
 

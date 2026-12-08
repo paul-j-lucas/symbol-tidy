@@ -61,7 +61,8 @@
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 typedef struct fwd_dec        fwd_dec;
-typedef struct fwd_statistics fwd_statistics;
+typedef struct redundant_dec  redundant_dec;
+typedef struct statistics     statistics;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -88,23 +89,42 @@ struct fwd_dec {
  * Forward declaration statistics (in addition to the typical ones for
  * fwd_dec_set).
  */
-struct fwd_statistics {
-  /// The maximum load factor of \ref fwd_dec_set among all translation units.
-  double  max_lf;
+struct statistics {
+  /**
+   * Statistics for \ref fwd_dec_set.
+   */
+  struct stats_fwd_dec_set {
+    /// The maximum load factor of \ref fwd_dec_set among all translation units.
+    double    max_lf;
 
-  /// The path of the translation unit that yielded \ref max_lf.
-  char   *max_lf_path;
+    /// The maximum size of \ref fwd_dec_set among all translation units.
+    unsigned  max_size;
+  } fwd_dec_set;
+};
 
-  /// The maximum size of \ref fwd_dec_set among all translation units.
-  size_t  max_size;
+/**
+ * A function declaration that's redundant with an earlier one in a different
+ * location (usually another header).
+ */
+struct redundant_dec {
+  CXFileUniqueID  dec_fuid;             ///< File's unique ID.
+  unsigned        dec_line;             ///< Line declared on.
+  unsigned        dec_col;              ///< Column declared at.
+  bool            is_printed;           ///< Printed yet?
 
-  /// The path of the translation unit that yielded \ref max_size.
-  char   *max_size_path;
+  //
+  // The rest are valid only while is_printed is `false`.
+  //
+  CXCursor        dec_csr;              ///< The redundant declaration.
+  CXFile          dec_file;             ///< The declaration's file.
+  unsigned        dec_visit_id;         ///< Where it was visited.
+  CXFile          canon_file;           ///< First declaration's file.
+  unsigned        canon_line;           ///< First declaration's line.
+  unsigned        canon_col;            ///< First declaration's column.
 };
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void         fwd_statistics_cleanup( fwd_statistics* );
 static void const*  ht_table_get_any( hash_table_t const* );
 static void         stats_print( verbose_stat_ctx* );
 
@@ -122,7 +142,13 @@ static array_t        fwd_dec_redundant = ARRAY_INIT( sizeof(fwd_dec) );
  */
 static hash_table_t   fwd_dec_set;
 
-static fwd_statistics fwd_stats;        ///< Forward declaration statistics.
+/**
+ * The set of redundant declarations seen by all translation units, keyed by
+ * location, so each is recorded (and reported) only once.
+ */
+static hash_table_t   redundant_dec_set;
+
+static statistics     stats;            ///< Forward declaration statistics.
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -274,11 +300,11 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
  * Cleans-up all forward declarations.
  */
 static void fwd_decs_cleanup( void ) {
-  if ( IS_VERBOSE( STATISTICS ) && fwd_stats.max_size > 0 )
+  if ( IS_VERBOSE( STATISTICS ) && stats.fwd_dec_set.max_size > 0 )
     verbose_print_statistics( &stats_print );
 
-  fwd_statistics_cleanup( &fwd_stats );
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
+  ht_table_cleanup( &redundant_dec_set, /*free_fn=*/NULL );
 }
 
 /**
@@ -296,37 +322,20 @@ static void fwd_decs_reset( void ) {
   fwd_dec const *fwd = NULL;
 
   double const lf = ht_table_load_factor( &fwd_dec_set );
-  if ( lf > fwd_stats.max_lf ) {
-    fwd_stats.max_lf = lf;
+  if ( lf > stats.fwd_dec_set.max_lf ) {
+    stats.fwd_dec_set.max_lf = lf;
     fwd = ht_table_get_any( &fwd_dec_set );
-    free( fwd_stats.max_lf_path );
-    fwd_stats.max_lf_path = tidy_Cursor_dupFileName( fwd->dec_csr );
   }
 
-  if ( fwd_dec_set.size > fwd_stats.max_size ) {
-    fwd_stats.max_size = fwd_dec_set.size;
+  if ( fwd_dec_set.size > stats.fwd_dec_set.max_size ) {
+    stats.fwd_dec_set.max_size = fwd_dec_set.size;
     if ( fwd == NULL )
       fwd = ht_table_get_any( &fwd_dec_set );
-    free( fwd_stats.max_size_path );
-    fwd_stats.max_size_path = tidy_Cursor_dupFileName( fwd->dec_csr );
   }
   // LCOV_EXCL_STOP
 
 skip:
   ht_table_clear( &fwd_dec_set, /*free_fn=*/NULL );
-}
-
-/**
- * Cleans up forward declaration statistics.
- *
- * @param stats The fwd_statistics to clean-up.
- */
-static void fwd_statistics_cleanup( fwd_statistics *stats ) {
-  if ( stats != NULL ) {
-    free( stats->max_lf_path );
-    free( stats->max_size_path );
-    *stats = (fwd_statistics){ 0 };
-  }
 }
 
 // LCOV_EXCL_START -- called only by fwd_decs_reset() when printing statistics
@@ -345,6 +354,105 @@ static void const* ht_table_get_any( hash_table_t const *table ) {
 }
 // LCOV_EXCL_STOP
 
+/**
+ * Prints \a line and \a col.
+ *
+ * @param line The line to print.
+ * @param col The column to print.
+ *
+ * @sa print_line_col_aligned()
+ */
+static void print_line_col( unsigned line, unsigned col ) {
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%u", line );
+  color_end( stderr, sgr_locus );
+  EPUTC( ',' );
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%u", col );
+  color_end( stderr, sgr_locus );
+}
+
+/**
+ * Prints \a line and \a col, aligned.
+ *
+ * @param line The line to print.
+ * @param col The column to print.
+ *
+ * @sa print_line_col()
+ */
+static void print_line_col_aligned( unsigned line, unsigned col ) {
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%5u", line );
+  color_end( stderr, sgr_locus );
+  EPUTC( ',' );
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%2u", col );
+  color_end( stderr, sgr_locus );
+}
+
+/**
+ * Compares two redundant_dec objects.
+ *
+ * @param i_rdec The first redundant_dec.
+ * @param j_rdec The second redundant_dec.
+ * @return Returns a number less than 0, 0, or greater than 0 if \a i_rdec is
+ * less than, equal to, or greater than \a j_rdec, respectively.
+ *
+ * @sa redundant_dec_cmp_by_visit_id()
+ */
+NODISCARD
+static int redundant_dec_cmp( redundant_dec const *i_rdec,
+                              redundant_dec const *j_rdec ) {
+  assert( i_rdec != NULL );
+  assert( j_rdec != NULL );
+
+  int cmp = tidy_FileUniqueID_cmp( &i_rdec->dec_fuid, &j_rdec->dec_fuid );
+  if ( cmp != 0 )
+    return cmp;
+
+  cmp = (i_rdec->dec_line > j_rdec->dec_line) -
+        (i_rdec->dec_line < j_rdec->dec_line);
+  if ( cmp != 0 )
+    return cmp;
+
+  return  (i_rdec->dec_col > j_rdec->dec_col) -
+          (i_rdec->dec_col < j_rdec->dec_col);
+}
+
+/**
+ * Compares two redundant_dec objects by \ref redundant_dec::dec_visit_id
+ * "dec_visit_id".
+ *
+ * @param i_rdec The first redundant_dec.
+ * @param j_rdec The second redundant_dec.
+ * @return Returns a number less than 0, 0, or greater than 0 if the \ref
+ * redundant_dec::dec_visit_id "dec_visit_id" of \a i_rdec is less than, equal
+ * to, or greater than the \ref redundant_dec::dec_visit_id "dec_visit_id" of
+ * \a j_rdec, respectively.
+ *
+ * @sa redundant_dec_cmp()
+ */
+NODISCARD
+static int redundant_dec_cmp_by_visit_id( redundant_dec const *i_rdec,
+                                          redundant_dec const *j_rdec ) {
+  return (i_rdec->dec_visit_id > j_rdec->dec_visit_id) -
+         (i_rdec->dec_visit_id < j_rdec->dec_visit_id);
+}
+
+/**
+ * Calculates the hash of \a rdec.
+ *
+ * @param rdec The redundant_dec to calculate the hash for.
+ * @return Returns said hash.
+ */
+NODISCARD
+static ht_hash_val_t redundant_dec_hash( redundant_dec const *rdec ) {
+  fnv1a_t hash = tidy_FileUniqueID_hash( &rdec->dec_fuid );
+  hash = FNV1A_PRIME * (hash ^ STATIC_CAST( fnv1a_t, rdec->dec_line ));
+  hash = FNV1A_PRIME * (hash ^ STATIC_CAST( fnv1a_t, rdec->dec_col ));
+  return STATIC_CAST( ht_hash_val_t, hash );
+}
+
 // LCOV_EXCL_START
 /**
  * Prints statistics for forward declarations.
@@ -353,18 +461,80 @@ static void const* ht_table_get_any( hash_table_t const *table ) {
  */
 static void stats_print( verbose_stat_ctx *vsc ) {
   verbose_statf( vsc, "forward declaration set:\n" );
+
   verbose_statf( vsc,
-    "fds-max-load-factor = " TIDY_STAT_LF_FMT "\n", fwd_stats.max_lf
+    "rds-load-factor = " TIDY_STAT_LF_FMT "\n",
+    ht_table_load_factor( &redundant_dec_set )
   );
+  verbose_statf( vsc, "rds-size = %u\n", redundant_dec_set.size );
+
   verbose_statf( vsc,
-    "fds-max-load-factor-path = \"%s\"\n", fwd_stats.max_lf_path
+    "fds-max-load-factor = " TIDY_STAT_LF_FMT "\n", stats.fwd_dec_set.max_lf
   );
-  verbose_statf( vsc, "fds-max-size = %zu\n", fwd_stats.max_size );
-  verbose_statf( vsc, "fds-max-size-path = \"%s\"\n", fwd_stats.max_size_path );
+  verbose_statf( vsc, "fds-max-size = %u\n", stats.fwd_dec_set.max_size );
 }
 // LCOV_EXCL_STOP
 
 ////////// extern functions ///////////////////////////////////////////////////
+
+static void print_path( CXFile file ) {
+  CXString const path_cxs = clang_getFileName( file );
+  color_start( stderr, sgr_locus );
+  EPRINTF( "\"%s\"", path_no_dot_slash( clang_getCString( path_cxs ) ) );
+  color_end( stderr, sgr_locus );
+  clang_disposeString( path_cxs );
+}
+
+void fwd_dec_maybe_redundant( CXCursor fn_csr, symbols_visit_data const *svd ) {
+  assert( svd != NULL );
+
+  CXCursor const canon_csr = clang_getCanonicalCursor( fn_csr );
+  if ( clang_equalCursors( fn_csr, canon_csr ) )
+    return;                             // the first declaration
+
+  CXSourceLocation const dec_loc = clang_getCursorLocation( fn_csr );
+  CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
+
+  if ( clang_Location_isInSystemHeader( dec_loc ) ||
+       clang_Location_isInSystemHeader( canon_loc ) ) {
+    return;
+  }
+  if ( clang_Location_isFromMainFile( canon_loc ) )
+    return;                             // fwd_dec_maybe_unneeded() handles it
+  if ( !tidy_Cursor_inFileScope( fn_csr ) || tidy_Cursor_inMacro( fn_csr ) )
+    return;
+  if ( tidy_Cursor_hasAnyAttr( fn_csr ) )
+    return;                             // the redeclaration adds something
+  if ( tidy_Cursor_redeclarationAffectsInline( fn_csr, canon_csr ) )
+    return;                             // e.g., extern inline
+  if ( tidy_spellingLocation_isEqual( dec_loc, canon_loc ) )
+    return;                             // same header included twice
+
+  CXFile    dec_file;
+  unsigned  dec_line, dec_col;
+  clang_getSpellingLocation(
+    dec_loc, &dec_file, &dec_line, &dec_col, /*offset=*/NULL
+  );
+
+  redundant_dec new_rdec = {
+    .dec_fuid = tidy_getFileUniqueID( dec_file ),
+    .dec_line = dec_line,
+    .dec_col = dec_col
+  };
+  ht_insert_rv_t const hti =
+    ht_table_insert( &redundant_dec_set, &new_rdec, sizeof new_rdec );
+  if ( !hti.inserted )
+    return;
+
+  redundant_dec *const rdec = HT_DINT( hti.entry );
+  rdec->dec_csr = fn_csr;
+  rdec->dec_file = dec_file;
+  rdec->dec_visit_id = svd->visit_id;
+  clang_getSpellingLocation(
+    canon_loc, &rdec->canon_file, &rdec->canon_line, &rdec->canon_col,
+    /*offset=*/NULL
+  );
+}
 
 void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
   CXSourceLocation const fn_loc = clang_getCursorLocation( fn_csr );
@@ -437,7 +607,73 @@ void fwd_decs_init( void ) {
     POINTER_CAST( ht_cmp_fn_t, &fwd_dec_cmp ),
     POINTER_CAST( ht_hash_fn_t, &fwd_dec_hash )
   );
+  ht_table_init(
+    &redundant_dec_set, HT_DINT, 2.0, 64,
+    POINTER_CAST( ht_cmp_fn_t, &redundant_dec_cmp ),
+    POINTER_CAST( ht_hash_fn_t, &redundant_dec_hash )
+  );
   ATEXIT( &fwd_decs_cleanup );
+}
+
+unsigned fwd_decs_print_redundant( tidy_source const *source ) {
+  assert( source != NULL );
+
+  array_t redundant_dec_array = ARRAY_INIT( sizeof(redundant_dec) );
+
+  ht_iterator_t it;
+  ht_iterator_init( &it, &redundant_dec_set );
+  for ( redundant_dec *rdec; (rdec = ht_iterator_next( &it )) != NULL; ) {
+    if ( !rdec->is_printed ) {
+      *(redundant_dec*)array_push_back( &redundant_dec_array ) = *rdec;
+      rdec->is_printed = true;
+    }
+  } // for
+
+  unsigned const redundant_count =
+    STATIC_CAST( unsigned, redundant_dec_array.len );
+  if ( redundant_count == 0 )
+    goto done;
+
+  array_qsort(
+    &redundant_dec_array,
+    POINTER_CAST( array_cmp_fn_t, &redundant_dec_cmp_by_visit_id )
+  );
+
+  CXFile curr_file = NULL;
+
+  for ( size_t i = 0; i < redundant_dec_array.len; ++i ) {
+    redundant_dec const *const rdec = array_at_nc( &redundant_dec_array, i );
+
+    if ( curr_file == NULL ||
+         !clang_File_isEqual( rdec->dec_file, curr_file ) ) {
+      curr_file = rdec->dec_file;
+      print_path( curr_file );
+      EPUTS( ": " );
+      color_start( stderr, sgr_warning );
+      EPUTS( "warning" );
+      color_end( stderr, sgr_warning );
+      EPUTS( ": redundant declarations:\n" );
+    }
+
+    print_line_col_aligned( rdec->dec_line, rdec->dec_col );
+
+    char *const fn_name = source->lang == CXLanguage_CPlusPlus ?
+      tidy_Cursor_getScopedDisplayName( rdec->dec_csr ) :
+      tidy_Cursor_getScopedSpelling( rdec->dec_csr );
+    assert( fn_name != NULL );
+    EPRINTF( " | \"%s\" (also declared at ", fn_name );
+    free( fn_name );
+
+    print_path( rdec->canon_file );
+    EPUTC( ':' );
+    print_line_col( rdec->canon_line, rdec->canon_col );
+
+    EPUTS( ")\n" );
+  } // for
+
+done:
+  array_cleanup( &redundant_dec_array, /*free_fn=*/NULL );
+  return redundant_count;
 }
 
 unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
@@ -473,16 +709,10 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
     &fwd_array, POINTER_CAST( array_cmp_fn_t, &fwd_dec_cmp_by_visit_id )
   );
 
-  fwd_dec const    *fwd = array_front_nc( &fwd_array );
-  CXFile const      dec_file = tidy_getCursorLocation_File( fwd->dec_csr );
-  CXString const    dec_path_cxs = clang_getFileName( dec_file );
-  char const *const dec_path_cs = clang_getCString( dec_path_cxs );
+  fwd_dec const  *fwd = array_front_nc( &fwd_array );
+  CXFile const    dec_file = tidy_getCursorLocation_File( fwd->dec_csr );
 
-  color_start( stderr, sgr_locus );
-  EPRINTF( "\"%s\"", path_no_dot_slash( dec_path_cs ) );
-  color_end( stderr, sgr_locus );
-  clang_disposeString( dec_path_cxs );
-
+  print_path( dec_file );
   EPUTS( ": " );
   color_start( stderr, sgr_warning );
   EPUTS( "warning" );
@@ -503,14 +733,7 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
       tidy_Cursor_getScopedSpelling( fwd->dec_csr );
     assert( fn_name != NULL );
 
-    color_start( stderr, sgr_locus );
-    EPRINTF( "%5u", dec_line );
-    color_end( stderr, sgr_locus );
-    EPUTC( ',' );
-    color_start( stderr, sgr_locus );
-    EPRINTF( "%2u", dec_col );
-    color_end( stderr, sgr_locus );
-
+    print_line_col_aligned( dec_line, dec_col );
     EPRINTF( " | \"%s\"", fn_name );
     free( fn_name );
 

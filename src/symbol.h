@@ -304,6 +304,11 @@ struct tidy_symbol {
   bool          ignore_forward;
 
   /**
+   * Is this symbol's name exempt from redundant declarations?
+   */
+  bool          ignore_redundant;
+
+  /**
    * Is this symbol exempt from being reported as unused?
    *
    * @remarks
@@ -431,6 +436,7 @@ struct symbols_visit_data {
   tidy_symbol  *curr_sym;         ///< Current symbol, if any.
   bool          ignore_extern;    ///< Ignore unneeded external linkage?
   bool          ignore_forward;   ///< Ignore unneeded forward declarations?
+  bool          ignore_redundant; ///< Ignore redundant declarations?
   bool          ignore_undefined; ///< Ignore undefined symbols?
 
   /**

@@ -87,8 +87,9 @@ enum tidy_ignore {
   TIDY_IGNORE_CXX_MOVE_ASSIGN = 1 << 3, ///< Ignore C++ move assignments.
   TIDY_IGNORE_EXTERN          = 1 << 4, ///< Ignore unneeded external linkage.
   TIDY_IGNORE_FORWARD         = 1 << 5, ///< Ignore unneeded forwards.
-  TIDY_IGNORE_UNDEFINED       = 1 << 6, ///< Ignore undefined symbols.
-  TIDY_IGNORE_UNUSED          = 1 << 7, ///< Ignore unused symbols.
+  TIDY_IGNORE_REDUNDANT       = 1 << 6, ///< Ignore redundant declarations.
+  TIDY_IGNORE_UNDEFINED       = 1 << 7, ///< Ignore undefined symbols.
+  TIDY_IGNORE_UNUSED          = 1 << 8, ///< Ignore unused symbols.
 };
 
 /**

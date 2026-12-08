@@ -454,6 +454,10 @@ instead.
 Suppresses printing of symbols
 that have unneeded forward declarations.
 .TP
+.BR \-\-no-redundant " | " \-R
+Suppresses printing of symbols
+that have redundant declarations.
+.TP
 .BR \-\-no-undefined " | " \-u
 Suppresses printing of undefined symbols.
 .TP
@@ -775,6 +779,31 @@ ignore-paths = "config.h"
 .cE 0
 .RE
 .TP
+.BI ignore-redundant " \f1=\fP b"
+If true,
+same as the
+.B \-\-no-redundant
+command-line option.
+.TP
+.BI ignore-redundant-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as the
+.B \-\-no-redundant
+command-line option,
+but only for the symbol name
+(that is specified as a single string)
+or one or more symbol names
+(that are specified as a bracket-enclosed,
+comma-separated
+array of strings).
+.IP
+For C++,
+names may be fully qualified,
+e.g., \f(CWMyNamespace::size\fP,
+or be wildcard qualified,
+e.g., \f(CW*::value_type\fP,
+where the latter will ignore the given symbol
+in any scope.
+.TP
 .BI ignore-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 The symbol name
 (that is specified as a single string)
@@ -902,6 +931,16 @@ in the
 .BR "symbol-tidy Table" ,
 but for the source file given by the table name.
 .TP
+.BI ignore-redundant " \f1=\fP b"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
+.BI ignore-redundant-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the source file given for the table name.
+.TP
 .BI ignore-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
 Same as in the
 .BR "symbol-tidy Table" ,
@@ -965,6 +1004,12 @@ but only for the symbol
 given by the table name.
 .TP
 .BI ignore-forward " \f1=\fP b"
+Same as in the
+.BR "symbol-tidy Table" ,
+but only for the symbol
+given by the table name.
+.TP
+.BI ignore-redundant " \f1=\fP b"
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the symbol

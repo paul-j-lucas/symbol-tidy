@@ -88,6 +88,7 @@ TESTS+=	tests/c-cxx-1.test \
 	tests/dup-source.test \
 	tests/fwd_dec.test \
 	tests/home.test \
+	tests/redundant.test \
 	tests/xdg.test
 
 ###############################################################################

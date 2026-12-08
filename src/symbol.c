@@ -76,7 +76,7 @@ struct symbol_stats {
   /**
    * Statistics for headers.
    */
-  struct ss_header {
+  struct stats_header {
     unsigned  revisit_count;            ///< Headers visited more than once.
     unsigned  skipped_count;            ///< Headers skipped.
   } header;
@@ -103,7 +103,9 @@ static void symbol_add_def( tidy_symbol*, CXSourceLocation,
 
 NODISCARD
 static bool symbol_ignores_forwards( tidy_symbol const*, CXCursor,
-                                     symbols_visit_data const* );
+                                     symbols_visit_data const* ),
+            symbol_ignores_redundant( tidy_symbol const*, CXCursor,
+                                      symbols_visit_data const* );
 
 static void symbol_print_name_quoted( tidy_symbol const*, FILE* );
 static void symbol_update_macro_name_loc( tidy_symbol*, CXFile,
@@ -660,6 +662,8 @@ static void cursor_visit_ref( CXCursor cursor, symbols_visit_data *svd ) {
     case CXCursor_FunctionDecl:
       if ( !symbol_ignores_forwards( /*sym=*/NULL, cursor, svd ) )
         fwd_dec_maybe_unneeded( cursor, svd );
+      if ( !symbol_ignores_redundant( /*sym=*/NULL, cursor, svd ) )
+        fwd_dec_maybe_redundant( cursor, svd );
       break;
 
     case CXCursor_OverloadedDeclRef:
@@ -1351,6 +1355,39 @@ static bool symbol_ignores_forwards( tidy_symbol const *sym, CXCursor sym_csr,
     return false;                       // LCOV_EXCL_LINE
 
   return cursor_is_ignored( sym_csr, TIDY_IGNORE_FORWARD );
+}
+
+/**
+ * Gets whether redundant declarations are to be ignored for a symbol, either
+ * because they're ignored for the source being visited or because
+ * #TIDY_IGNORE_REDUNDANT is set for the symbol's name.
+ *
+ * @remarks If \a sym is not NULL, uses the result cached in \a sym when it was
+ * first added.  Otherwise (e.g., the symbol is excluded so has no
+ * tidy_symbol), looks up the name of \a sym_csr, resolved the same way
+ * symbol_add() does so that the name is the same as tidy_symbol::name.
+ *
+ * @param sym The symbol for \a sym_csr, if any.
+ * @param sym_csr The cursor of \a sym.
+ * @param svd The symbols_visit_data to use.
+ * @return Returns `true` only if redundant declarations are are to be ignored.
+ */
+NODISCARD
+static bool symbol_ignores_redundant( tidy_symbol const *sym, CXCursor sym_csr,
+                                      symbols_visit_data const *svd ) {
+  assert( svd != NULL );
+
+  if ( svd->ignore_redundant )
+    return true;
+  if ( sym != NULL )
+    return sym->ignore_redundant;
+
+  sym_csr = tidy_getSpecializedCursorTemplate( sym_csr );
+  sym_csr = clang_getCanonicalCursor( sym_csr );
+  if ( unlikely( tidy_Cursor_isInvalid( sym_csr ) ) )
+    return false;                       // LCOV_EXCL_LINE
+
+  return cursor_is_ignored( sym_csr, TIDY_IGNORE_REDUNDANT );
 }
 
 /**
@@ -2388,6 +2425,9 @@ void svd_init( symbols_visit_data *svd, tidy_source *source ) {
     .ignore_forward =
       cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD,
                              /*sym_name=*/NULL, source->path ),
+    .ignore_redundant =
+      cfg_symbol_is_ignored( TIDY_IGNORE_REDUNDANT,
+                             /*sym_name=*/NULL, source->path ),
     .ignore_undefined =
       cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED,
                              /*sym_name=*/NULL, source->path ),
@@ -2485,6 +2525,12 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   //
   if ( cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD, sym->name, sym_path ) )
     sym->ignore_forward = true;
+
+  //
+  // TODO
+  //
+  if ( cfg_symbol_is_ignored( TIDY_IGNORE_REDUNDANT, sym->name, sym_path ) )
+    sym->ignore_redundant = true;
 
   //
   // Whether the symbol is exempt from being reported as unused depends on the

@@ -65,6 +65,7 @@ typedef struct tidy_summary tidy_summary;
  * Values for the summary line.
  */
 struct tidy_summary {
+  unsigned redundant_decls;       ///< Number of redundant declarations.
   unsigned undefined_symbols;     ///< Number of undefined symbols.
   unsigned unneeded_externs;      ///< Number of unneeded extern declarations.
   unsigned unneeded_forwards;     ///< Number of unneeded forward declarations.
@@ -101,8 +102,10 @@ static void summary_print( tidy_summary const *summary ) {
   // These are printed in "importance" order.
 
   if ( summary->unused_symbols > 0 ) {
-    EPRINTF( "%u unused symbol%s",
-    summary->unused_symbols, plural_s( summary->unused_symbols ) );
+    EPRINTF(
+      "%s%u unused symbol%s",
+      sep, summary->unused_symbols, plural_s( summary->unused_symbols )
+    );
     sep = "; ";
   }
 
@@ -110,6 +113,14 @@ static void summary_print( tidy_summary const *summary ) {
     EPRINTF(
       "%s%u undefined symbol%s",
       sep, summary->undefined_symbols, plural_s( summary->undefined_symbols )
+    );
+    sep = "; ";
+  }
+
+  if ( summary->redundant_decls > 0 ) {
+    EPRINTF(
+      "%s%u redundant declaration%s",
+      sep, summary->redundant_decls, plural_s( summary->redundant_decls )
     );
     sep = "; ";
   }
@@ -188,6 +199,7 @@ int main( int argc, char const *argv[] ) {
   symbols_init();
 
   unsigned unneeded_forwards = 0;
+  unsigned redundant_decls = 0;
 
   for ( size_t i = 0; i < sources.len; ++i ) {
     tidy_source *const source = array_at_nc( &sources, i );
@@ -205,6 +217,8 @@ int main( int argc, char const *argv[] ) {
       svd_init( &svd, source );
       source_parse( &svd );
       symbols_visit( &svd );
+      if ( !svd.ignore_redundant )
+        redundant_decls += fwd_decs_print_redundant( svd.source );
       if ( !svd.ignore_forward )
         unneeded_forwards += fwd_decs_print_unneeded( svd.source );
     }
@@ -222,11 +236,13 @@ int main( int argc, char const *argv[] ) {
   array_cleanup( &sources, /*free_fn=*/NULL );
 
   tidy_summary const summary = {
+    .redundant_decls = redundant_decls,
     .undefined_symbols = undefined_symbols,
     .unneeded_externs = unneeded_externs,
     .unneeded_forwards = unneeded_forwards,
     .unused_symbols = unused_symbols,
     .violations_count =
+      + redundant_decls
       + undefined_symbols
       + unneeded_externs
       + unneeded_forwards

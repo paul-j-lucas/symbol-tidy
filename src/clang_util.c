@@ -1179,6 +1179,24 @@ int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
   return equal_idx;
 }
 
+bool tidy_Cursor_redeclarationAffectsInline( CXCursor dec_csr,
+                                             CXCursor canon_csr ) {
+  bool const   dec_is_inline = clang_Cursor_isFunctionInlined( dec_csr );
+  bool const canon_is_inline = clang_Cursor_isFunctionInlined( canon_csr );
+  if ( !dec_is_inline && !canon_is_inline )
+    return false;
+
+  enum CX_StorageClass const dec_storage =
+    clang_Cursor_getStorageClass( dec_csr );
+  enum CX_StorageClass const canon_storage =
+    clang_Cursor_getStorageClass( canon_csr );
+
+  bool const   dec_is_extern =   dec_storage == CX_SC_Extern;
+  bool const canon_is_extern = canon_storage == CX_SC_Extern;
+
+  return dec_is_inline != canon_is_inline || dec_is_extern != canon_is_extern;
+}
+
 char* tidy_dupCString( CXString cxs ) {
   char const *const cs = clang_getCString( cxs );
   char *const rv_cs = null_or_empty( cs ) ? NULL : strdup_or_exit( cs );
@@ -1437,6 +1455,18 @@ bool tidy_isEscapedNewline( CXTranslationUnit tu, CXToken const *tokens,
   } // for
 
   return true;
+}
+
+bool tidy_spellingLocation_isEqual( CXSourceLocation i_loc,
+                                    CXSourceLocation j_loc ) {
+  CXFile    i_file, j_file;
+  unsigned  i_line, i_col, j_line, j_col;
+
+  clang_getSpellingLocation( i_loc, &i_file, &i_line, &i_col, /*offset=*/NULL );
+  clang_getSpellingLocation( j_loc, &j_file, &j_line, &j_col, /*offset=*/NULL );
+
+  return  i_line == j_line && i_col == j_col &&
+          clang_File_isEqual( i_file, j_file );
 }
 
 bool tidy_Location_isFromFile( CXSourceLocation sloc, CXFile file ) {

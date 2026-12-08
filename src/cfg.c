@@ -251,6 +251,9 @@ static void   ignore_path_parse( cfg_parse_fn_args const* );
 static void   ignore_paths_parse( cfg_parse_fn_args const* );
 static void   ignore_paths_parse_string( cfg_parse_fn_args const* );
 static void   ignore_spec_cleanup( ignore_spec* );
+static void   ignore_redundant_parse( cfg_parse_fn_args const* );
+static void   ignore_redundant_symbols_parse( cfg_parse_fn_args const* );
+static void   ignore_redundant_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_undefined_parse( cfg_parse_fn_args const* );
@@ -323,6 +326,16 @@ static cfg_key const CFG_KEYS[] = {
   { "ignore-forward-symbols",
     TABLE_SYMBOL_TIDY | TABLE_SOURCE,
     &ignore_forward_symbols_parse
+  },
+
+  { "ignore-redundant",
+    TABLE_ANY,
+    &ignore_redundant_parse
+  },
+
+  { "ignore-redundant-symbols",
+    TABLE_SYMBOL_TIDY | TABLE_SOURCE,
+    &ignore_redundant_symbols_parse
   },
 
   { "ignore-undefined",
@@ -1120,6 +1133,7 @@ static void ignore_spec_dump( ignore_spec const *spec ) {
     { TIDY_IGNORE_CXX_MOVE_ASSIGN,  "cxx-move-assign" },
     { TIDY_IGNORE_EXTERN,           "extern"          },
     { TIDY_IGNORE_FORWARD,          "forward"         },
+    { TIDY_IGNORE_REDUNDANT,        "redundant"       },
     { TIDY_IGNORE_UNDEFINED,        "undefined"       },
     { TIDY_IGNORE_UNUSED,           "unused"          },
   };
@@ -1566,6 +1580,38 @@ static void ignore_forward_symbols_parse( cfg_parse_fn_args const *cfg ) {
 static
 void ignore_forward_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
   ignore_string_parse( cfg, TIDY_IGNORE_FORWARD );
+}
+
+/**
+ * Parses the value of an `"ignore-redundant"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_redundant_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_REDUNDANT );
+}
+
+/**
+ * Parses the value of an `"ignore-redundant-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_redundant_symbols_parse( cfg_parse_fn_args const *cfg ) {
+  toml_string_or_string_array_parse(
+    cfg, &ignore_redundant_symbols_parse_string
+  );
+}
+
+/**
+ * Parses a single string value of an `"ignore-redundant-symbols"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ *
+ * @sa ignore_redundant_symbols_parse()
+ */
+static
+void ignore_redundant_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
+  ignore_string_parse( cfg, TIDY_IGNORE_REDUNDANT );
 }
 
 /**

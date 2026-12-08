@@ -458,6 +458,24 @@ int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
                                            char const *values[] );
 
 /**
+ * Gets whether \a dec_csr, a redeclaration of the function whose first
+ * declaration is \a canon_csr, changes whether the function is an inline or
+ * external definition.
+ *
+ * @remarks In C, if every declaration in a translation unit has `inline`
+ * without `extern`, the function is only an inline definition; if any
+ * declaration omits `inline` or has `extern`, the translation unit provides
+ * the external definition.  Hence, such a redeclaration isn't redundant.
+ *
+ * @param dec_csr The redeclaration's cursor.
+ * @param canon_csr The cursor of the first declaration.
+ * @return Returns `true` only if \a dec_csr affects inline-ness.
+ */
+NODISCARD
+bool tidy_Cursor_redeclarationAffectsInline( CXCursor dec_csr,
+                                             CXCursor canon_csr );
+
+/**
  * Calls `clang_getCString()`, duplicates the result, and returns it.
  *
  * @param cxs The `CXString` to get and duplicate.  It is disposed of.
@@ -750,6 +768,32 @@ bool tidy_isEscapedNewline( CXTranslationUnit tu, CXToken const *tokens,
  */
 NODISCARD
 bool tidy_Location_isFromFile( CXSourceLocation sloc, CXFile file );
+
+/**
+ * Gets whether the two source locations' spelling locations are equal, i.e.,
+ * refer to the same file, line, and column.
+ *
+ * @remarks
+ * @parblock
+ * Comparing two `CXSourceLocation`s via `clang_equalLocations()` won't work
+ * because a raw `CXSourceLocation` is relative to the translation unit, not an
+ * included file.
+ *
+ * For example, if the same header is included more than once (e.g., because it
+ * has no include guard), the same text at the same line and column has a
+ * different `CXSourceLocation` for each inclusion even though they are the
+ * same place in the file being included.  Hence, resolve each location to its
+ * spelling location before comparison.
+ * @endparblock
+ *
+ * @param i_loc The first location.
+ * @param j_loc The second location.
+ * @return Returns `true` only if \a i_loc and \a j_loc spelling locations are
+ * equal.
+ */
+NODISCARD
+bool tidy_spellingLocation_isEqual( CXSourceLocation i_loc,
+                                    CXSourceLocation j_loc );
 
 /**
  * Gets a pointer to the next non-comment token in \a tokens, if any.

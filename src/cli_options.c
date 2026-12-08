@@ -111,6 +111,7 @@ static struct option const OPTIONS[] = {
   { "no-config-layers", no_argument,        NULL, COPT(NO_CONFIG_LAYERS)  },
   { "no-extern",        no_argument,        NULL, COPT(NO_EXTERN)         },
   { "no-forward",       no_argument,        NULL, COPT(NO_FORWARD)        },
+  { "no-redundant",     no_argument,        NULL, COPT(NO_REDUNDANT)      },
   { "no-undefined",     no_argument,        NULL, COPT(NO_UNDEFINED)      },
   { "no-unused",        no_argument,        NULL, COPT(NO_UNUSED)         },
   { "verbose",          required_argument,  NULL, COPT(VERBOSE)           },
@@ -140,6 +141,7 @@ static char const *const OPTIONS_HELP[] = {
   [ COPT(NO_CONFIG_LAYERS) ] = "Suppress configuration file layering",
   [ COPT(NO_EXTERN) ] = "Suppress unnecessary external linkage",
   [ COPT(NO_FORWARD) ] = "Suppress unnecessary forward declarations",
+  [ COPT(NO_REDUNDANT) ] = "Suppress redundant declarations",
   [ COPT(NO_UNDEFINED) ] = "Suppress undefined symbols",
   [ COPT(NO_UNUSED) ] = "Suppress unused symbols",
   [ COPT(VERBOSE) ] = "Print verbose output",
@@ -1020,6 +1022,9 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
         break;
       case COPT(NO_FORWARD):
         opt_ignore |= TIDY_IGNORE_FORWARD;
+        break;
+      case COPT(NO_REDUNDANT):
+        opt_ignore |= TIDY_IGNORE_REDUNDANT;
         break;
       case COPT(NO_UNDEFINED):
         opt_ignore |= TIDY_IGNORE_UNDEFINED;

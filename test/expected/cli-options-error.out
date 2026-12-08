@@ -111,6 +111,7 @@ tidy options:
   --no-config-layers (-L) Suppress configuration file layering.
   --no-extern        (-E) Suppress unnecessary external linkage.
   --no-forward       (-F) Suppress unnecessary forward declarations.
+  --no-redundant     (-R) Suppress redundant declarations.
   --no-undefined     (-u) Suppress undefined symbols.
   --no-unused        (-U) Suppress unused symbols.
   --verbose=ARG      (-V) Print verbose output.
@@ -151,6 +152,7 @@ tidy options:
   --no-config-layers (-L) Suppress configuration file layering.
   --no-extern        (-E) Suppress unnecessary external linkage.
   --no-forward       (-F) Suppress unnecessary forward declarations.
+  --no-redundant     (-R) Suppress redundant declarations.
   --no-undefined     (-u) Suppress undefined symbols.
   --no-unused        (-U) Suppress unused symbols.
   --verbose=ARG      (-V) Print verbose output.

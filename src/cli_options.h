@@ -51,6 +51,7 @@
 #define OPT_NO_CONFIG_LAYERS      L
 #define OPT_DRY_RUN               n
 #define OPT_COMPILER              p
+#define OPT_NO_REDUNDANT          R
 #define OPT_NO_UNDEFINED          u
 #define OPT_NO_UNUSED             U
 #define OPT_VERSION               v
