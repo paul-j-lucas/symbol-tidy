@@ -75,6 +75,7 @@ symbol_tidy_SOURCES =	array.c array.h \
 			path_util.c path_util.h \
 			pjl_config.h config.h \
 			print.c print.h \
+			red_dec.c red_dec.h \
 			source.c source.h \
 			str_util.c str_util.h \
 			strbuf.c strbuf.h \

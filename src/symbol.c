@@ -36,6 +36,7 @@
 #include "hash_table.h"
 #include "options.h"
 #include "path_util.h"
+#include "red_dec.h"
 #include "source.h"
 #include "str_util.h"
 #include "symbol-tidy.h"
@@ -663,7 +664,7 @@ static void cursor_visit_ref( CXCursor cursor, symbols_visit_data *svd ) {
       if ( !symbol_ignores_forwards( /*sym=*/NULL, cursor, svd ) )
         fwd_dec_maybe_unneeded( cursor, svd );
       if ( !symbol_ignores_redundant( /*sym=*/NULL, cursor, svd ) )
-        fwd_dec_maybe_redundant( cursor, svd );
+        red_dec_maybe_add( cursor, svd );
       break;
 
     case CXCursor_OverloadedDeclRef:
@@ -2630,6 +2631,7 @@ void symbols_init( void ) {
   );
   cxx_symbols_init();
   fwd_decs_init();
+  red_decs_init();
   ATEXIT( &symbols_cleanup );
 }
 

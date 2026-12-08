@@ -56,18 +56,7 @@
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
- * Records \a fn_csr as a candidate redundant declaration, but only if it
- * passes all the filters.
- *
- * @param fn_csr The cursor for a `CXCursor_FunctionDecl` that is _not_ a
- * definition.
- * @param svd The symbols_visit_data to use.
- */
-void fwd_dec_maybe_redundant( CXCursor fn_csr, symbols_visit_data const *svd );
-
-/**
- * Records \a fn_csr as a candidate unneeded forward declaration, but only if
- * it passes all the filters.
+ * Records \a fn_csr as a candidate unneeded forward declaration.
  *
  * @param fn_csr The cursor for a `CXCursor_FunctionDecl` that is _not_ a
  * definition.
@@ -108,20 +97,9 @@ void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visit_data const *svd );
 void fwd_decs_init( void );
 
 /**
- * Prints all redundant declarations found in the current translation unit,
- * then discards all state for it.
+ * Prints all unneeded forward declarations in \a source.
  *
- * @param source The tidy_source for the translation unit.
- * @return Returns the number of redundant declarations for \a source.
- */
-NODISCARD
-unsigned fwd_decs_print_redundant( tidy_source const *source );
-
-/**
- * Prints all unneeded forward declarations found in the current translation
- * unit, then discards all state for it.
- *
- * @param source The tidy_source for the translation unit.
+ * @param source The tidy_source to print the declarations for.
  * @return Returns the number of unneeded forward declarations for \a source.
  */
 NODISCARD

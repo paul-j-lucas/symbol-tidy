@@ -33,6 +33,7 @@
 #include "fwd_dec.h"
 #include "options.h"
 #include "path_util.h"
+#include "red_dec.h"
 #include "source.h"
 #include "str_util.h"
 #include "symbol.h"
@@ -65,7 +66,7 @@ typedef struct tidy_summary tidy_summary;
  * Values for the summary line.
  */
 struct tidy_summary {
-  unsigned redundant_decls;       ///< Number of redundant declarations.
+  unsigned redundant_decs;        ///< Number of redundant declarations.
   unsigned undefined_symbols;     ///< Number of undefined symbols.
   unsigned unneeded_externs;      ///< Number of unneeded extern declarations.
   unsigned unneeded_forwards;     ///< Number of unneeded forward declarations.
@@ -117,10 +118,10 @@ static void summary_print( tidy_summary const *summary ) {
     sep = "; ";
   }
 
-  if ( summary->redundant_decls > 0 ) {
+  if ( summary->redundant_decs > 0 ) {
     EPRINTF(
       "%s%u redundant declaration%s",
-      sep, summary->redundant_decls, plural_s( summary->redundant_decls )
+      sep, summary->redundant_decs, plural_s( summary->redundant_decs )
     );
     sep = "; ";
   }
@@ -199,7 +200,7 @@ int main( int argc, char const *argv[] ) {
   symbols_init();
 
   unsigned unneeded_forwards = 0;
-  unsigned redundant_decls = 0;
+  unsigned redundant_decs = 0;
 
   for ( size_t i = 0; i < sources.len; ++i ) {
     tidy_source *const source = array_at_nc( &sources, i );
@@ -218,7 +219,7 @@ int main( int argc, char const *argv[] ) {
       source_parse( &svd );
       symbols_visit( &svd );
       if ( !svd.ignore_redundant )
-        redundant_decls += fwd_decs_print_redundant( svd.source );
+        redundant_decs += red_decs_print( svd.source );
       if ( !svd.ignore_forward )
         unneeded_forwards += fwd_decs_print_unneeded( svd.source );
     }
@@ -236,13 +237,13 @@ int main( int argc, char const *argv[] ) {
   array_cleanup( &sources, /*free_fn=*/NULL );
 
   tidy_summary const summary = {
-    .redundant_decls = redundant_decls,
+    .redundant_decs = redundant_decs,
     .undefined_symbols = undefined_symbols,
     .unneeded_externs = unneeded_externs,
     .unneeded_forwards = unneeded_forwards,
     .unused_symbols = unused_symbols,
     .violations_count =
-      + redundant_decls
+      + redundant_decs
       + undefined_symbols
       + unneeded_externs
       + unneeded_forwards

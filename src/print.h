@@ -32,9 +32,12 @@
 
 /// @cond DOXYGEN_IGNORE
 
+// libclang
+#include <clang-c/Index.h>
+
 // standard
 #include <stdbool.h>
-#include <stddef.h>                     /* for NULL */
+#include <stdio.h>
 
 /// @endcond
 
@@ -211,6 +214,34 @@ PJL_PRINTF_LIKE_FUNC(6)
 void fl_print_warning( char const *caller_file, int caller_line,
                        char const *source_path, unsigned source_line,
                        unsigned source_col, char const *format, ... );
+
+/**
+ * Prints the path of \a file.
+ *
+ * @param fout The `FILE` to print to.
+ * @param file The file whose path to print.
+ */
+void fprint_File( FILE *fout, CXFile file );
+
+/**
+ * Prints \a line and \a col.
+ *
+ * @param line The line to print.
+ * @param col The column to print.
+ *
+ * @sa print_line_col_aligned()
+ */
+void print_line_col( unsigned line, unsigned col );
+
+/**
+ * Prints \a line and \a col, aligned.
+ *
+ * @param line The line to print.
+ * @param col The column to print.
+ *
+ * @sa print_line_col()
+ */
+void print_line_col_aligned( unsigned line, unsigned col );
 
 /**
  * Prints the given \a line of \a path, presumably where an error occurred,

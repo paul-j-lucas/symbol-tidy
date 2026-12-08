@@ -35,6 +35,9 @@
 
 /// @cond DOXYGEN_IGNORE
 
+// libclang
+#include <clang-c/Index.h>
+
 // standard
 #include <assert.h>
 #include <getopt.h>
@@ -124,6 +127,19 @@ static void fl_vprint_impl( char const *caller_file, int caller_line,
 #pragma GCC diagnostic pop
 }
 
+void fprint_File( FILE *fout, CXFile file ) {
+  assert( fout != NULL );
+
+  CXString const    path_cxs = clang_getFileName( file );
+  char const *const path_cs = clang_getCString( path_cxs );
+
+  color_start( fout, sgr_locus );
+  fprintf( fout, "\"%s\"", path_no_dot_slash( path_cs ) );
+  color_end( fout, sgr_locus );
+
+  clang_disposeString( path_cxs );
+}
+
 /**
  * Prints \a path, \a line, and \a col to standard error.
  *
@@ -192,6 +208,26 @@ void fl_print_warning( char const *caller_file, int caller_line,
     format, args
   );
   va_end( args );
+}
+
+void print_line_col( unsigned line, unsigned col ) {
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%u", line );
+  color_end( stderr, sgr_locus );
+  EPUTC( ',' );
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%u", col );
+  color_end( stderr, sgr_locus );
+}
+
+void print_line_col_aligned( unsigned line, unsigned col ) {
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%5u", line );
+  color_end( stderr, sgr_locus );
+  EPUTC( ',' );
+  color_start( stderr, sgr_locus );
+  EPRINTF( "%2u", col );
+  color_end( stderr, sgr_locus );
 }
 
 void print_source_line( char const *path, unsigned line, unsigned col,
