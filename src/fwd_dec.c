@@ -72,7 +72,6 @@ typedef struct statistics statistics;
  * symbols_visit_data::visit_id, which starts at 1, so 0 means "not seen."
  */
 struct fwd_dec {
-  CXCursor  canon_csr;                  ///< Canonical cursor.
   CXCursor  dec_csr;                    ///< The declaration (hash key).
   unsigned  dec_visit_id;               ///< Where it was declared.
   CXCursor  def_csr;                    ///< The definition, if any.
@@ -327,7 +326,6 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
   assert( svd != NULL );
 
   fwd_dec new_fwd = {
-    .canon_csr = canon_csr,
     .dec_csr = fn_csr,
     .dec_visit_id = svd->visit_id,
     .has_attributes = tidy_Cursor_hasAnyAttr( fn_csr ),
