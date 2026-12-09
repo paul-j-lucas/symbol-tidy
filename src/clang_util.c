@@ -737,16 +737,6 @@ bool tidy_Cursor_callsBaseConstructor( CXCursor ctor_csr,
   return cbcd.explicitly_calls_base_ctor;
 }
 
-char* tidy_Cursor_dupFileName( CXCursor cursor ) {
-  if ( unlikely( tidy_Cursor_isInvalid( cursor ) ) )
-    return NULL;                        // LCOV_EXCL_LINE
-
-  CXFile const    file = tidy_getCursorLocation_File( cursor );
-  CXString const  path_cxs = clang_getFileName( file );
-
-  return tidy_dupCString( path_cxs );
-}
-
 CXCursor tidy_Cursor_getBaseSpecifierClass( CXCursor spec_csr ) {
   CXCursor cls_csr = clang_getCursorReferenced( spec_csr );
   if ( !tidy_Cursor_isClassDecl( cls_csr ) ) {

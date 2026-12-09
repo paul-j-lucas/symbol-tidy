@@ -77,17 +77,6 @@ bool tidy_Cursor_callsBaseConstructor( CXCursor ctor_csr,
                                        CXCursor base_cls_csr );
 
 /**
- * Gets a copy of the path of the file \a cursor is in.
- *
- * @param cursor The cursor to get the file name of.
- * @return Returns a copy of \a cursor's file's path.
- *
- * @note The caller is responsible for freeing the returned string.
- */
-NODISCARD
-char* tidy_Cursor_dupFileName( CXCursor cursor );
-
-/**
  * Gets the cursor for the class that a `CXXBaseSpecifier` cursor specifies,
  * seeing through type aliases and alias templates.
  *
