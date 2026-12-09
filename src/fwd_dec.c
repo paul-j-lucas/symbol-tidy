@@ -320,8 +320,16 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
   CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
   bool const is_unneeded = !clang_equalCursors( fn_csr, canon_csr );
 
-  if ( is_unneeded && !clang_Location_isFromMainFile( canon_loc ) )
+  if ( is_unneeded &&
+       (!clang_Location_isFromMainFile( canon_loc ) ||
+        !tidy_Cursor_inFileScope( canon_csr )) ) {
+    //
+    // The earlier declaration is either in a header or isn't visible to
+    // ordinary lookup at file scope (a block-scope or C++ friend declaration),
+    // so it doesn't make this declaration redundant.
+    //
     return;
+  }
 
   assert( svd != NULL );
 
