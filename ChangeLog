@@ -1,5 +1,16 @@
 2026-12-08  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, block-scope.c, block-scope.out, block-scope.test:
+     Block-scope test.
+   * fwd_dec.c, test/Makefile.am, friend.cpp, friend.out, friend.test: Fixed
+     friend declarations.
+   * fwd_dec.c, fwd_dec.out, xdg.out: Made "unneeded forward declarations"
+     explicit.
+   * man/man1/symbol-tidy.1, symbol.c: Stats clean-up.
+   * clang_util.c, clang_util.h: Removed tidy_Cursor_dupFileName -- not used.
+   * man/man1/symbol-tidy.1: Updated.
+   * fwd_dec.c: Eliminated canon_csr -- not needed.
+   * fwd_dec.c: #include fix.
    * cfg.c, clang_util.c, fwd_dec.c, red_dec.c, symbol.c, toml_lite.c: Hash
      function clean-up.
    * fwd_dec.c: Eliminated fwd_dec_redundant.
