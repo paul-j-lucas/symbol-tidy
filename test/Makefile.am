@@ -25,10 +25,13 @@ AUTOMAKE_OPTIONS = 1.12			# needed for TEST_LOG_DRIVER
 
 ###############################################################################
 
-TESTS=	tests/enum.test \
+TESTS=	tests/block-scope.test \
+	tests/enum.test \
 	tests/extern-macro.test \
+	tests/fwd_dec.test \
 	tests/labels.test \
 	tests/maybe_unused.test \
+	tests/redundant.test \
 	tests/undefined.test
 
 # Command-line option tests.
@@ -87,9 +90,7 @@ TESTS+=	tests/auto_delete_pool.test \
 TESTS+=	tests/c-cxx-1.test \
 	tests/c-cxx-2.test \
 	tests/dup-source.test \
-	tests/fwd_dec.test \
 	tests/home.test \
-	tests/redundant.test \
 	tests/xdg.test
 
 ###############################################################################

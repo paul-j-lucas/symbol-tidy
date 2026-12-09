@@ -1,0 +1,5 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config block-scope.c
+"block-scope.c": warning: unneeded external linkage:
+   11, 6 | "f"
+symbol-tidy: 1 unneeded external linkage
+
