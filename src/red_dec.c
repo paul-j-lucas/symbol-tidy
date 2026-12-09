@@ -60,7 +60,8 @@
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct red_dec red_dec;
+typedef struct rd_red_decs_print  rd_red_decs_print;
+typedef struct red_dec            red_dec;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -74,16 +75,26 @@ struct red_dec {
   unsigned        dec_col;              ///< Column declared at.
   bool            is_printed;           ///< Printed yet?
 
-  //
-  // The rest are valid only while is_printed is `false`.
-  //
-  CXCursor        dec_csr;              ///< The redundant declaration.
-  CXFile          dec_file;             ///< The declaration's file.
-  unsigned        dec_visit_id;         ///< Where it was visited.
-  CXFile          canon_file;           ///< First declaration's file.
-  unsigned        canon_line;           ///< First declaration's line.
-  unsigned        canon_col;            ///< First declaration's column.
+  /**
+   * Additional members needed only by red_decs_print().
+   *
+   * @remarks `CXCursor` and `CXFile` objects are relative to their translation
+   * unit, so, after we've moved on to the next one, if any, they become
+   * invalid and are marked as such by setting \ref is_printed to `true`.
+   */
+  struct rd_red_decs_print {
+    CXCursor      dec_csr;              ///< The redundant declaration.
+    CXFile        dec_file;             ///< The declaration's file.
+    unsigned      dec_visit_id;         ///< Where it was visited.
+    CXFile        canon_file;           ///< First declaration's file.
+    unsigned      canon_line;           ///< First declaration's line.
+    unsigned      canon_col;            ///< First declaration's column.
+  } rdp;                                ///< Members for red_decs_print().
 };
+
+#ifdef DOXYGEN
+typedef red_dec::rd_red_decs_print rd_red_decs_print;
+#endif /* DOXYGEN */
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -117,7 +128,7 @@ static void red_decs_cleanup( void ) {
  * @return Returns a number less than 0, 0, or greater than 0 if \a i_rdec is
  * less than, equal to, or greater than \a j_rdec, respectively.
  *
- * @sa red_dec_cmp_by_visit_id()
+ * @sa red_dec_cmp_by_dec_visit_id()
  */
 NODISCARD
 static int red_dec_cmp( red_dec const *i_rdec, red_dec const *j_rdec ) {
@@ -129,22 +140,21 @@ static int red_dec_cmp( red_dec const *i_rdec, red_dec const *j_rdec ) {
 }
 
 /**
- * Compares two red_dec objects by \ref red_dec::dec_visit_id
+ * Compares two red_dec objects by \ref rd_red_decs_print::dec_visit_id
  * "dec_visit_id".
  *
  * @param i_rdec The first red_dec.
  * @param j_rdec The second red_dec.
  * @return Returns a number less than 0, 0, or greater than 0 if the \ref
- * red_dec::dec_visit_id "dec_visit_id" of \a i_rdec is less than, equal
- * to, or greater than the \ref red_dec::dec_visit_id "dec_visit_id" of
- * \a j_rdec, respectively.
+ * rd_red_decs_print::dec_visit_id "dec_visit_id" of \a i_rdec is less than,
+ * equal to, or greater than that of \a j_rdec, respectively.
  *
  * @sa red_dec_cmp()
  */
 NODISCARD
-static int red_dec_cmp_by_visit_id( red_dec const *i_rdec,
-                                    red_dec const *j_rdec ) {
-  return CMP_3WAY( i_rdec->dec_visit_id, j_rdec->dec_visit_id );
+static int red_dec_cmp_by_dec_visit_id( red_dec const *i_rdec,
+                                        red_dec const *j_rdec ) {
+  return CMP_3WAY( i_rdec->rdp.dec_visit_id, j_rdec->rdp.dec_visit_id );
 }
 
 /**
@@ -219,17 +229,17 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
   };
   ht_insert_rv_t const hti =
     ht_table_insert( &red_dec_set, &new_rdec, sizeof new_rdec );
-  if ( !hti.inserted )
-    return;
-
-  red_dec *const rdec = HT_DINT( hti.entry );
-  rdec->dec_csr = fn_csr;
-  rdec->dec_file = dec_file;
-  rdec->dec_visit_id = svd->visit_id;
-  clang_getSpellingLocation(
-    canon_loc, &rdec->canon_file, &rdec->canon_line, &rdec->canon_col,
-    /*offset=*/NULL
-  );
+  if ( hti.inserted ) {
+    red_dec *const rdec = HT_DINT( hti.entry );
+    rdec->rdp.dec_csr = fn_csr;
+    rdec->rdp.dec_file = dec_file;
+    rdec->rdp.dec_visit_id = svd->visit_id;
+    clang_getSpellingLocation(
+      canon_loc,
+      &rdec->rdp.canon_file, &rdec->rdp.canon_line, &rdec->rdp.canon_col,
+      /*offset=*/NULL
+    );
+  }
 }
 
 void red_decs_init( void ) {
@@ -252,6 +262,9 @@ unsigned red_decs_print( tidy_source const *source ) {
   for ( red_dec *rdec; (rdec = ht_iterator_next( &it )) != NULL; ) {
     if ( !rdec->is_printed ) {
       *(red_dec*)array_push_back( &red_dec_array ) = *rdec;
+#ifndef NDEBUG
+      rdec->rdp = (rd_red_decs_print){ 0 };
+#endif /* NDEBUG */
       rdec->is_printed = true;
     }
   } // for
@@ -262,7 +275,7 @@ unsigned red_decs_print( tidy_source const *source ) {
 
   array_qsort(
     &red_dec_array,
-    POINTER_CAST( array_cmp_fn_t, &red_dec_cmp_by_visit_id )
+    POINTER_CAST( array_cmp_fn_t, &red_dec_cmp_by_dec_visit_id )
   );
 
   CXFile curr_file = NULL;
@@ -271,8 +284,8 @@ unsigned red_decs_print( tidy_source const *source ) {
     red_dec const *const rdec = array_at_nc( &red_dec_array, i );
 
     if ( curr_file == NULL ||
-         !clang_File_isEqual( rdec->dec_file, curr_file ) ) {
-      curr_file = rdec->dec_file;
+         !clang_File_isEqual( rdec->rdp.dec_file, curr_file ) ) {
+      curr_file = rdec->rdp.dec_file;
       fprint_File( stderr, curr_file );
       EPUTS( ": " );
       color_start( stderr, sgr_warning );
@@ -284,15 +297,15 @@ unsigned red_decs_print( tidy_source const *source ) {
     print_line_col_aligned( rdec->dec_line, rdec->dec_col );
 
     char *const fn_name = source->lang == CXLanguage_CPlusPlus ?
-      tidy_Cursor_getScopedDisplayName( rdec->dec_csr ) :
-      tidy_Cursor_getScopedSpelling( rdec->dec_csr );
+      tidy_Cursor_getScopedDisplayName( rdec->rdp.dec_csr ) :
+      tidy_Cursor_getScopedSpelling( rdec->rdp.dec_csr );
     assert( fn_name != NULL );
     EPRINTF( " | \"%s\" (also declared at ", fn_name );
     free( fn_name );
 
-    fprint_File( stderr, rdec->canon_file );
+    fprint_File( stderr, rdec->rdp.canon_file );
     EPUTC( ':' );
-    print_line_col( rdec->canon_line, rdec->canon_col );
+    print_line_col( rdec->rdp.canon_line, rdec->rdp.canon_col );
 
     EPUTS( ")\n" );
   } // for
