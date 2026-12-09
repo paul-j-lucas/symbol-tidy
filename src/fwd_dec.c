@@ -406,7 +406,7 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
   color_start( stderr, sgr_warning );
   EPUTS( "warning" );
   color_end( stderr, sgr_warning );
-  EPUTS( ": unneeded declarations:\n" );
+  EPUTS( ": unneeded forward declarations:\n" );
 
   for ( size_t i = 0; i < fwd_array.len; ++i ) {
     fwd = array_at_nc( &fwd_array, i );
