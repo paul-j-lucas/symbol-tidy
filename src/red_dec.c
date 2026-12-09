@@ -197,6 +197,8 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
   CXCursor const canon_csr = clang_getCanonicalCursor( fn_csr );
   if ( clang_equalCursors( fn_csr, canon_csr ) )
     return;                             // the first declaration
+  if ( !tidy_Cursor_inFileScope( canon_csr ) )
+    return;                             // block-scope or friend declaration
 
   CXSourceLocation const dec_loc = clang_getCursorLocation( fn_csr );
   CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
