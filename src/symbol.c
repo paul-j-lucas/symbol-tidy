@@ -1045,8 +1045,8 @@ CXCursor macro_Token_getScopedNameCursor( CXTranslationUnit tu,
  */
 static void print_max_lf_stats( verbose_stat_ctx *vsc, size_t mbr_off,
                                 char const *abbr ) {
-  tidy_symbol const *max_sym = NULL;
-  double max_lf = -1.0;
+  double max_lf = 0.0;
+  unsigned max_size = 0;
 
   ht_iterator_t it;
   ht_iterator_init( &it, &tidy_symbol_set );
@@ -1054,28 +1054,20 @@ static void print_max_lf_stats( verbose_stat_ctx *vsc, size_t mbr_off,
     if ( sym->is_dead )
       continue;
     hash_table_t const *const set = MEMBER_AT( sym, mbr_off );
-    if ( set->size > 0 ) {
-      double const lf = ht_table_load_factor( set );
-      if ( lf > max_lf ) {
-        max_sym = sym;
-        max_lf = lf;
-      }
-    }
+    double const lf = ht_table_load_factor( set );
+    if ( lf > max_lf )
+      max_lf = lf;
+    if ( set->size > max_size )
+      max_size = set->size;
   } // for
 
-  if ( max_sym == NULL )
+  if ( max_size == 0 )
     return;
 
-  ++vsc->indent;
-  verbose_statf( vsc, "%s-max-load-factor:\n", abbr );
-  verbose_statf( vsc, "%s-name = ", abbr );
-  symbol_print_name_quoted( max_sym, stdout );
-  putchar( '\n' );
-  if ( max_sym->def_loc.path != NULL )
-    verbose_statf( vsc, "%s-path = \"%s\"\n", abbr, max_sym->def_loc.path );
-  verbose_statf( vsc, "%s-load-factor = " TIDY_STAT_LF_FMT "\n", abbr, max_lf );
-  verbose_statf( vsc, "%s-size = %u\n", abbr, max_sym->ref_sym_set.size );
-  --vsc->indent;
+  verbose_statf( vsc,
+    "%s-max-load-factor = " TIDY_STAT_LF_FMT "\n", abbr, max_lf
+  );
+  verbose_statf( vsc, "%s-max-size = %u\n", abbr, max_size );
 }
 
 /**

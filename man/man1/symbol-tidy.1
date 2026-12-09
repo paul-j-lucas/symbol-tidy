@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 7, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 8, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -211,8 +211,7 @@ doesn't think anything went wrong.
 implicitly defines a macro
 .B __symbol_tidy__
 that can be tested for
-in
-.IR source-file :
+in a source file:
 .cS
 #ifdef __symbol_tidy__
 // ... code seen only by symbol-tidy ...
@@ -492,8 +491,7 @@ or
 option.
 .TP
 .B F
-Name of
-.IR source-file .
+Name of current source file.
 .TP
 .B S
 Configuration settings.
@@ -560,8 +558,7 @@ the extensions of
 and
 \f(CW.cxx\fP
 indicate a C++ source file.
-If
-.I source-file
+If a source file
 has any other extension
 or no extension,
 you
@@ -1149,16 +1146,8 @@ The size of the C++ ADL type set.
 .B fds-max-load-factor
 The maximum load factor of the forward declaration set.
 .TP
-.B fds-max-load-factor-path
-The path of the file that yielded
-.BR fds-max-load-factor .
-.TP
 .B fds-max-size
 The maximum size of the forward declaration set.
-.TP
-.B fds-max-size-path
-The path of the file that yielded
-.BR fds-max-size .
 .TP
 .B hs-load-factor
 The load factor of the headers set.
@@ -1197,21 +1186,13 @@ The load factor of the root symbols set.
 The size of the root symbols set.
 .TP
 .B ss-adl-usr-max-load-factor
-The maximum load factor of the
-C++ argument-dependent lookup (ADL)
+The maximum load factor
+of the C++ argument-dependent lookup (ADL)
 unified symbol resolution (USR)
 set.
 .TP
-.B ss-adl-usr-name
-The name of the symbol that yielded
-.BR ss-adl-usr-max-load-factor .
-.TP
-.B ss-adl-usr-path
-The path defining
-.BR ss-adl-usr-name .
-.TP
-.B ss-adl-usr-size
-The size of the C++ ADL set.
+.B ss-adl-usr-max-size
+The maximum size of the C++ ADL set.
 .TP
 .B ss-load-factor
 The load factor of the symbol set.
@@ -1222,16 +1203,8 @@ The size of the symbol set.
 .B ss-rss-max-load-factor
 The maximum load factor of the reference symbol set.
 .TP
-.B ss-rss-name
-The name of the symbol that yielded
-.BR ss-rss-max-load-factor .
-.TP
-.B ss-rss-path
-The path defining
-.BR ss-rss-name .
-.TP
-.B ss-rss-size
-The size of the reference symbol set.
+.B ss-rss-max-size
+The maximum size of the reference symbol set.
 .SH EXAMPLES
 .SS C Example
 For typical C programs, the
