@@ -92,7 +92,7 @@
 /**
  * The name of the **symbol-tidy** table.
  */
-#define TABLE_SYMBOL_TIDY_NAME    "symbol-tidy"
+#define TABLE_TIDY_NAME           "symbol-tidy"
 
 ////////// enums //////////////////////////////////////////////////////////////
 
@@ -388,11 +388,11 @@ static cfg_key const CFG_KEYS[] = {
  * Strings for table kinds.
  */
 static char const *const TABLE_KINDS[] = {
-  [ TABLE_SYMBOL_TIDY ]                 = TABLE_SYMBOL_TIDY_NAME,
+  [ TABLE_SYMBOL_TIDY ]                 = TABLE_TIDY_NAME,
   [ TABLE_SOURCE ]                      = "source",
   [ TABLE_SYMBOL ]                      = "symbol",
-  [ TABLE_SYMBOL_TIDY | TABLE_SOURCE ]  = TABLE_SYMBOL_TIDY_NAME " or source",
-  [ TABLE_SYMBOL_TIDY | TABLE_SYMBOL ]  = TABLE_SYMBOL_TIDY_NAME " or symbol",
+  [ TABLE_SYMBOL_TIDY | TABLE_SOURCE ]  = TABLE_TIDY_NAME " or source",
+  [ TABLE_SYMBOL_TIDY | TABLE_SYMBOL ]  = TABLE_TIDY_NAME " or symbol",
 };
 
 ////////// local variables ////////////////////////////////////////////////////
@@ -799,7 +799,7 @@ static void cfg_parse( char const *cfg_path, FILE *cfg_file,
     }
 
     cfg_table_kind table_kind;
-    if ( strcmp( table.key.name, TABLE_SYMBOL_TIDY_NAME ) == 0 ) {
+    if ( strcmp( table.key.name, TABLE_TIDY_NAME ) == 0 ) {
       table_kind = TABLE_SYMBOL_TIDY;
     }
     else {
