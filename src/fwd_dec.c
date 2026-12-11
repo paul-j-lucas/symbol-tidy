@@ -164,11 +164,11 @@ static ht_hash_val_t fwd_dec_hash( fwd_dec const *fwd ) {
 }
 
 /**
- * Gets whether \a fwd is a necessary forward declaration.
+ * Gets whether \a fwd is a needed forward declaration.
  *
  * @remarks
  * @parblock
- * A forward declaration is necessary if the function is referenced and either:
+ * A forward declaration is needed if the function is referenced and either:
  *
  *  + The reference is before its definition; or:
  *  + Isn’t defined in this translation unit.
@@ -179,10 +179,10 @@ static ht_hash_val_t fwd_dec_hash( fwd_dec const *fwd ) {
  * reported since it will be reported as an unused symbol.
  *
  * @param fwd The fwd_dec to check.
- * @return Returns `true` only if \a fwd is necessary.
+ * @return Returns `true` only if \a fwd is needed.
  */
 NODISCARD
-static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
+static bool fwd_dec_is_needed( fwd_dec const *fwd ) {
   if ( fwd->def_visit_id == 0 ) {
     //
     // The function isn't defined in this translation unit.
@@ -195,7 +195,7 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
     }
     else {
       //
-      // It's referenced, so the declaration is necessary.
+      // It's referenced, so the declaration is needed.
       //
       // For a function with external linkage, it's presumably defined in
       // another translation unit; for one with internal linkage, the missing
@@ -246,7 +246,7 @@ static bool fwd_dec_is_necessary( fwd_dec const *fwd ) {
 
   //
   // The first reference comes before the definition, so the declaration is
-  // necessary.
+  // needed.
   //
   return true;
 }
@@ -394,7 +394,7 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
   ht_iterator_t it;
   ht_iterator_init( &it, &fwd_dec_set );
   for ( fwd_dec const *fwd; (fwd = ht_iterator_next( &it )) != NULL; ) {
-    if ( !fwd_dec_is_necessary( fwd ) )
+    if ( !fwd_dec_is_needed( fwd ) )
       *(fwd_dec*)array_push_back( &fwd_array ) = *fwd;
   } // for
 

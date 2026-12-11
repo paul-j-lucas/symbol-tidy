@@ -87,7 +87,7 @@ struct verbose_stat_ctx {
 
 /**
  * This should be called just before printing a one-liner verbose output line
- * to separate sections if necessary.
+ * to separate sections if needed.
  *
  * @sa verbose_new_section()
  */
@@ -95,8 +95,7 @@ void verbose_new_line( void );
 
 /**
  * This should be called once just before starting to print a multi-line
- * verbose output section to print a blank line to separate sections if
- * necessary.
+ * verbose output section to print a blank line to separate sections if needed.
  *
  * @param printed_header If not NULL, a pointer to flag to be tested and, if
  * `false`, sets it to `true`.

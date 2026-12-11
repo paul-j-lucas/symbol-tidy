@@ -17,7 +17,7 @@ Specifically,
 
 + Redundant function declarations.
 
-+ Unnecessary function forward declarations.
++ Unneeded function forward declarations.
 
 + Undefined symbols.
 

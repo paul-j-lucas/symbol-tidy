@@ -8,7 +8,7 @@ static void unneeded_plain( int n ) {
 static void unneeded_attr( void ) __attribute__((noreturn));
 static void unneeded_attr( void ) {}
 
-// Recursion inside the body doesn't make the declaration necessary.
+// Recursion inside the body doesn't make the declaration needed.
 static int unneeded_recursive( int );
 static int unneeded_recursive( int n ) {
   return n <= 1 ? 1 : n * unneeded_recursive( n - 1 );
@@ -36,27 +36,27 @@ static void unneeded_redundant( int n ) {
 static void unneeded_redundant( int );
 
 // Referenced before the definition.
-static void necessary_before( void );
-static void necessary_caller( void ) {
-  necessary_before();
+static void needed_before( void );
+static void needed_caller( void ) {
+  needed_before();
 }
-static void necessary_before( void ) {
+static void needed_before( void ) {
 }
 
-// Mutual recursion; the declaration of necessary_mutual_b is needed by
-// necessary_mutual_a.
-static void necessary_mutual_b( void );
-static void necessary_mutual_a( void ) { necessary_mutual_b(); }
-static void necessary_mutual_b( void ) { necessary_mutual_a(); }
+// Mutual recursion; the declaration of needed_mutual_b is needed by
+// needed_mutual_a.
+static void needed_mutual_b( void );
+static void needed_mutual_a( void ) { needed_mutual_b(); }
+static void needed_mutual_b( void ) { needed_mutual_a(); }
 
 // Address taken before the definition.
-static void necessary_ptr( void );
-static void (*necessary_table[])( void ) = { necessary_ptr };
-static void necessary_ptr( void ) {}
+static void needed_ptr( void );
+static void (*needed_table[])( void ) = { needed_ptr };
+static void needed_ptr( void ) {}
 
 // Never referenced; left to the unused-symbols report (internal linkage).
-static void necessary_dead( void );
-static void necessary_dead( void ) {
+static void needed_dead( void );
+static void needed_dead( void ) {
 }
 
 // The parameter's type carries noreturn; the function itself has none.  Expect
@@ -83,8 +83,8 @@ int main( void ) {
   unneeded_extern( 2 );
   (void)abs( -1 );
   unneeded_redundant( 3 );
-  necessary_caller();
-  necessary_table[0]();
+  needed_caller();
+  needed_table[0]();
   unneeded_fp_inline( unneeded_attr );
   unneeded_fp_typedef( unneeded_attr );
   unneeded_attr();                      // noreturn, so keep it last
