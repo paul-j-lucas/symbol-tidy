@@ -12,7 +12,7 @@ Specifically,
 + Unused symbols, specifically unused functions, labels, macros, parameters,
   types, and variables.
 
-+ Functions or variables with unnecessary external linkage
++ Functions or variables with unneeded external linkage
   that could instead be declared `static`.
 
 + Redundant function declarations.

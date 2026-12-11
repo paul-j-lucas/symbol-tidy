@@ -1,26 +1,26 @@
 // Plain case: no annotation.
-static void unnecessary_plain( int );
-static void unnecessary_plain( int n ) {
+static void unneeded_plain( int );
+static void unneeded_plain( int n ) {
   (void)n;
 }
 
 // Has an attribute: expect "(move attributes to definition at line N)".
-static void unnecessary_attr( void ) __attribute__((noreturn));
-static void unnecessary_attr( void ) {}
+static void unneeded_attr( void ) __attribute__((noreturn));
+static void unneeded_attr( void ) {}
 
 // Recursion inside the body doesn't make the declaration necessary.
-static int unnecessary_recursive( int );
-static int unnecessary_recursive( int n ) {
-  return n <= 1 ? 1 : n * unnecessary_recursive( n - 1 );
+static int unneeded_recursive( int );
+static int unneeded_recursive( int n ) {
+  return n <= 1 ? 1 : n * unneeded_recursive( n - 1 );
 }
 
-// External linkage: expect unnecessary external linkage.
-void unnecessary_extern( int );
-void unnecessary_extern( int n ) {
+// External linkage: expect unneeded external linkage.
+void unneeded_extern( int );
+void unneeded_extern( int n ) {
   (void)n;
 }
 
-// Redeclaration of a library builtin: expect unnecessary external linkage.  If
+// Redeclaration of a library builtin: expect unneeded external linkage.  If
 // clang_Cursor_hasAttrs() counts implicit attributes (e.g., nothrow, const)
 // you'll get a spurious "(move attributes to definition ...)" here.
 int abs( int );
@@ -30,10 +30,10 @@ int abs( int x ) {
 
 // Redundant redeclaration after the definition: expect it reported, with
 // nothing to move.
-static void unnecessary_redundant( int n ) {
+static void unneeded_redundant( int n ) {
   (void)n;
 }
-static void unnecessary_redundant( int );
+static void unneeded_redundant( int );
 
 // Referenced before the definition.
 static void necessary_before( void );
@@ -60,32 +60,32 @@ static void necessary_dead( void ) {
 }
 
 // The parameter's type carries noreturn; the function itself has none.  Expect
-// "unnecessary_fp_inline" reported with NO annotation.  A "(move attributes
+// "unneeded_fp_inline" reported with NO annotation.  A "(move attributes
 // ...)" annotation means the type-spelling fallback matched the parameter's
 // type: the false positive.
-static void unnecessary_fp_inline( void (*)(void) __attribute__((noreturn)) );
-static void unnecessary_fp_inline( void (*cb)(void) __attribute__((noreturn)) ) {
+static void unneeded_fp_inline( void (*)(void) __attribute__((noreturn)) );
+static void unneeded_fp_inline( void (*cb)(void) __attribute__((noreturn)) ) {
   (void)cb;
 }
 
 // Control: the same through a typedef.  Clang spells the parameter as the
 // typedef name, so the function's type has no "__attribute__" text.  Expect
-// "unnecessary_fp_typedef" reported with NO annotation.
+// "unneeded_fp_typedef" reported with NO annotation.
 typedef void __attribute__((noreturn)) noreturn_fn( void );
-static void unnecessary_fp_typedef( noreturn_fn* );
-static void unnecessary_fp_typedef( noreturn_fn *cb ) {
+static void unneeded_fp_typedef( noreturn_fn* );
+static void unneeded_fp_typedef( noreturn_fn *cb ) {
   (void)cb;
 }
 
 int main( void ) {
-  unnecessary_plain( 1 );
-  (void)unnecessary_recursive( 3 );
-  unnecessary_extern( 2 );
+  unneeded_plain( 1 );
+  (void)unneeded_recursive( 3 );
+  unneeded_extern( 2 );
   (void)abs( -1 );
-  unnecessary_redundant( 3 );
+  unneeded_redundant( 3 );
   necessary_caller();
   necessary_table[0]();
-  unnecessary_fp_inline( unnecessary_attr );
-  unnecessary_fp_typedef( unnecessary_attr );
-  unnecessary_attr();                   // noreturn, so keep it last
+  unneeded_fp_inline( unneeded_attr );
+  unneeded_fp_typedef( unneeded_attr );
+  unneeded_attr();                      // noreturn, so keep it last
 }

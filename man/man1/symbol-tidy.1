@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 8, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 10, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -68,7 +68,7 @@ types,
 and
 variables.
 .IP \(bu
-Functions or variables with unnecessary external linkage
+Functions or variables with unneeded external linkage
 that could be declared \f(CWstatic\fP.
 .IP \(bu
 Unnecessary forward function declarations.
@@ -1261,7 +1261,7 @@ ignore-extern = true
 [foo.c]
 ignore-extern = false
 .cE
-Symbols having unnecessary external linkage
+Symbols having unneeded external linkage
 are ignored everywhere
 except in \f(CWfoo.c\fP
 since \f(CWfoo.c\fP is more specific
