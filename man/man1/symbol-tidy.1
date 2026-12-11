@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 10, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 11, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -708,7 +708,7 @@ same as the
 .B \-\-no-extern
 command-line option.
 .TP
-.BI ignore-extern-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-extern-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as the
 .B \-\-no-extern
 command-line option,
@@ -733,7 +733,7 @@ same as the
 .B \-\-no-forward
 command-line option.
 .TP
-.BI ignore-forward-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-forward-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as the
 .B \-\-no-forward
 command-line option,
@@ -752,7 +752,7 @@ e.g., \f(CW*::value_type\fP,
 where the latter will ignore the given symbol
 in any scope.
 .TP
-.BI ignore-paths " \f1=\fP f" "\f1 | \fP[" f " \f1[,\fP " f "\f1]*\fP ]"
+.BI ignore-paths "" " = " f "\f1 | \fP[" f " \f1[\fP, " f "\f1]*\fP " \f1[\fP , \f1]\fP ]
 The path
 (that is specified as a single path)
 or one or more paths
@@ -782,7 +782,7 @@ same as the
 .B \-\-no-redundant
 command-line option.
 .TP
-.BI ignore-redundant-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-redundant-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as the
 .B \-\-no-redundant
 command-line option,
@@ -801,7 +801,7 @@ e.g., \f(CW*::value_type\fP,
 where the latter will ignore the given symbol
 in any scope.
 .TP
-.BI ignore-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 The symbol name
 (that is specified as a single string)
 or one or more symbol names
@@ -827,7 +827,7 @@ same as the
 .B \-\-no-undefined
 command-line option.
 .TP
-.BI ignore-undefined-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-undefined-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as the
 .B \-\-no-undefined
 command-line option,
@@ -852,7 +852,7 @@ same as the
 .B \-\-no-unused
 command-line option.
 .TP
-.BI ignore-unused-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-unused-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as the
 .B \-\-no-unused
 command-line option,
@@ -871,7 +871,7 @@ e.g., \f(CW*::value_type\fP,
 where the latter will ignore the given symbol
 in any scope.
 .TP
-.BI root-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI root-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 The symbol name
 (that is specified as a single string)
 or one or more symbol names
@@ -887,7 +887,7 @@ For C++,
 names may be fully qualified,
 e.g., \f(CWMyClass::size\fP.
 .TP
-.BI root-symbols-from " \f1=\fP f" "\f1 | \fP[" f " \f1[,\fP " f "\f1]*\fP ]"
+.BI root-symbols-from "" " = " f "\f1 | \fP[" f " \f1[\fP, " f "\f1]*\fP " \f1[\fP , \f1]\fP ]
 For the path
 (that is specified as a single string)
 or one or more paths
@@ -905,7 +905,7 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-extern-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-extern-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
@@ -915,7 +915,7 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-forward-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-forward-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
@@ -933,12 +933,12 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-redundant-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-redundant-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
@@ -948,7 +948,7 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-undefined-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-undefined-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
@@ -958,12 +958,12 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI ignore-unused-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI ignore-unused-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
 .TP
-.BI root-symbols " \f1=\fP s" "\f1 | \fP[" s " \f1[,\fP " s "\f1]*\fP ]"
+.BI root-symbols "" " = " s "\f1 | \fP[" s " \f1[\fP, " s "\f1]*\fP " \f1[\fP , \f1]\fP ]
 Same as in the
 .BR "symbol-tidy Table" ,
 but only for the source file given for the table name.
