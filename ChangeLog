@@ -1,5 +1,17 @@
+2026-12-10  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * man/man1/symbol-tidy.1, fwd_dec.c, verbose.h, fwd_dec.c, fwd_dec.out,
+     home.out, xdg.out: s/unnecessary/unneeded/
+   * man/man1/symbol-tidy.1, cli_options.c, fwd_dec.c, cli-help.out,
+     cli-options-error.out, fwd_dec.out, xdg.out: s/unnecessary/unneeded/
+   * path_util.c, path_util.h: path_exi() no longer considers .x to have an
+     extension.
+
 2026-12-08  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * red_dec.c, test/Makefile.am, friend-2.cpp, friend-2.h, friend.out: Fixed
+     friend declarations, part 2.
+   * test/Makefile.am: Renamed.
    * test/Makefile.am, block-scope.c, block-scope.out, block-scope.test:
      Block-scope test.
    * fwd_dec.c, test/Makefile.am, friend.cpp, friend.out, friend.test: Fixed
