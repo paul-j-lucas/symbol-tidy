@@ -24,7 +24,7 @@ PROJECT_BRIEF           = "Tidy-up your program symbols."
 INPUT                   = README.md src
 FILE_PATTERNS           = *.c *.h *.md
 FILTER_PATTERNS         = "*.[ch]=sed -f Doxygen.sed"
-PREDEFINED              = DOXYGEN __GNUC__
+PREDEFINED              = __GNUC__
 EXCLUDE                 = src/config.h
 EXCLUDE_PATTERNS        = *_test.c
 

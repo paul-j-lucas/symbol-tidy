@@ -454,14 +454,6 @@ struct symbols_visit_data {
    *
    * @note This relies on clang_visitChildren() visiting cursors in source code
    * order (including `#include`d files).
-   *
-   * @note It is currently used only for detecting unneeded forward
-   * declarations, specifically whether one cursor comes before another, e.g.,
-   * whether a function is referenced before its definition.
-   *
-   * @sa fwd_dec_maybe_unneeded()
-   * @sa fwd_dec_visit_def()
-   * @sa fwd_dec_visit_ref()
    */
   unsigned      visit_id;
 

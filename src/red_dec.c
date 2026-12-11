@@ -85,16 +85,18 @@ struct red_dec {
   struct rd_red_decs_print {
     CXCursor      dec_csr;              ///< The redundant declaration.
     CXFile        dec_file;             ///< The declaration's file.
-    unsigned      dec_visit_id;         ///< Where it was visited.
+
+    /**
+     * @anchor rd_red_decs_print_dec_visit_id
+     * @copydoc symbols_visit_data::visit_id
+     */
+    unsigned      dec_visit_id;
+
     CXFile        canon_file;           ///< First declaration's file.
     unsigned      canon_line;           ///< First declaration's line.
     unsigned      canon_col;            ///< First declaration's column.
   } rdp;                                ///< Members for red_decs_print().
 };
-
-#ifdef DOXYGEN
-typedef red_dec::rd_red_decs_print rd_red_decs_print;
-#endif /* DOXYGEN */
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -140,14 +142,14 @@ static int red_dec_cmp( red_dec const *i_rd, red_dec const *j_rd ) {
 }
 
 /**
- * Compares two red_dec objects by \ref rd_red_decs_print::dec_visit_id
+ * Compares two red_dec objects by \ref rd_red_decs_print_dec_visit_id
  * "dec_visit_id".
  *
  * @param i_rd The first red_dec.
  * @param j_rd The second red_dec.
  * @return Returns a number less than 0, 0, or greater than 0 if the \ref
- * rd_red_decs_print::dec_visit_id "dec_visit_id" of \a i_rd is less than,
- * equal to, or greater than that of \a j_rd, respectively.
+ * rd_red_decs_print_dec_visit_id "dec_visit_id" of \a i_rd is less than, equal
+ * to, or greater than that of \a j_rd, respectively.
  *
  * @sa red_dec_cmp()
  */

@@ -73,7 +73,12 @@ typedef struct statistics statistics;
  */
 struct fwd_dec {
   CXCursor  dec_csr;                    ///< The declaration (hash key).
-  unsigned  dec_visit_id;               ///< Where it was declared.
+
+  /**
+   * @copydoc symbols_visit_data::visit_id
+   */
+  unsigned  dec_visit_id;
+
   CXCursor  def_csr;                    ///< The definition, if any.
   unsigned  def_visit_id;               ///< Where it was defined, if at all.
   unsigned  first_ref_visit_id;         ///< Where first referenced, if at all.
@@ -127,11 +132,13 @@ static int fwd_dec_cmp( fwd_dec const *i_fwd, fwd_dec const *j_fwd ) {
 }
 
 /**
- * Compares two fwd_dec objects by where they were declared.
+ * Compares two fwd_dec objects by \ref fwd_dec::dec_visit_id "dec_visit_id".
  *
  * @param i_fwd The first fwd_dec.
  * @param j_fwd The second fwd_dec.
- * @return Returns an integer less than, equal to, or greater than 0.
+ * @return Returns a number less than 0, 0, or greater than 0 if the \ref
+ * fwd_dec::dec_visit_id "dec_visit_id" of \a i_rd is less than, equal to, or
+ * greater than that of \a j_rd, respectively.
  */
 NODISCARD
 static int fwd_dec_cmp_by_visit_id( fwd_dec const *i_fwd,
