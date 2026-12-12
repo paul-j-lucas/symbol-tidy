@@ -1,3 +1,7 @@
+2026-12-11  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * src/Makefile.am, cli_options.c: lang.[ch] -> ext.[ch].
+
 2026-12-10  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * man/man1/symbol-tidy.1, fwd_dec.c, verbose.h, fwd_dec.c, fwd_dec.out,
