@@ -106,7 +106,7 @@ option below.)
 .SS Use with Stand-Alone Programs
 By default,
 .B symbol-tidy
-assumes source files comprise a stand-alone exeutable program,
+assumes source files comprise a stand-alone executable program,
 i.e.,
 one that implements \f(CWmain()\fP
 that is designated as a ``root'' symbol implicitly.
@@ -523,7 +523,7 @@ and are passed to it verbatim.
 Important C or C++ compiler options:
 .TP 6
 .BI \-\-language \f1=\fPs "\f1 | \fP" "" \-x " s"
-Specifies the langauge
+Specifies the language
 .I s
 of subsequent
 source files given on the command-line
@@ -676,12 +676,12 @@ to be ignored
 so they are never reported as unused.
 .IP
 In C++,
-copy assigments,
+copy assignments,
 copy constructors,
 move assignments,
 and move constructors
 as often implemented
-as part of a class's boiletplate.
+as part of a class's boilerplate.
 Generally,
 you want to keep them
 even if they're currently unused
@@ -1076,7 +1076,7 @@ it defaults to \f(CW/etc/xdg\fP.
 .SS Layering
 By default,
 every configuration file found is read.
-Settings in files earier in order
+Settings in files earlier in order
 take precedence over the same settings
 in files later in order.
 However,
@@ -1250,7 +1250,7 @@ Similar to copy assignments,
 nested types like \f(CWvalue_type\fP, etc.,
 and the full set of relational operators,
 are often declared
-as part of a class's boiletplate
+as part of a class's boilerplate
 and you don't want them reported as unused.
 .SS Specificity Example
 To illustrate specificity:
@@ -1454,7 +1454,7 @@ aren't ``seen'' by
 .BR libclang .
 Consequently,
 if such a symbol is declared normally,
-but refereced only via a \f(CW##\fP,
+but referenced only via a \f(CW##\fP,
 .B symbol-tidy
 won't think the symbol is used.
 For example:
