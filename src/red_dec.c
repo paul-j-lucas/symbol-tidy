@@ -117,11 +117,12 @@ static hash_table_t red_dec_set;
  */
 static void red_decs_cleanup( void ) {
   if ( IS_VERBOSE( STATISTICS ) && red_dec_set.size > 0 )
-    verbose_print_statistics( &stats_print );
+    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
 
   ht_table_cleanup( &red_dec_set, /*free_fn=*/NULL );
 }
 
+// LCOV_EXCL_START: used only if there's a collision in the hash table.
 /**
  * Compares two red_dec objects.
  *
@@ -140,6 +141,7 @@ static int red_dec_cmp( red_dec const *i_rd, red_dec const *j_rd ) {
   cmp = CMP_3WAY( i_rd->dec_line, j_rd->dec_line );
   return cmp != 0 ? cmp : CMP_3WAY( i_rd->dec_col, j_rd->dec_col );
 }
+// LCOV_EXCL_STOP
 
 /**
  * Compares two red_dec objects by \ref rd_red_decs_print_dec_visit_id
