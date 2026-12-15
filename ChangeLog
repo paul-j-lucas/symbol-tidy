@@ -1,5 +1,11 @@
 2026-12-14  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * src/Makefile.am, cfg.c, cli_options.c, source.c, symbol-tidy.c,
+     test_util.c, test_util.h, cli-compiler-no-exists.out,
+     cli-directory-error.out, config-enoent.out, enoent.out: Ported
+     test_util.[ch] from include-tidy.
+   * run_test.sh: Added reset_test_env.
+   * update_test.sh: s/INCLUDE_TIDY_TEST/SYMBOL_TIDY_TEST/
    * cli_options.c: Now checking for -- in move_tidy_args().
 
 2026-12-11  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
