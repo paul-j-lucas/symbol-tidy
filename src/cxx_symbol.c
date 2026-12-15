@@ -485,7 +485,7 @@ skip:
 static void cxx_symbols_cleanup( void ) {
   if ( IS_VERBOSE( STATISTICS ) &&
        (cxx_adl_name_set.size > 0 || cxx_adl_type_set.size > 0) ) {
-    verbose_print_statistics( &stats_print );
+    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
   }
 
   ht_table_cleanup( &cxx_adl_name_set, /*free_fn=*/NULL );
@@ -935,7 +935,7 @@ enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
   type = clang_getCanonicalType( type );
   type = clang_getNonReferenceType( type );
   if ( type.kind != CXType_Pointer )
-    goto skip;
+    goto skip;                          // LCOV_EXCL_LINE
 
   CXType pointee_type = clang_getPointeeType( type );
          pointee_type = clang_getCanonicalType( pointee_type );
@@ -1154,14 +1154,16 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
 
   unsigned start_idx = 0;
   for ( unsigned i = 0; i < token_count; ++i ) {
-    if ( clang_getTokenKind( tokens[i] ) != CXToken_Punctuation )
+    CXTokenKind const kind = clang_getTokenKind( tokens[i] );
+    if ( kind != CXToken_Punctuation )
       continue;
     if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], ".", "->" ) >= 0 )
       start_idx = i + 1;
   } // for
 
   for ( unsigned i = start_idx; i < token_count; ++i ) {
-    if ( clang_getTokenKind( tokens[i] ) != CXToken_Identifier )
+    CXTokenKind const kind = clang_getTokenKind( tokens[i] );
+    if ( kind != CXToken_Identifier )
       continue;
     CXString const    name_cxs = clang_getTokenSpelling( tu, tokens[i] );
     char const *const name_cs = clang_getCString( name_cxs );
