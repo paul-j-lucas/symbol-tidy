@@ -80,7 +80,7 @@ is in ``violation.''
 .SS General Use
 .B symbol-tidy
 should be run
-only on valid C (\f(CW.c\fP) or C++ (\f(CW.cpp) source files,
+only on valid C (\f(CW.c\fP) or C++ (\f(CW.cpp\fP) source files,
 i.e., files should compile successfully
 with a C or C++ compiler first.
 (Errors in invalid source files
@@ -469,7 +469,7 @@ The choices for
 .I s
 are:
 .RS 6
-.TP 3
+.TP 4
 .PD 0
 .B a
 Command-line arguments given to
@@ -534,7 +534,7 @@ The choices for
 .I s
 are:
 .RS
-.TP 6
+.TP 7
 .PD 0
 .B c
 Force C source files overriding files' extensions.
@@ -558,8 +558,7 @@ the extensions of
 and
 \f(CW.cxx\fP
 indicate a C++ source file.
-If a source file
-has any other extension
+If a source file has any other extension
 or no extension,
 you
 .I must
