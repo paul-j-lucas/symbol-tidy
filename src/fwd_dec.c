@@ -263,7 +263,7 @@ static bool fwd_dec_is_needed( fwd_dec const *fwd ) {
  */
 static void fwd_decs_cleanup( void ) {
   if ( IS_VERBOSE( STATISTICS ) && stats.max_size > 0 )
-    verbose_print_statistics( &stats_print );
+    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
 
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
 }

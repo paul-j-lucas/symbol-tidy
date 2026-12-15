@@ -1669,7 +1669,7 @@ static void symbol_update_ref_origin( tidy_symbol const *from_sym,
 static void symbols_cleanup( void ) {
   if ( IS_VERBOSE( STATISTICS ) &&
        (header_set.size > 0 || tidy_symbol_set.size > 0) ) {
-    verbose_print_statistics( &stats_print );
+    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
   }
 
   ht_table_cleanup( &header_set, /*free_fn=*/NULL );
