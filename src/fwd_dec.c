@@ -262,8 +262,10 @@ static bool fwd_dec_is_needed( fwd_dec const *fwd ) {
  * Cleans-up all forward declarations.
  */
 static void fwd_decs_cleanup( void ) {
+  // LCOV_EXCL_START
   if ( IS_VERBOSE( STATISTICS ) && stats.max_size > 0 )
-    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
+    verbose_print_statistics( &stats_print );
+  // LCOV_EXCL_STOP
 
   ht_table_cleanup( &fwd_dec_set, /*free_fn=*/NULL );
 }

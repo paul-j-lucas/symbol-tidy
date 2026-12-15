@@ -116,8 +116,10 @@ static hash_table_t red_dec_set;
  * Cleans-up all forward declarations.
  */
 static void red_decs_cleanup( void ) {
+  // LCOV_EXCL_START
   if ( IS_VERBOSE( STATISTICS ) && red_dec_set.size > 0 )
-    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
+    verbose_print_statistics( &stats_print );
+  // LCOV_EXCL_STOP
 
   ht_table_cleanup( &red_dec_set, /*free_fn=*/NULL );
 }

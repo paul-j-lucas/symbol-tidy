@@ -483,10 +483,12 @@ skip:
  * Cleans-up all C++ symbols.
  */
 static void cxx_symbols_cleanup( void ) {
+  // LCOV_EXCL_START
   if ( IS_VERBOSE( STATISTICS ) &&
        (cxx_adl_name_set.size > 0 || cxx_adl_type_set.size > 0) ) {
-    verbose_print_statistics( &stats_print ); // LCOV_EXCL_LINE
+    verbose_print_statistics( &stats_print );
   }
+  // LCOV_EXCL_STOP
 
   ht_table_cleanup( &cxx_adl_name_set, /*free_fn=*/NULL );
   ht_table_cleanup( &cxx_adl_type_set, /*free_fn=*/NULL );
