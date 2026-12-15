@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 11, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 14, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -1393,7 +1393,7 @@ or more
 of the following letters
 (case-sensitive):
 .RS 7
-.TP 3
+.TP 4
 .PD 0
 .B h
 Don't read files
@@ -1412,9 +1412,15 @@ Alternatively,
 or
 \f(CW-\fP may be given to mean ``none.''
 .IP
-Additionally when set,
-most paths printed as part of verbose output are relative
+Additionally when set:
+.RS 8
+.IP \(bu 3
+Most paths printed as part of verbose output are relative
 rather than the default of absolute.
+.IP \(bu
+Fatal error messages are known strings
+rather than operating system specific.
+.RE
 .TP
 .B XDG_CONFIG_DIRS
 If set to a colon separated list of paths,
