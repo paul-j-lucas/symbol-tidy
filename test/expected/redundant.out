@@ -1,10 +1,10 @@
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config redundant.c
 "redundant-2.h": warning: redundant declarations:
-    1, 6 | "redundant_dec_1" (also declared at "redundant-1.h":1,6)
-    2, 6 | "redundant_dec_2" (also declared at "redundant-1.h":2,6)
+    1, 6 | "redundant_dec_1" (also declared at "redundant-1.h":4,6)
+    2, 6 | "redundant_dec_2" (also declared at "redundant-1.h":5,6)
 "redundant.c": warning: unneeded external linkage:
-   10, 6 | "redundant_dec_1" (delete or move declaration at "redundant-1.h":1,6)
-   13, 6 | "redundant_dec_2" (delete or move declaration at "redundant-1.h":2,6)
-   16, 6 | "redundant_dec_3" (delete or move declaration at "redundant-1.h":4,16)
+   11, 6 | "redundant_dec_1" (delete or move declaration at "redundant-1.h":4,6)
+   14, 6 | "redundant_dec_2" (delete or move declaration at "redundant-1.h":5,6)
+   17, 6 | "redundant_dec_3" (delete or move declaration at "redundant-1.h":7,16)
 symbol-tidy: 2 redundant declarations; 3 unneeded external linkage
 
