@@ -3,5 +3,6 @@ color = "foo"
 error = "foo"
 ignore-paths = [ 0 ]
 ignore-symbols = [ 0 ]
+ignore-unused-symbols = [ 0 ]
 
 # vim:se et sw=2 ts=2:

@@ -9,6 +9,7 @@ ignore-cxx-move-assigns = 0
 ignore-cxx-move-ctors = 0
 ignore-paths = 0
 ignore-symbols = 0
+ignore-unused = 0
 unknown = 0
 
 [empty]
