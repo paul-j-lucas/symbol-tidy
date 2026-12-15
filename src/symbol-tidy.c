@@ -37,6 +37,7 @@
 #include "source.h"
 #include "str_util.h"
 #include "symbol.h"
+#include "test_util.h"
 #include "util.h"
 #include "verbose.h"
 
@@ -140,24 +141,6 @@ static void summary_print( tidy_summary const *summary ) {
   }
 
   EPUTC( '\n' );
-}
-
-/**
- * Initializes testing.
- *
- * @param env_var The name of the environment variable containing a test format
- * string (case sensitive) to parse.
- */
-static void test_init( char const *env_var ) {
-  char const *const value = empty_if_null( getenv( env_var ) );
-  if ( !opt_test_parse( value ) ) {
-    // LCOV_EXCL_START
-    fatal_error( EX_USAGE,
-      "\"%s\": invalid value for %s; must be [" OPT_TEST_ALL "]|*|-\n",
-      value, env_var
-    );
-    // LCOV_EXCL_STOP
-  }
 }
 
 /**

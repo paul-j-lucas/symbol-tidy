@@ -35,6 +35,7 @@
 #include "str_util.h"
 #include "symbol-tidy.h"
 #include "symbol.h"
+#include "test_util.h"
 #include "util.h"
 
 // libclang
@@ -320,7 +321,9 @@ static void source_parse_impl( tidy_source *source ) {
       // fact), but it's better than nothing.
       //
       if ( access( source->path, R_OK ) == -1 ) {
-        print_file_error( source->path, 0, 0, "%s\n", STRERROR() );
+        print_file_error(
+          source->path, 0, 0, "%s\n", tidy_strerror( "access failed" )
+        );
         exit( EX_NOINPUT );
       }
       // LCOV_EXCL_START

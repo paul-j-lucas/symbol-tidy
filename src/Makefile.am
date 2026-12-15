@@ -81,6 +81,7 @@ symbol_tidy_SOURCES =	array.c array.h \
 			strbuf.c strbuf.h \
 			symbol-tidy.c symbol-tidy.h \
 			symbol.c symbol.h \
+			test_util.c test_util.h \
 			toml_lite.c toml_lite.h \
 			type_traits.h \
 			unicode.c unicode.h \

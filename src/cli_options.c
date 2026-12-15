@@ -36,6 +36,7 @@
 #include "str_util.h"
 #include "strbuf.h"
 #include "symbol-tidy.h"
+#include "test_util.h"
 #include "util.h"
 #include "verbose.h"
 
@@ -329,7 +330,8 @@ done:
 
 error:
   fatal_error( EX_UNAVAILABLE,
-    "\"%s\": invocation failed: %s\n", compiler_path, STRERROR()
+    "\"%s\": invocation failed: %s\n",
+    compiler_path, tidy_strerror( "process error" )
   );
 }
 
@@ -890,8 +892,11 @@ static void sources_from_file( char const *file_path,
 
   bool const is_stdin = strcmp( file_path, "-" ) == 0;
   FILE *const fin = is_stdin ? stdin : fopen( file_path, "r" );
-  if ( fin == NULL )
-    fatal_error( EX_NOINPUT, "\"%s\": %s\n", file_path, STRERROR() );
+  if ( fin == NULL ) {
+    fatal_error( EX_NOINPUT,
+      "\"%s\": %s\n", file_path, tidy_strerror( "fopen failed" )
+    );
+  }
 
   char   *line = NULL;
   size_t  line_cap = 0;
@@ -910,7 +915,8 @@ static void sources_from_file( char const *file_path,
     fclose( fin );
   if ( had_error ) {
     fatal_error( EX_IOERR,
-      "\"%s\": %s\n", is_stdin ? "<stdin>" : file_path, STRERROR()
+      "\"%s\": %s\n", is_stdin ? "<stdin>" : file_path,
+      tidy_strerror( "getline failed" )
     );
   }
 }
@@ -1124,8 +1130,11 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
       verbose_new_line();
       verbose_printf( "directory = \"%s\"\n", opt_directory );
     }
-    if ( chdir( opt_directory ) != 0 )
-      fatal_error( EX_IOERR, "\"%s\": %s\n", opt_directory, STRERROR() );
+    if ( chdir( opt_directory ) != 0 ) {
+      fatal_error( EX_IOERR,
+        "\"%s\": %s\n", opt_directory, tidy_strerror( "chdir failed" )
+      );
+    }
   }
 
   int const new_argc = sources_from_argv( argc, argv, rv_sources );
