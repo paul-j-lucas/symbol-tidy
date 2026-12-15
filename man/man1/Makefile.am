@@ -30,18 +30,18 @@ PS2PDF_FLAGS =		-dEmbedAllFonts=true \
 			-dPDFSETTINGS=/prepress \
 			-dSubsetFonts=false
 
-pdf-local: symbol-tidy-1.pdf
+pdf-local: symbol-tidy.pdf
 
-symbol-tidy-1.ps: symbol-tidy.1
+symbol-tidy.ps: symbol-tidy.1
 	groff $(GROFF_FLAGS) $< > $@
 
-symbol-tidy-1.pdf: symbol-tidy-1.ps
+symbol-tidy.pdf: symbol-tidy.ps
 	ps2pdf $(PS2PDF_FLAGS) $<
 
 clean-local:
-	rm -f symbol-tidy-1.ps
+	rm -f symbol-tidy.ps
 
 distclean-local:
-	rm -f symbol-tidy-1.pdf
+	rm -f symbol-tidy.pdf
 
 # vim:set noet sw=8 ts=8:
