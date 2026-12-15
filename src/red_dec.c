@@ -209,7 +209,7 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
 
   if ( clang_Location_isInSystemHeader( dec_loc ) ||
        clang_Location_isInSystemHeader( canon_loc ) ) {
-    return;
+    return;                             // LCOV_EXCL_LINE
   }
   if ( clang_Location_isFromMainFile( canon_loc ) )
     return;                             // fwd_dec_maybe_unneeded() handles it
