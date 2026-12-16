@@ -2,22 +2,22 @@ EXPECTED_EXIT=0
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  -Xtidy --color=never \
+  -Xtidy --color=never --language=c \
   minimal.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  -Xtidy --color never \
+  -Xtidy --color never --language c \
   minimal.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  -Xtidy -knever \
+  -Xtidy -knever -xc \
   minimal.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  -Xtidy -k never \
+  -Xtidy -k never -x c \
   minimal.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \

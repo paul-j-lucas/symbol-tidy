@@ -1,10 +1,10 @@
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --color=never minimal.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --color=never --language=c minimal.c
 
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --color never minimal.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --color never --language c minimal.c
 
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy -knever minimal.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy -knever -xc minimal.c
 
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy -k never minimal.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy -k never -x c minimal.c
 
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --verbose=- minimal.c
 
