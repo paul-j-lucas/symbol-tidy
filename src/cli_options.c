@@ -1144,13 +1144,19 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
 
   if ( IS_VERBOSE( ARGS ) ) {
     // LCOV_EXCL_START: -I, -isystem, etc., options contain absolute paths.
-    array_t const *const libclang_argv =
-      ptu_argv[1].len > 0 ? &ptu_argv[1] : &ptu_argv[0];
-    verbose_print_argv( "libclang",
-      STATIC_CAST( int, libclang_argv->len ),
-      libclang_argv->elements
-    );
-    verbose_print_argv( "tidy", tidy_argc, tidy_argv );
+    array_t const *const argv_array = &ptu_argv[ ptu_argv[1].len > 0 ];
+    char const *const *const clang_argv = argv_array->elements;
+
+    verbose_new_section( /*printed_header=*/NULL );
+    verbose_printf( "libclang argv:\n" );
+    verbose_printf( "  %2d = \"%s\"\n", 0, PACKAGE );
+    for ( size_t i = 0; i < argv_array->len; ++i )
+      verbose_printf( "  %2zu = \"%s\"\n", i+1, clang_argv[i] );
+
+    verbose_new_section( /*printed_header=*/NULL );
+    verbose_printf( "tidy argv:\n" );
+    for ( int i = 0; i < tidy_argc; ++i )
+      verbose_printf( "  %2d = \"%s\"\n", i, tidy_argv[i] );
     // LCOV_EXCL_STOP
   }
 

@@ -291,16 +291,6 @@ bool verbose_new_section( bool *printed_header ) {
   return verbose_new_impl( VERBOSE_SECTION, printed_header );
 }
 
-// LCOV_EXCL_START: -I, -isystem, etc., options contain absolute paths.
-void verbose_print_argv( char const *label, int argc,
-                         char const *const argv[] ) {
-  verbose_new_section( /*printed_header=*/NULL );
-  verbose_printf( "%s argv:\n", label );
-  for ( int i = 0; i < argc; ++i )
-    verbose_printf( "  %2d = \"%s\"\n", i, argv[i] );
-}
-// LCOV_EXCL_STOP
-
 // LCOV_EXCL_START: function cursors have platform-specific signatures.
 void verbose_print_cursor_impl( char const *label, CXCursor cursor ) {
   label = empty_if_null( label );

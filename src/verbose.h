@@ -108,19 +108,6 @@ PJL_DISCARD
 bool verbose_new_section( bool *printed_header );
 
 /**
- * Prints each value of \a argv preceded by its index.
- *
- * @note verbose_new_section() is implicitly called.
- *
- * @param label A label to print before the word `argv`.  A space is printed
- * after the label.
- * @param argc The argument count of \a argv.
- * @param argv The command-line argument values.
- */
-void verbose_print_argv( char const *label, int argc,
-                         char const *const argv[] );
-
-/**
  * Prints a cursor's "spelling", kind, and source location.
  *
  * @note This function isn't normally called directly; use either the
