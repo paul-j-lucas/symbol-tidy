@@ -35,7 +35,6 @@
 #include "path_util.h"
 #include "red_dec.h"
 #include "source.h"
-#include "str_util.h"
 #include "symbol.h"
 #include "test_util.h"
 #include "util.h"
