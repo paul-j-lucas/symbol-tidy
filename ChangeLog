@@ -1,3 +1,26 @@
+2026-12-15  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * clang_util.c, clang_util.h, cxx_symbol.c, test/Makefile.am,
+     mbr-by-name-implicit-inst.cpp, mbr-by-name-partial-spec.cpp,
+     mbr-by-name-implicit-inst.out, mbr-by-name-partial-spec.out,
+     mbr-by-name-implicit-inst.test, mbr-by-name-partial-spec.test: Fixed C++
+     template specialization; more tests.
+   * include-tidy.toml, destructors-4.cpp, destructors.out, destructors.test:
+     Added destructors test.
+   * cxx_symbol.c, fwd_dec.c, red_dec.c, symbol.c: Coverage exclusion comments.
+   * fwd_dec.c, symbol.c: Coverage exclusion comments.
+   * cfg.c, verbose.c: Added code coverage exclusion lines.
+   * bad-semantics-1.toml, bad-semantics-2.toml, config-bad-semantics-1.out,
+     config-bad-semantics-2.out: More code coverage.
+   * redundant.c, redundant.out: More redundant declaration code coverage.
+   * redundant-1.h, redundant.c, redundant.out: More redundant declaration code
+     coverage.
+   * red_dec.c, redundant-1.h, redundant-2.h, redundant.c, redundant.out: More
+     redundant declaration code coverage.
+   * red_dec.c, redundant-1.h, redundant-2.h, redundant.c, redundant.out: More
+     code coverage.
+   * include-tidy.toml: Updated to latest include-tidy.
+
 2026-12-14  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * man/man1/Makefile.am: Fixed PDF name.
