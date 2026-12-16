@@ -1,5 +1,19 @@
+2026-12-16  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * cli-options-error.out, cli-options-error.test: More CLI code coverage.
+   * cli-options.out, cli-options.test: More CLI code coverage.
+   * tmpl-param-index.cpp, template-constructors.out,
+     template-constructors.test: More C++ template parameter tests.
+   * test/Makefile.am, tmpl-ctors-partial-spec-global.cpp,
+     template-constructors.out, template-constructors.test: Mpre template
+     partial specialization tests.
+
 2026-12-15  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, tmpl-ctors-visitor.cpp, tmpl-ctors-visitor.out,
+     tmpl-ctors-visitor.test: Another template test.
+   * test/Makefile.am, operator-in-base.cpp, operator-in-base.out,
+     operator-in-base.test: Added a test for C++ operators in a base class.
    * clang_util.c, clang_util.h, cxx_symbol.c, test/Makefile.am,
      mbr-by-name-implicit-inst.cpp, mbr-by-name-partial-spec.cpp,
      mbr-by-name-implicit-inst.out, mbr-by-name-partial-spec.out,
