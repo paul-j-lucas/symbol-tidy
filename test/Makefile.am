@@ -77,6 +77,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/mbr-by-name-partial-spec.test \
 	tests/member_by_name.test \
 	tests/new-delete.test \
+	tests/operator-in-base.test \
 	tests/overloaded.test \
 	tests/range-for.test \
 	tests/std-exclude.test \
