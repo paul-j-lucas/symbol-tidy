@@ -45,8 +45,12 @@ test_symbol_tidy --help X
 test_symbol_tidy --help=X
 test_symbol_tidy --help --version
 
-test_symbol_tidy -x
-test_symbol_tidy -xX
+test_symbol_tidy minimal.c --language
+test_symbol_tidy minimal.c --language=
+test_symbol_tidy minimal.c --language=X
+
+test_symbol_tidy minimal.c -x
+test_symbol_tidy minimal.c -xX
 
 test_symbol_tidy --version X
 test_symbol_tidy --version=X

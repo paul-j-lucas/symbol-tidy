@@ -129,10 +129,19 @@ symbol-tidy: error: "help=X": invalid -Xtidy option; use --help or -h for help
 $ symbol-tidy --help --version
 symbol-tidy: error: --help/-h can be given only by itself
 
-$ symbol-tidy -x
+$ symbol-tidy minimal.c --language
+symbol-tidy: error: "--language" requires an argument
+
+$ symbol-tidy minimal.c --language=
+symbol-tidy: error: "--language" requires an argument
+
+$ symbol-tidy minimal.c --language=X
+symbol-tidy: error: "X": invalid value for -x/--language; must be one of "c", "c++", or "none"
+
+$ symbol-tidy minimal.c -x
 symbol-tidy: error: "-x" requires an argument
 
-$ symbol-tidy -xX
+$ symbol-tidy minimal.c -xX
 symbol-tidy: error: "X": invalid value for -x/--language; must be one of "c", "c++", or "none"
 
 $ symbol-tidy --version X
