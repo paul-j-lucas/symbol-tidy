@@ -313,12 +313,23 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
   // If cls_csr is an implicit instantiation, libclang doesn't expose its
   // members, so look in the template it was instantiated from.
   //
+  // However, clang_getSpecializedCursorTemplate() also returns the primary
+  // template for a partial or explicit specialization that declare their own
+  // members independently of the primary template, so searching it would find
+  // unrelated members and, via name hiding, wrongly skip the base classes.  An
+  // implicit instantiation has the same location as its pattern; the others
+  // don't.
+  //
   if ( !svd->cxx_member.found ) {
-    CXCursor tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
+    CXCursor const tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
-      tidy_visitClassChildren(
-        tmpl_csr, &cxx_member_add_refs_by_name_visitor, svd
-      );
+      CXSourceLocation const cls_loc = clang_getCursorLocation( cls_csr );
+      CXSourceLocation const tmpl_loc = clang_getCursorLocation( tmpl_csr );
+      if ( clang_equalLocations( cls_loc, tmpl_loc ) ) {
+        tidy_visitClassChildren(
+          tmpl_csr, &cxx_member_add_refs_by_name_visitor, svd
+        );
+      }
     }
   }
 
@@ -1154,23 +1165,42 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
   if ( token_count == 0 )
     return;                             // LCOV_EXCL_LINE
 
-  unsigned start_idx = 0;
-  for ( unsigned i = 0; i < token_count; ++i ) {
-    CXTokenKind const kind = clang_getTokenKind( tokens[i] );
-    if ( kind != CXToken_Punctuation )
-      continue;
-    if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], ".", "->" ) >= 0 )
-      start_idx = i + 1;
-  } // for
+  //
+  // The token range ends at the member's name or, for a member template, at
+  // its template arguments, e.g., "p.Pool<T>::add" or "p.put<Pool<T>>".  So
+  // work backwards, skipping any trailing template arguments, to find the
+  // name.
+  //
+  int angle_depth = 0;
+  int token_idx = STATIC_CAST( int, token_count );
 
-  for ( unsigned i = start_idx; i < token_count; ++i ) {
-    CXTokenKind const kind = clang_getTokenKind( tokens[i] );
-    if ( kind != CXToken_Identifier )
-      continue;
-    CXString const    name_cxs = clang_getTokenSpelling( tu, tokens[i] );
-    char const *const name_cs = clang_getCString( name_cxs );
-    cxx_member_add_refs_by_name( cls_csr, name_cs, svd );
-    clang_disposeString( name_cxs );
+  for ( CXToken const *ptoken;
+        (ptoken = tidy_Token_getPrev( tokens, &token_idx )) != NULL; ) {
+    int const match =
+      tidy_Token_isSpellingEqualToAny( tu, *ptoken, "<", ">", ">>" );
+    switch ( match ) {
+      case 0:                         // <
+        --angle_depth;
+        continue;
+      case 1:                         // >
+        ++angle_depth;
+        continue;
+      case 2:                         // >>
+        angle_depth += 2;
+        continue;
+      default:
+        if ( angle_depth > 0 )
+          continue;
+        break;
+    } // switch
+
+    CXTokenKind const kind = clang_getTokenKind( *ptoken );
+    if ( kind == CXToken_Identifier ) {
+      CXString const    name_cxs = clang_getTokenSpelling( tu, *ptoken );
+      char const *const name_cs = clang_getCString( name_cxs );
+      cxx_member_add_refs_by_name( cls_csr, name_cs, svd );
+      clang_disposeString( name_cxs );
+    }
     break;
   } // for
 

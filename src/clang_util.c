@@ -1485,6 +1485,24 @@ CXToken const* tidy_Token_getNext( CXToken const tokens[], unsigned token_count,
   return pnext_token;
 }
 
+CXToken const* tidy_Token_getPrev( CXToken const tokens[], int *ptoken_idx ) {
+  assert( ptoken_idx != NULL );
+
+  CXToken const *pprev_token = NULL;
+  int i;
+
+  for ( i = *ptoken_idx - 1; i >= 0; --i ) {
+    CXTokenKind const kind = clang_getTokenKind( tokens[i] );
+    if ( kind != CXToken_Comment ) {
+      pprev_token = &tokens[i];
+      break;
+    }
+  } // for
+
+  *ptoken_idx = i;
+  return pprev_token;
+}
+
 CXCursor tidy_Token_getScopedNameCursor( CXTranslationUnit tu,
                                          CXToken const tokens[],
                                          unsigned token_count,

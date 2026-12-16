@@ -792,10 +792,25 @@ bool tidy_spellingLocation_isEqual( CXSourceLocation i_loc,
  * @param ptoken_idx A pointer to the current token index.  It is updated to be
  * either the index of the next non-comment token or \a token_count if none.
  * @return Returns a pointer to the next non-comment token or NULL for none.
+ *
+ * @sa tidy_Token_getPrev()
  */
 NODISCARD
 CXToken const* tidy_Token_getNext( CXToken const tokens[], unsigned token_count,
                                    unsigned *ptoken_idx );
+
+/**
+ * Gets a pointer to the previous non-comment token in \a tokens, if any.
+ *
+ * @param tokens The array of tokens.
+ * @param ptoken_idx A pointer to the current token index.  It is updated to be
+ * either the index of the previous non-comment token or -1 if none.
+ * @return Returns a pointer to the next non-comment token or NULL for none.
+ *
+ * @sa tidy_Token_getNext()
+ */
+NODISCARD
+CXToken const* tidy_Token_getPrev( CXToken const tokens[], int *ptoken_idx );
 
 /**
  * Gets the cursor for the scoped symbol from \a tokens.
