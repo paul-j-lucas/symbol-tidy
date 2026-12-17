@@ -699,10 +699,6 @@ static bool cxx_type_ctors_param( CXType type, char const *find_param_name,
         type = clang_getArrayElementType( type );
         continue;
 
-      case CXType_Elaborated:
-        type = clang_Type_getNamedType( type );
-        continue;
-
       case CXType_FunctionNoProto:
       case CXType_FunctionProto:
       case CXType_Invalid:
