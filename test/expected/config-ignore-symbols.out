@@ -1,6 +1,12 @@
-$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-symbols.toml ignore-symbols.cpp
+$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-symbols.toml -Xtidy --verbose=S ignore-symbols.cpp
 "ignore-symbols.toml":12,3: warning: "const_reference" already ignored
 symbol-tidy: 1 warning generated
+// tidy | configuration ignore specifications:
+// tidy |   "const_reference" all @ "ignore-symbols.cpp"
+// tidy |   "reference" all
+// tidy |   "*::const_pointer" all @ "ignore-symbols.cpp"
+// tidy |   "*::iterator" all
+// tidy |   "*::pointer" all
 "ignore-symbols.cpp": warning: unused symbols:
     1,15 | "pointer"
     2,21 | "const_pointer"
