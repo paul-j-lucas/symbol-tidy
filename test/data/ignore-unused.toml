@@ -1,0 +1,8 @@
+# Exercises ignore_update() when is_ignored is false, i.e., the "else" branch
+# that clears the bits instead of setting them.
+
+[symbol-tidy]
+ignore-unused = false                   # via ignore_bool_parse() directly
+
+[some_symbol]
+ignore-unused = false                   # via ignore_spec_add()

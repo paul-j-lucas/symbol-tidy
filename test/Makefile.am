@@ -55,6 +55,7 @@ TESTS+=	tests/config-bad-semantics-1.test \
 	tests/config-enoent.test \
 	tests/config-ignore-paths.test \
 	tests/config-ignore-symbols.test \
+	tests/config-ignore-unused.test \
 	tests/config-root-symbols.test
 
 # Error tests.
