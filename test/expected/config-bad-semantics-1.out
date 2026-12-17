@@ -6,10 +6,20 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=
 "bad-semantics-1.toml":7,25: error: "0": invalid value for "ignore-cxx-copy-ctors"; expected boolean
 "bad-semantics-1.toml":8,27: error: "0": invalid value for "ignore-cxx-move-assigns"; expected boolean
 "bad-semantics-1.toml":9,25: error: "0": invalid value for "ignore-cxx-move-ctors"; expected boolean
-"bad-semantics-1.toml":10,16: error: "0": invalid value for "ignore-paths"; expected string or array
-"bad-semantics-1.toml":11,18: error: "0": invalid value for "ignore-symbols"; expected string or array
-"bad-semantics-1.toml":12,17: error: "0": invalid value for "ignore-unused"; expected boolean
-"bad-semantics-1.toml":13,1: error: "unknown": unknown key
-"bad-semantics-1.toml":15: warning: "empty": empty table
-symbol-tidy: 1 warning and 11 errors generated
+"bad-semantics-1.toml":10,17: error: "0": invalid value for "ignore-extern"; expected boolean
+"bad-semantics-1.toml":11,25: error: "0": invalid value for "ignore-extern-symbols"; expected string or array
+"bad-semantics-1.toml":12,18: error: "0": invalid value for "ignore-forward"; expected boolean
+"bad-semantics-1.toml":13,26: error: "0": invalid value for "ignore-forward-symbols"; expected string or array
+"bad-semantics-1.toml":14,16: error: "0": invalid value for "ignore-paths"; expected string or array
+"bad-semantics-1.toml":15,20: error: "0": invalid value for "ignore-redundant"; expected boolean
+"bad-semantics-1.toml":16,28: error: "0": invalid value for "ignore-redundant-symbols"; expected string or array
+"bad-semantics-1.toml":17,18: error: "0": invalid value for "ignore-symbols"; expected string or array
+"bad-semantics-1.toml":18,20: error: "0": invalid value for "ignore-undefined"; expected boolean
+"bad-semantics-1.toml":19,28: error: "0": invalid value for "ignore-undefined-symbols"; expected string or array
+"bad-semantics-1.toml":20,17: error: "0": invalid value for "ignore-unused"; expected boolean
+"bad-semantics-1.toml":21,25: error: "0": invalid value for "ignore-unused-symbols"; expected string or array
+"bad-semantics-1.toml":22,1: error: "unknown": unknown key
+"bad-semantics-1.toml":24: warning: "empty": empty table
+"bad-semantics-1.toml":27,15: error: "0": invalid value for "ignore-path"; expected boolean
+symbol-tidy: 1 warning and 21 errors generated
 

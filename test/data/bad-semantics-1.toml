@@ -7,11 +7,23 @@ ignore-cxx-copy-assigns = 0
 ignore-cxx-copy-ctors = 0
 ignore-cxx-move-assigns = 0
 ignore-cxx-move-ctors = 0
+ignore-extern = 0
+ignore-extern-symbols = 0
+ignore-forward = 0
+ignore-forward-symbols = 0
 ignore-paths = 0
+ignore-redundant = 0
+ignore-redundant-symbols = 0
 ignore-symbols = 0
+ignore-undefined = 0
+ignore-undefined-symbols = 0
 ignore-unused = 0
+ignore-unused-symbols = 0
 unknown = 0
 
 [empty]
+
+[ignore.c]
+ignore-path = 0
 
 # vim:se et sw=2 ts=2:
