@@ -19,3 +19,8 @@ $ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtid
    30, 3 | "query_node::query_node()"
 symbol-tidy: 1 unused symbol
 
+$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config constructors-5.cpp
+"constructors-5.cpp": warning: unneeded external linkage:
+   11, 6 | "use(S *)"
+symbol-tidy: 1 unneeded external linkage
+
