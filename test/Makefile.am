@@ -84,6 +84,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/streambuf-overflow.test \
 	tests/template-adl-unused.test \
 	tests/template-adl.test \
+	tests/template-bare-param.test \
 	tests/template-constructors.test \
 	tests/template-non-type.test \
 	tests/template-omanip.test \
