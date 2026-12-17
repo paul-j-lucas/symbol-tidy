@@ -496,19 +496,14 @@ static void toml_string_or_string_array_parse( cfg_parse_fn_args const *cfg,
 
     case TOML_ARRAY:
       for ( unsigned i = 0; i < cfg->value->a.size; ++i ) {
-        toml_value const *const a_value = &cfg->value->a.values[i];
-        if ( a_value->type != TOML_STRING ) {
-          print_invalid_value( cfg, a_value, TOML_STRING );
-          continue;
-        }
-        cfg_parse_fn_args const a_value_config = {
+        cfg_parse_fn_args const a_value_cfg = {
           .cfg_path = cfg->cfg_path,
           .table = cfg->table,
           .table_kind = cfg->table_kind,
           .key = cfg->key,
-          .value = a_value
+          .value = &cfg->value->a.values[i]
         };
-        (*parse_fn)( &a_value_config );
+        (*parse_fn)( &a_value_cfg );
       } // for
       break;
 
