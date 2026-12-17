@@ -1,0 +1,5 @@
+[symbol-tidy]
+ignore-undefined-symbols = [
+  "f2",
+  "f3"
+]

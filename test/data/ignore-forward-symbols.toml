@@ -1,0 +1,5 @@
+[symbol-tidy]
+ignore-forward-symbols = [
+  "f1",
+  "f2"
+]

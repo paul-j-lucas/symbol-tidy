@@ -53,6 +53,7 @@ TESTS+=	tests/config-bad-semantics-1.test \
 	tests/config-bad-semantics-4.test \
 	tests/config-bad-toml.test \
 	tests/config-enoent.test \
+	tests/config-ignore.test \
 	tests/config-ignore-false.test \
 	tests/config-ignore-paths.test \
 	tests/config-ignore-symbols.test \

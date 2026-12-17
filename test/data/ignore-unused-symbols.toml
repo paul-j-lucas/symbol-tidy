@@ -1,0 +1,4 @@
+[symbol-tidy]
+ignore-unused-symbols = [
+  "f4"
+]

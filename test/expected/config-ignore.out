@@ -1,0 +1,84 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-extern.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+symbol-tidy: 1 unused symbol; 2 undefined symbols; 2 unneeded forwards
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-extern-symbols.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+symbol-tidy: 1 unused symbol; 2 undefined symbols; 2 unneeded forwards
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-forward.toml ignore.c
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 1 unused symbol; 2 undefined symbols; 1 unneeded external linkage
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-forward.toml ignore.c
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 1 unused symbol; 2 undefined symbols; 1 unneeded external linkage
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-undefined.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 1 unused symbol; 2 unneeded forwards; 1 unneeded external linkage
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-undefined-symbols.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: unused symbols:
+    7,13 | "f4"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 1 unused symbol; 2 unneeded forwards; 1 unneeded external linkage
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-unused.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 2 undefined symbols; 2 unneeded forwards; 1 unneeded external linkage
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-unused-symbols.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    1, 6 | "f1"
+    3, 6 | "f3"
+"ignore.c": warning: undefined symbols:
+    2, 6 | "f2"
+    3, 6 | "f3"
+"ignore.c": warning: unneeded external linkage:
+    4, 6 | "f1"
+symbol-tidy: 2 undefined symbols; 2 unneeded forwards; 1 unneeded external linkage
+
