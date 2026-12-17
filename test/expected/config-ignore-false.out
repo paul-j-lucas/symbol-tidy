@@ -1,0 +1,2 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-false.toml minimal.c
+
