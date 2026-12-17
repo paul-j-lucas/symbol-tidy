@@ -85,6 +85,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/template-adl-unused.test \
 	tests/template-adl.test \
 	tests/template-constructors.test \
+	tests/template-non-type.test \
 	tests/template-omanip.test \
 	tests/type_ctors_param.test \
 	tests/unique_ptr.test
