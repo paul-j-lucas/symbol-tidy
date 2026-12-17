@@ -2403,6 +2403,16 @@ void cursor_add_ref( CXCursor to_csr, symbols_visit_data *svd ) {
   assert( svd != NULL );
 
   tidy_symbol *const to_sym = symbol_add( to_csr, svd );
+
+  //
+  // Inform fwd_dec of the reference exactly as visit_most_Ref() does.
+  // Otherwise, a function referenced only implicitly (e.g., begin() and end()
+  // for a range-for statement) would look unreferenced and its forward
+  // declaration would be wrongly reported as unneeded.
+  //
+  if ( !symbol_ignores_forwards( to_sym, to_csr, svd ) )
+    fwd_dec_visit_ref( to_csr, svd );
+
   if ( to_sym != NULL )
     symbol_add_ref( svd->curr_sym, to_sym, svd );
 }
