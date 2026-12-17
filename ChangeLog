@@ -1,5 +1,16 @@
 2026-12-16  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * constructors-5.cpp, constructors.out, constructors.test: Another
+     constructor test.
+   * test/Makefile.am, template-bare-param.cpp, template-bare-param.out,
+     template-bare-param.test: Added template bare template parameter test.
+   * symbol.c, range-for-standalone.cpp, range-for.out, range-for.test: Another
+     range-for test.
+   * test/Makefile.am, template-non-type-arg.cpp, template-non-type.out,
+     template-non-type.test: Added non-type template argument test.
+   * cxx_symbol.c: Removed CXType_Elaborated -- never hit.
+   * cli_options.c, verbose.c, verbose.h: Eliminated verbose_print_argv.
+   * symbol-tidy.c: #include fix.
    * cli-options-error.out, cli-options-error.test: More CLI code coverage.
    * cli-options.out, cli-options.test: More CLI code coverage.
    * tmpl-param-index.cpp, template-constructors.out,
