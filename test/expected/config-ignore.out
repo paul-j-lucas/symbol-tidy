@@ -30,7 +30,9 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=
     4, 6 | "f1"
 symbol-tidy: 1 unused symbol; 2 undefined symbols; 1 unneeded external linkage
 
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-forward.toml ignore.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-forward-symbols.toml ignore.c
+"ignore.c": warning: unneeded forward declarations:
+    3, 6 | "f3"
 "ignore.c": warning: unused symbols:
     7,13 | "f4"
 "ignore.c": warning: undefined symbols:
@@ -38,7 +40,7 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=
     3, 6 | "f3"
 "ignore.c": warning: unneeded external linkage:
     4, 6 | "f1"
-symbol-tidy: 1 unused symbol; 2 undefined symbols; 1 unneeded external linkage
+symbol-tidy: 1 unused symbol; 2 undefined symbols; 1 unneeded forward; 1 unneeded external linkage
 
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=ignore-undefined.toml ignore.c
 "ignore.c": warning: unneeded forward declarations:

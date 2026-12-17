@@ -13,7 +13,7 @@ test_symbol_tidy $TIDY_TEST_OPTIONS \
   ignore.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
-  -Xtidy --config=ignore-forward.toml \
+  -Xtidy --config=ignore-forward-symbols.toml \
   ignore.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
