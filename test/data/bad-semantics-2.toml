@@ -6,7 +6,7 @@ ignore-forward-symbols = [ 0 ]
 ignore-paths = [ 0 ]
 ignore-redundant-symbols = [ 0 ]
 ignore-symbols = [ 0 ]
-ignore-undefined-symbols = [ 0 }
+ignore-undefined-symbols = [ 0 ]
 ignore-unused-symbols = [ 0 ]
 
 # vim:se et sw=2 ts=2:
