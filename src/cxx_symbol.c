@@ -1190,8 +1190,8 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
         break;
     } // switch
 
-    CXTokenKind const kind = clang_getTokenKind( *ptoken );
-    if ( kind == CXToken_Identifier ) {
+    CXTokenKind const token_kind = clang_getTokenKind( *ptoken );
+    if ( token_kind == CXToken_Identifier ) {
       CXString const    name_cxs = clang_getTokenSpelling( tu, *ptoken );
       char const *const name_cs = clang_getCString( name_cxs );
       cxx_member_add_refs_by_name( cls_csr, name_cs, svd );
