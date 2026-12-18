@@ -1,5 +1,38 @@
+2026-12-17  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * cli-options.test: Removed trailing \.
+   * cli_options.c, cli-options.out, cli-options.test: Added --dry-run test;
+     allow no source files if dry-run.
+   * path_util.c: Added path_is_dot.
+   * symbol.c: Coverage exclusion comments.
+   * fwd_dec.c: Removed "if ( tidy_Cursor_inMacro( fn_csr ) )" -- dead code?
+   * c-cxx-1.out, c-cxx-1.test: Added coverage for verbose symbols.
+   * fwd_dec.c: When unused symbols are being ignored, they're reported as
+     unneeded forwards (if they are) --- part 2.
+   * man/man1/symbol-tidy.1: Added missing verbose=s.
+   * ignore.c, config-ignore.out: When unused symbols are being ignored,
+     they're reported as unneeded forwards (if they are).
+   * src/Makefile.am, cursor_util.c, cursor_util.h, symbol.c: Split functions
+     into cursor_util.[ch].
+   * config-ignore.out, config-ignore.test: Updated.
+   * test/Makefile.am, ignore-extern-symbols.toml, ignore-extern.toml,
+     ignore-forward-symbols.toml, ignore-forward.toml,
+     ignore-undefined-symbols.toml, ignore-undefined.toml,
+     ignore-unused-symbols.toml, ignore-unused.toml, ignore.c,
+     config-ignore.out, config-ignore.test: More ignore tests.
+   * cfg.c, bad-semantics-2.toml, config-bad-semantics-2.out: Reverted
+     6c7f1525a76d7599d03a2f03ecf09cf23bb4b3a0; fixed test.
+   * test/Makefile.am, ignore-unused.toml, config-ignore-unused.out,
+     config-ignore-unused.test: ignore-* = false test.
+
 2026-12-16  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * cfg.c: Removed apparently unused check in
+     toml_string_or_string_array_parse.
+   * bad-semantics-1.toml, bad-semantics-2.toml, config-bad-semantics-1.out,
+     config-bad-semantics-2.out: More cfg.c coverage.
+   * config-ignore-symbols.out, config-ignore-symbols.test: Added ignore_spec
+     dump test.
    * constructors-5.cpp, constructors.out, constructors.test: Another
      constructor test.
    * test/Makefile.am, template-bare-param.cpp, template-bare-param.out,
