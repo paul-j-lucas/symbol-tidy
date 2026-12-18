@@ -8,4 +8,20 @@ test_symbol_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=enoent.toml \
   minimal.c
 
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --config enoent.toml \
+  minimal.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --files=enoent.txt
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --files enoent.txt
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -fenoent.txt
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -f enoent.txt
+
 # vim:set syntax=bash et sw=2 ts=2:

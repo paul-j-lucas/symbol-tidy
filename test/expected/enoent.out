@@ -4,3 +4,18 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-conf
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=enoent.toml minimal.c
 "enoent.toml": error: fopen failed
 
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config enoent.toml minimal.c
+"enoent.toml": error: fopen failed
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --files=enoent.txt
+symbol-tidy: error: "enoent.txt": fopen failed
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --files enoent.txt
+symbol-tidy: error: "enoent.txt": fopen failed
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy -fenoent.txt
+symbol-tidy: error: "enoent.txt": fopen failed
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy -f enoent.txt
+symbol-tidy: error: "enoent.txt": fopen failed
+
