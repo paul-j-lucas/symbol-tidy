@@ -22,13 +22,33 @@ test_symbol_tidy $TIDY_TEST_OPTIONS \
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
+  -Xtidy --dry-run \
+  -xc++
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --dry-run \
+  -x c++
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --dry-run \
+  -xnone
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --dry-run \
+  -x none
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
   -Xtidy --verbose=- \
   minimal.c
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   -Xtidy --dry-run \
-  -Xtidy --verbose=d
+  -Xtidy --verbose=d \
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
