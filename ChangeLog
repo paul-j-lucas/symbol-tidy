@@ -1,5 +1,6 @@
 2026-12-17  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * hash_table.c: Added code coverage exclusion comment.
    * enoent.out, enoent.test: More enoent tests.
    * test/Makefile.am, enoent.out, enoent.test: enoent test consolidation.
    * cli-options.out, cli-options.test: Added more -x tests.
