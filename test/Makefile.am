@@ -41,6 +41,7 @@ TESTS+=	tests/cli-compiler-no-exists.test \
 	tests/cli-directory-error.test \
 	tests/cli-error-always.test \
 	tests/cli-help.test \
+	tests/cli-ignore.test \
 	tests/cli-options.test \
 	tests/cli-options-error.test \
 	tests/cli-usage.test \

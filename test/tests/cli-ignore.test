@@ -1,0 +1,35 @@
+EXPECTED_EXIT=1
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --no-extern \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -E\
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --no-forward \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -F \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --no-undefined \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -u \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --no-unused \
+  ignore.c
+
+test_symbol_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy -U \
+  ignore.c
+
+# vim:set syntax=bash et sw=2 ts=2:
