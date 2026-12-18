@@ -3,6 +3,7 @@ struct A {
 };
 
 struct B {
+  int b;
   B() { }
 };
 
