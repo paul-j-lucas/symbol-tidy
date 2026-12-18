@@ -30,6 +30,7 @@
 #include "array.h"
 #include "clang_util.h"
 #include "color.h"
+#include "cursor_util.h"
 #include "hash_table.h"
 #include "options.h"
 #include "path_util.h"
@@ -83,6 +84,7 @@ struct fwd_dec {
   unsigned  def_visit_id;               ///< Where it was defined, if at all.
   unsigned  first_ref_visit_id;         ///< Where first referenced, if at all.
   bool      has_attributes;             ///< Declaration has attributes?
+  bool      ignore_unused;              ///< Ignore unused symbols?
   bool      in_linkage_spec;            ///< Declaration in linkage spec?
   bool      is_internal_linkage;        ///< Has internal linkage?
   bool      is_unneeded;                ///< Is this declaration unneeded?
@@ -183,7 +185,8 @@ static ht_hash_val_t fwd_dec_hash( fwd_dec const *fwd ) {
  * @endparblock
  *
  * @note A function with internal linkage and no references at all is _not_
- * reported since it will be reported as an unused symbol.
+ * reported since it will be reported as an unused symbol (unless unused
+ * symbols are being ignored in which case it's reported here instead).
  *
  * @param fwd The fwd_dec to check.
  * @return Returns `true` only if \a fwd is needed.
@@ -223,7 +226,7 @@ static bool fwd_dec_is_needed( fwd_dec const *fwd ) {
     //
     // The function is never referenced in this translation unit.
     //
-    if ( fwd->is_internal_linkage ) {
+    if ( fwd->is_internal_linkage && !fwd->ignore_unused ) {
       //
       // Since the function has internal linkage, it's never used, so it will
       // be reported as an unused symbol, so return true here to pretend it's
@@ -233,9 +236,10 @@ static bool fwd_dec_is_needed( fwd_dec const *fwd ) {
     }
     else {
       //
-      // Since it has external linkage, another translation unit may reference
-      // it, so it may not reported as unused, so return the truth that its
-      // forward declaration is really unneeded.
+      // Either the function has external linkage, so another translation unit
+      // may reference it and it may not be reported as unused, or unused
+      // symbols are being ignored, so it never will be.  In either case,
+      // return the truth that its forward declaration is really unneeded.
       //
       return false;
     }
@@ -342,13 +346,21 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
 
   assert( svd != NULL );
 
+  bool const is_internal_linkage = !tidy_Cursor_isExternalLinkage( fn_csr );
+
   fwd_dec new_fwd = {
     .dec_csr = fn_csr,
     .dec_visit_id = svd->visit_id,
     .has_attributes = tidy_Cursor_hasAnyAttr( fn_csr ),
     .in_linkage_spec = tidy_Cursor_inLinkageSpec( fn_csr ),
-    .is_internal_linkage = !tidy_Cursor_isExternalLinkage( fn_csr ),
-    .is_unneeded = is_unneeded
+    .is_internal_linkage = is_internal_linkage,
+    .is_unneeded = is_unneeded,
+    //
+    // Only functions with internal linkage depends on this, so don't bother
+    // looking it up for any other.
+    //
+    .ignore_unused =
+      is_internal_linkage && cursor_is_ignored( canon_csr, TIDY_IGNORE_UNUSED )
   };
 
   if ( is_unneeded )
