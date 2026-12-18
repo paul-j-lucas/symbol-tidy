@@ -28,12 +28,12 @@ test_symbol_tidy $TIDY_TEST_OPTIONS \
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   -Xtidy --dry-run \
-  -Xtidy --verbose=d \
+  -Xtidy --verbose=d
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   -Xtidy -n \
-  -Xtidy --verbose=d \
+  -Xtidy --verbose=d
 
 test_symbol_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
