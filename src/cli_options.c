@@ -914,10 +914,12 @@ static void sources_from_file( char const *file_path,
   if ( !is_stdin )
     fclose( fin );
   if ( had_error ) {
+    // LCOV_EXCL_START
     fatal_error( EX_IOERR,
       "\"%s\": %s\n", is_stdin ? "<stdin>" : file_path,
       tidy_strerror( "getline failed" )
     );
+    // LCOV_EXCL_STOP
   }
 }
 
