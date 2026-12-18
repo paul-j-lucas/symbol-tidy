@@ -1,3 +1,12 @@
+2026-12-18  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * clang_util.c, clang_util.h, symbol.c, test/Makefile.am, using.cpp,
+     using.out, using.test: Fixed handling of constructors inherited via using
+     declarations.
+   * clang_util.c: Removed CXCursor_UsingDeclaration case.
+   * source.c: Now checking return value of clang_getFileContents().
+   * print.c, print.h, source.c: Moved print diagnostic code to print.c.
+
 2026-12-17  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * hash_table.c: Added code coverage exclusion comment.
