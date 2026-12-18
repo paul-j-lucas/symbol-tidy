@@ -224,6 +224,15 @@ void fl_print_warning( char const *caller_file, int caller_line,
 void fprint_File( FILE *fout, CXFile file );
 
 /**
+ * Maybe prints a diagnostic based on its severity.
+ *
+ * @param diag The diagnostic to print.
+ * @return Returns `true` only if \a diag was printed.
+ */
+NODISCARD
+bool print_diagnostic( CXDiagnostic diag );
+
+/**
  * Prints \a line and \a col.
  *
  * @param line The line to print.
@@ -242,18 +251,6 @@ void print_line_col( unsigned line, unsigned col );
  * @sa print_line_col()
  */
 void print_line_col_aligned( unsigned line, unsigned col );
-
-/**
- * Prints the given \a line of \a path, presumably where an error occurred,
- * followed by a line with a `^` at \a col.
- *
- * @param path The file's path.
- * @param line The line to print.
- * @param col The column to print.
- * @param offset The offset within \a path of the error.
- */
-void print_source_line( char const *path, unsigned line, unsigned col,
-                        unsigned offset );
 
 /**
  * Prints the usage message to standard error and exits.

@@ -30,6 +30,7 @@
 #include "color.h"
 #include "options.h"
 #include "path_util.h"
+#include "str_util.h"
 #include "symbol-tidy.h"
 #include "util.h"
 
@@ -171,7 +172,97 @@ static void print_path_line_col( char const *path, unsigned line,
   }
 }
 
+/**
+ * Prints the given \a line of \a path, presumably where an error occurred,
+ * followed by a line with a `^` at \a col.
+ *
+ * @param path The file's path.
+ * @param line The line to print.
+ * @param col The column to print.
+ * @param offset The offset within \a path of the error.
+ */
+static void print_source_line( char const *path, unsigned line, unsigned col,
+                               unsigned offset ) {
+  assert( path != NULL );
+  assert( line > 0 );
+  assert( col > 0 );
+
+  long const line_pos =
+    STATIC_CAST( long, offset ) - (STATIC_CAST( long, col ) - 1);
+  if ( unlikely( line_pos < 0 ) )
+    return;                             // LCOV_EXCL_LINE
+  FILE *const fsource = fopen( path, "rb" );
+  if ( unlikely( fsource == NULL ) )
+    return;                             // LCOV_EXCL_LINE
+  if ( unlikely( fseek( fsource, line_pos, SEEK_SET ) == -1 ) )
+    goto done;                          // LCOV_EXCL_LINE
+
+  char         *line_buf = NULL;
+  size_t        line_cap = 0;
+  ssize_t const raw_len = getline( &line_buf, &line_cap, fsource );
+  if ( unlikely( raw_len == -1 ) )
+    goto done;                          // LCOV_EXCL_LINE
+  unsigned const line_len = STATIC_CAST( unsigned, raw_len );
+
+  EPRINTF( "%5u | %s", line, line_buf );
+  //
+  // getline() includes the \n in the buffer except if EOF is reached, so check
+  // if the last character is \n: if not, explicitly print one.
+  //
+  if ( line_len > 0 && unlikely( line_buf[ line_len - 1 ] != '\n' ) )
+    EPUTC( '\n' );                      // LCOV_EXCL_LINE
+
+  EPRINTF( "%5s | ", "" );
+  for ( unsigned i = 1; i < col && (i - 1) < line_len; ++i )
+    EPUTC( line_buf[i - 1] == '\t' ? '\t' : ' ' );
+
+  color_start( stderr, sgr_caret );
+  EPUTC( '^' );
+  color_end( stderr, sgr_caret );
+  EPUTC( '\n' );
+
+  free( line_buf );
+
+done:
+  fclose( fsource );
+}
+
 ////////// extern functions ///////////////////////////////////////////////////
+
+bool print_diagnostic( CXDiagnostic diag ) {
+  enum CXDiagnosticSeverity const sev = clang_getDiagnosticSeverity( diag );
+  switch ( sev ) {
+    case CXDiagnostic_Error:
+    case CXDiagnostic_Fatal:;
+      CXSourceLocation const diag_loc = clang_getDiagnosticLocation( diag );
+      CXFile diag_file;
+      unsigned diag_line, diag_col, diag_offset;
+      clang_getSpellingLocation(
+        diag_loc, &diag_file, &diag_line, &diag_col, &diag_offset
+      );
+      CXString const    diag_msg_cxs = clang_getDiagnosticSpelling( diag );
+      char const *const diag_msg_cs = clang_getCString( diag_msg_cxs );
+      CXString const    diag_path_cxs = clang_getFileName( diag_file );
+      char const *const diag_path_cs = clang_getCString( diag_path_cxs );
+
+      if ( !null_or_empty( diag_path_cs ) ) {
+        print_file_error(
+          diag_path_cs, diag_line, diag_col, "%s\n", diag_msg_cs
+        );
+        print_source_line( diag_path_cs, diag_line, diag_col, diag_offset );
+      }
+      else {
+        print_error_from( "libclang", "%s\n", diag_msg_cs );
+      }
+
+      clang_disposeString( diag_msg_cxs );
+      clang_disposeString( diag_path_cxs );
+      return true;
+
+    default:
+      return false;
+  } // switch
+}
 
 void fl_print_error( char const *caller_file, int caller_line,
                      char const *origin, char const *source_path,
@@ -228,52 +319,6 @@ void print_line_col_aligned( unsigned line, unsigned col ) {
   color_start( stderr, sgr_locus );
   EPRINTF( "%2u", col );
   color_end( stderr, sgr_locus );
-}
-
-void print_source_line( char const *path, unsigned line, unsigned col,
-                        unsigned offset ) {
-  assert( path != NULL );
-  assert( line > 0 );
-  assert( col > 0 );
-
-  long const line_pos =
-    STATIC_CAST( long, offset ) - (STATIC_CAST( long, col ) - 1);
-  if ( unlikely( line_pos < 0 ) )
-    return;                             // LCOV_EXCL_LINE
-  FILE *const fsource = fopen( path, "rb" );
-  if ( unlikely( fsource == NULL ) )
-    return;                             // LCOV_EXCL_LINE
-  if ( unlikely( fseek( fsource, line_pos, SEEK_SET ) == -1 ) )
-    goto done;                          // LCOV_EXCL_LINE
-
-  char         *line_buf = NULL;
-  size_t        line_cap = 0;
-  ssize_t const raw_len = getline( &line_buf, &line_cap, fsource );
-  if ( unlikely( raw_len == -1 ) )
-    goto done;                          // LCOV_EXCL_LINE
-  unsigned const line_len = STATIC_CAST( unsigned, raw_len );
-
-  EPRINTF( "%5u | %s", line, line_buf );
-  //
-  // getline() includes the \n in the buffer except if EOF is reached, so check
-  // if the last character is \n: if not, explicitly print one.
-  //
-  if ( line_len > 0 && unlikely( line_buf[ line_len - 1 ] != '\n' ) )
-    EPUTC( '\n' );                      // LCOV_EXCL_LINE
-
-  EPRINTF( "%5s | ", "" );
-  for ( unsigned i = 1; i < col && (i - 1) < line_len; ++i )
-    EPUTC( line_buf[i - 1] == '\t' ? '\t' : ' ' );
-
-  color_start( stderr, sgr_caret );
-  EPUTC( '^' );
-  color_end( stderr, sgr_caret );
-  EPUTC( '\n' );
-
-  free( line_buf );
-
-done:
-  fclose( fsource );
 }
 
 void print_usage( int status ) {
