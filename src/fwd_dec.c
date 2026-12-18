@@ -326,8 +326,6 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
     return;
   if ( !tidy_Cursor_inFileScope( fn_csr ) )
     return;
-  if ( tidy_Cursor_inMacro( fn_csr ) )
-    return;
 
   CXCursor const canon_csr = clang_getCanonicalCursor( fn_csr );
   CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
