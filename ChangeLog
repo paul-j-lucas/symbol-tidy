@@ -1,5 +1,7 @@
 2026-12-18  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * constructors-1.cpp, constructors.out: Fully exercising
+     getDefaultConstructor_visitor.
    * clang_util.c, clang_util.h, symbol.c, test/Makefile.am, using.cpp,
      using.out, using.test: Fixed handling of constructors inherited via using
      declarations.
