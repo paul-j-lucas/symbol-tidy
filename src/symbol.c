@@ -2430,7 +2430,7 @@ unsigned symbols_print_undefined( void ) {
 
 void symbols_print_unused( unsigned unused_count ) {
   if ( unused_count == 0 )
-    return;
+    return;                             // LCOV_EXCL_LINE
 
   array_t symbol_array = ARRAY_INIT( sizeof(tidy_symbol) );
   array_reserve( &symbol_array, unused_count );
