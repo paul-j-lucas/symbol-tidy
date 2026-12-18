@@ -140,6 +140,41 @@ NODISCARD
 CXCursor tidy_Cursor_getFirstExprChild( CXCursor cursor );
 
 /**
+ * Gets the base class constructor that a derived class inherited via a `using`
+ * declaration.
+ *
+ * @par Example
+ * @parblock
+ * Given something like:
+ *
+ *      struct Base {
+ *        Base( int );
+ *      };
+ *
+ *      struct Derived : Base {
+ *        using Base::Base;
+ *      };
+ *
+ *      Derived d{ 42 };
+ *
+ * the constructor that libclang says `d` references isn't `Base::Base(int)`:
+ * it's a constructor that clang synthesises in `Derived`.  It's located at the
+ * `using` declaration, has `Derived` as its semantic parent, is named for
+ * `Base`, and is never defined.  This function maps such a cursor back to the
+ * real constructor declared in `Base`.
+ * @endparblock
+ *
+ * @param cursor The cursor to check.
+ * @return Returns the base class constructor only if \a cursor is a
+ * constructor inherited via a `using` declaration; otherwise returns the null
+ * cursor, including when \a cursor isn't a constructor at all.
+ *
+ * @sa tidy_Cursor_getConstructorInfo()
+ */
+NODISCARD
+CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor );
+
+/**
  * Given a cursor for a class, class data member, class member function,
  * enumeration, enumeration constant for a scoped enumeration, structure,
  * structure member, union, union member, or namespace, gets its fully scoped

@@ -2171,6 +2171,16 @@ void svd_init( symbols_visit_data *svd, tidy_source *source ) {
 tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   assert( svd != NULL );
 
+  //
+  // A constructor inherited via a using declaration (e.g., `using
+  // Base::Base;`) is a separate declaration in the derived class.  What's
+  // really being declared, defined, or referenced is the base class'
+  // constructor, so use that instead.
+  //
+  CXCursor const inherited_csr = tidy_Cursor_getInheritedConstructor( sym_csr );
+  if ( !clang_Cursor_isNull( inherited_csr ) )
+    sym_csr = inherited_csr;
+
   sym_csr = tidy_getSpecializedCursorTemplate( sym_csr );
   sym_csr = clang_getCanonicalCursor( sym_csr );
 

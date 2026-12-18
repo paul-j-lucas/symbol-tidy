@@ -91,7 +91,8 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/template-non-type.test \
 	tests/template-omanip.test \
 	tests/type_ctors_param.test \
-	tests/unique_ptr.test
+	tests/unique_ptr.test \
+	tests/using.test
 
 # Miscellaneous tests.
 TESTS+=	tests/c-cxx-1.test \

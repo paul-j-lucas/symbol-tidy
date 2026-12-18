@@ -80,11 +80,12 @@ typedef typeof( ((CXFileUniqueID*)0)->data[0] ) CXFileUniqueID_data_t;
 typedef unsigned long long CXFileUniqueID_data_t;
 #endif /* HAVE_TYPEOF */
 
-typedef struct callsBaseConstructor_data  callsBaseConstructor_data;
-typedef struct getCursorByName_data       getCursorByName_data;
-typedef struct getFieldInitializer_data   getFieldInitializer_data;
-typedef CXString                        (*getCursorName_fn)( CXCursor );
-typedef CXCursor                        (*getCursorParent_fn)( CXCursor );
+typedef struct callsBaseConstructor_data    callsBaseConstructor_data;
+typedef struct getCursorByName_data         getCursorByName_data;
+typedef CXString                          (*getCursorName_fn)( CXCursor );
+typedef CXCursor                          (*getCursorParent_fn)( CXCursor );
+typedef struct getFieldInitializer_data     getFieldInitializer_data;
+typedef struct getInheritedConstructor_data getInheritedConstructor_data;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -113,6 +114,14 @@ struct getCursorByName_data {
 struct getFieldInitializer_data {
   CXCursor  field_csr;                  ///< The field to look for.
   CXCursor  init_csr;                   ///< What initialized it, if anything.
+};
+
+/**
+ * Additional data passed to getInheritedConstructor_visitor().
+ */
+struct getInheritedConstructor_data {
+  CXSourceLocation  ctor_loc;           ///< Location of the inherited ctor.
+  CXCursor          using_csr;          ///< The using declaration, if found.
 };
 
 ////////// local functions ////////////////////////////////////////////////////
@@ -461,6 +470,39 @@ enum CXChildVisitResult getFieldInitializer_visitor( CXCursor cursor,
   clang_visitChildren( cursor, &getFieldMemInitializer_visitor, gfid );
   if ( !clang_Cursor_isNull( gfid->init_csr ) )
     return CXChildVisit_Break;
+
+skip:
+  return CXChildVisit_Continue;
+}
+
+/**
+ * A helper function for tidy_Cursor_getInheritedConstructor() that finds the
+ * using declaration that declared an inherited constructor.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data The getInheritedConstructor_data to use.
+ * @return Returns `CXChildVisit_Break` only if the using declaration is found;
+ * otherwise returns `CXChildVisit_Continue`.
+ */
+static
+enum CXChildVisitResult getInheritedConstructor_visitor( CXCursor cursor,
+                                                         CXCursor parent_csr,
+                                                         CXClientData data ) {
+  (void)parent_csr;
+
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_UsingDeclaration )
+    goto skip;
+
+  assert( data != NULL );
+  getInheritedConstructor_data *const gicd = data;
+
+  CXSourceLocation const sloc = clang_getCursorLocation( cursor );
+  if ( clang_equalLocations( sloc, gicd->ctor_loc ) ) {
+    gicd->using_csr = cursor;
+    return CXChildVisit_Break;
+  }
 
 skip:
   return CXChildVisit_Continue;
@@ -828,6 +870,79 @@ CXCursor tidy_Cursor_getFirstExprChild( CXCursor cursor ) {
   CXCursor expr_child_csr = clang_getNullCursor();
   clang_visitChildren( cursor, &getFirstExprChild_visitor, &expr_child_csr );
   return expr_child_csr;
+}
+
+CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_Constructor )
+    return clang_getNullCursor();
+
+  CXCursor const cls_csr = clang_getCursorSemanticParent( cursor );
+  if ( unlikely( tidy_Cursor_isInvalid( cls_csr ) ) )
+    return clang_getNullCursor();       // LCOV_EXCL_LINE
+
+  //
+  // A constructor is named for its class unless it was inherited via a using
+  // declaration (e.g., "using Base::Base;"), in which case libclang gives it
+  // the base class's name, but it's still a member of (and located at the using
+  // declaration in) the derived class.  This is a cheap check that avoids
+  // searching the class for the great majority of constructors.
+  //
+  CXString const    cls_name_cxs = clang_getCursorSpelling( cls_csr );
+  char const *const cls_name_cs =
+    empty_if_null( clang_getCString( cls_name_cxs ) );
+  bool const        is_inherited =
+    !tidy_Cursor_isSpellingEqualTo( cursor, cls_name_cs );
+  clang_disposeString( cls_name_cxs );
+  if ( !is_inherited )
+    return clang_getNullCursor();
+
+  getInheritedConstructor_data gicd = {
+    .ctor_loc = clang_getCursorLocation( cursor ),
+    .using_csr = clang_getNullCursor()
+  };
+  if ( clang_visitChildren( cls_csr, &getInheritedConstructor_visitor,
+                            &gicd ) == 0 ) {
+    return clang_getNullCursor();       // LCOV_EXCL_LINE
+  }
+
+  //
+  // The using declaration "references" the set of constructors it inherits
+  // from the base class: pick the one having the same signature.
+  //
+  CXCursor const ref_csr = clang_getCursorReferenced( gicd.using_csr );
+  if ( unlikely( tidy_Cursor_isInvalid( ref_csr ) ) )
+    return clang_getNullCursor();       // LCOV_EXCL_LINE
+
+  //
+  // Find the constructor by locating the using declaration at the same
+  // location as cursor in its class, then matching cursor by its display name
+  // (signature) against the base class' constructors that the using
+  // declaration inherits.
+  //
+  CXString const    ctor_name_cxs = clang_getCursorDisplayName( cursor );
+  char const *const ctor_name_cs = clang_getCString( ctor_name_cxs );
+  CXCursor          base_ctor_csr = clang_getNullCursor();
+
+  if ( unlikely( null_if_empty( ctor_name_cs ) == NULL ) )
+    goto done;                          // LCOV_EXCL_LINE
+
+  unsigned const n = clang_getNumOverloadedDecls( ref_csr );
+  for ( unsigned i = 0; i < n; ++i ) {
+    CXCursor const    overload_csr = clang_getOverloadedDecl( ref_csr, i );
+    CXString const    name_cxs = clang_getCursorDisplayName( overload_csr );
+    char const *const name_cs = empty_if_null( clang_getCString( name_cxs ) );
+    bool const        found = strcmp( name_cs, ctor_name_cs ) == 0;
+    clang_disposeString( name_cxs );
+    if ( found ) {
+      base_ctor_csr = overload_csr;
+      break;
+    }
+  } // for
+
+done:
+  clang_disposeString( ctor_name_cxs );
+  return base_ctor_csr;
 }
 
 char* tidy_Cursor_getScopedDisplayName( CXCursor cursor ) {
