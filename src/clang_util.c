@@ -208,20 +208,6 @@ static enum CXChildVisitResult getConstructorInfo_visitor( CXCursor cursor,
       }
       break;
 
-    case CXCursor_UsingDeclaration:;
-      CXCursor const ref_csr = clang_getCursorReferenced( cursor );
-      if ( unlikely( tidy_Cursor_isInvalid( ref_csr ) ) )
-        break;                          // LCOV_EXCL_LINE
-      enum CXCursorKind const ref_kind = clang_getCursorKind( ref_csr );
-      if ( ref_kind != CXCursor_Constructor )
-        break;
-      if ( !clang_CXXConstructor_isDefaultConstructor( ref_csr ) &&
-           !clang_CXXConstructor_isCopyConstructor( ref_csr ) &&
-           !clang_CXXConstructor_isMoveConstructor( ref_csr ) ) {
-        ctor_info->has_other_ctors = true;
-      }
-      break;
-
     default:
       /* suppress warning */;
   } // switch
