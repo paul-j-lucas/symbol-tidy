@@ -62,7 +62,7 @@ static CXIndex      tidy_index;         ///< Libclang index.
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void source_cpp_visit( symbols_visit_data*, CXFile );
+static void source_cpp_visit( symbols_visit_data*, CXFile, char const* );
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -109,7 +109,7 @@ static void include_visitor( CXFile included_file,
 
   assert( data != NULL );
   symbols_visit_data *const svd = data;
-  source_cpp_visit( svd, included_file );
+  source_cpp_visit( svd, included_file, path_cs );
 
 skip:
   clang_disposeString( path_cxs );
@@ -162,17 +162,29 @@ static void source_check_diagnostics( tidy_source const *source ) {
  *
  * @param svd The symbols_visit_data to use.
  * @param file The file whose preprocessor directives to visit.
+ * @param path The path of \a file.
  */
-static void source_cpp_visit( symbols_visit_data *svd, CXFile file ) {
+static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
+                              char const *path ) {
   assert( svd != NULL );
+  assert( file != NULL );
+  assert( path != NULL );
 
   size_t file_size;
-  (void)clang_getFileContents( svd->source->tu, file, &file_size );
+  char const *const source_text =
+    clang_getFileContents( svd->source->tu, file, &file_size );
+  if ( unlikely( source_text == NULL ) ) {
+    // LCOV_EXCL_START
+    print_file_error( path, 0, 0, "libclang could not load file\n" );
+    exit( EX_UNAVAILABLE );
+    // LCOV_EXCL_STOP
+  }
 
   CXSourceLocation const start_loc =
     clang_getLocation( svd->source->tu, file, 1, 1 );
-  CXSourceLocation const end_loc =
-    clang_getLocationForOffset( svd->source->tu, file, (unsigned)file_size );
+  CXSourceLocation const end_loc = clang_getLocationForOffset(
+    svd->source->tu, file, STATIC_CAST( unsigned, file_size )
+  );
   CXSourceRange const file_range = clang_getRange( start_loc, end_loc );
 
   CXToken *tokens;
@@ -346,7 +358,7 @@ void source_cleanup( tidy_source *source ) {
 void source_parse( symbols_visit_data *svd ) {
   assert( svd != NULL );
   source_parse_impl( svd->source );
-  source_cpp_visit( svd, svd->source->file );
+  source_cpp_visit( svd, svd->source->file, svd->source->path );
   clang_getInclusions( svd->source->tu, &include_visitor, svd );
 }
 
