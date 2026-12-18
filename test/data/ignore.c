@@ -4,6 +4,8 @@ void f3();
 void f1() {
 }
 
+static void f4();
+
 static void f4() {
 }
 
