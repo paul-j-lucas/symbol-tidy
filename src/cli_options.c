@@ -1172,7 +1172,7 @@ void cli_options_init( int argc, char const *argv[], array_t *rv_sources ) {
     exit( EX_OK );
     // LCOV_EXCL_STOP
   }
-  if ( rv_sources->len == 0 )
+  if ( !opt_dry_run && rv_sources->len == 0 )
     fatal_error( EX_USAGE, "no source files given\n" );
 
   fflush( stdout );

@@ -8,7 +8,10 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-conf
 
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --verbose=- minimal.c
 
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --verbose=d minimal.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --dry-run -Xtidy --verbose=d
+// tidy | directory = "data"
+
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy -n -Xtidy --verbose=d
 // tidy | directory = "data"
 
 $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --verbose=F minimal.c
