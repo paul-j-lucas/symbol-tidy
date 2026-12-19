@@ -2,6 +2,11 @@ EXPECTED_EXIT=0
 
 test_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
+  -- \
+  minimal.c
+
+test_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
   -Xtidy --color=never --language=c \
   minimal.c
 
