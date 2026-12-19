@@ -108,10 +108,10 @@ struct tidy_symbol {
    * Its purpose is to give symbols_print_undefined() a location to report, so
    * it's distinct from:
    *
-   *  + #def_loc, the location of the definition (or, for a declaration-only
+   *  + #def_tloc, the location of the definition (or, for a declaration-only
    *    configured root, a fallback location to report).
    *
-   *  + \ref ts_ext_link::header_dec_loc "header_dec_loc", which is set only
+   *  + \ref ts_ext_link::header_dec_tloc "header_dec_tloc", which is set only
    *    for a defined symbol that's a candidate for internal linkage whose
    *    first declaration is in a header.
    *
@@ -123,7 +123,7 @@ struct tidy_symbol {
    * @sa is_defined
    * @sa symbols_print_undefined()
    */
-  tidy_loc      dec_loc;
+  tidy_loc      dec_tloc;
 
   /**
    * Location where the symbol is defined; if via a macro, where expanded.
@@ -146,10 +146,10 @@ struct tidy_symbol {
    * @endparblock
    *
    * @sa symbol_add_def()
-   * @sa ts_ext_link::header_dec_loc
+   * @sa ts_ext_link::header_dec_tloc
    * @sa ts_macro::spelling_loc
    */
-  tidy_loc      def_loc;
+  tidy_loc      def_tloc;
 
   /**
    * Fields only for detecting unneeded external linkage.
@@ -167,7 +167,7 @@ struct tidy_symbol {
      *
      * @par Example
      * @parblock
-     * To see the difference between \ref header_dec_loc and \ref def_loc,
+     * To see the difference between \ref header_dec_tloc and \ref def_tloc,
      * consider:
      *
      *      // foo.h
@@ -182,14 +182,14 @@ struct tidy_symbol {
      *
      * Then:
      *
-     *  + header_dec_loc = `"foo.h":2,5`
-     *  + def_loc = `"foo.c":4,5`
+     *  + header_dec_tloc = `"foo.h":2,5`
+     *  + def_tloc = `"foo.c":4,5`
      *
      * @endparblock
      *
-     * @sa def_loc
+     * @sa def_tloc
      */
-    tidy_loc    header_dec_loc;
+    tidy_loc    header_dec_tloc;
 
     unsigned    def_tsid;               ///< Source of most recent definition.
     unsigned    ref_tsid;               ///< The one source that referenced it.
@@ -203,7 +203,7 @@ struct tidy_symbol {
    *
    * @par Example
    * @parblock
-   * To see the difference between \ref spelling_loc and \ref def_loc,
+   * To see the difference between \ref spelling_loc and \ref def_tloc,
    * consider:
    *
    *      // foo.h
@@ -216,7 +216,7 @@ struct tidy_symbol {
    *
    * Then for the symbol `bar`:
    *
-   *  + \ref def_loc = `"foo.c":4,1` (`DEF_FN` is invoked here)
+   *  + \ref def_tloc = `"foo.c":4,1` (`DEF_FN` is invoked here)
    *  + \ref spelling_loc = `4,9` (`bar` is written here)
    *  + \ref name = `"DEF_FN"`
    *  + \ref name_loc = `"foo.h":2,9` (`DEF_FN` is defined here)
@@ -236,7 +236,7 @@ struct tidy_symbol {
    *
    * Then for the symbol `bar`:
    *
-   *  + \ref def_loc = `"foo.c":4,1` (`DEF_FN` is invoked here)
+   *  + \ref def_tloc = `"foo.c":4,1` (`DEF_FN` is invoked here)
    *  + \ref spelling_loc = `"foo.h":2,29` (`bar` is here)
    *  + \ref name = `"DEF_FN"`
    *  + \ref name_loc = `"foo.h":2,9` (`DEF_FN` is defined here)
@@ -247,7 +247,7 @@ struct tidy_symbol {
      * Where the symbol's name was written in the source.
      *
      * @note If its \ref tidy_loc::path "path" is NULL, it means the location
-     * is in the same file as \ref def_loc.
+     * is in the same file as \ref def_tloc.
      */
     tidy_loc    spelling_loc;
 
@@ -260,7 +260,7 @@ struct tidy_symbol {
      * Where \a name was `#define`d.
      *
      * @note If its \ref tidy_loc::path "path" is NULL, it means the location
-     * is in the same file as \ref def_loc.
+     * is in the same file as \ref def_tloc.
      */
     tidy_loc    name_loc;
   } macro;
@@ -390,9 +390,9 @@ struct tidy_symbol {
    * A "dead" symbol is one that is excluded from being considered unused (even
    * if it is unused).  A symbol becomes dead if any of the following are true:
    *
-   *  1. Its \ref tidy_symbol::def_loc "def_loc"<tt>.</tt>\ref tidy_loc::path
-   *     "path" is NULL or its \ref tidy_symbol::def_loc
-   *     "def_loc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
+   *  1. Its \ref tidy_symbol::def_tloc "def_tloc"<tt>.</tt>\ref tidy_loc::path
+   *     "path" is NULL or its \ref tidy_symbol::def_tloc
+   *     "def_tloc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
    *     for symbols in system headers).
    *
    *  2. It's within an unused scope.

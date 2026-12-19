@@ -170,7 +170,7 @@ static inline bool symbol_is_referenced( tidy_symbol const *sym ) {
  */
 NODISCARD
 static inline bool symbol_is_undefined( tidy_symbol const *sym ) {
-  return !sym->is_defined && sym->dec_loc.path != NULL;
+  return !sym->is_defined && sym->dec_tloc.path != NULL;
 }
 
 /**
@@ -823,7 +823,7 @@ static void stats_print( verbose_stat_ctx *vsc ) {
  * @note Only the canonical (first) declaration is considered.
  *
  * @param dec_csr The declaration's cursor.
- * @param dec_loc The source location of \a dec_csr.
+ * @param dec_sloc The source location of \a dec_csr.
  * @param svd The symbols_visit_data to use.
  *
  * @sa symbols_print_undefined()
@@ -851,7 +851,7 @@ static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_sloc,
   if ( sym->parent_sym == NULL )
     sym->parent_sym = svd->curr_sym;
 
-  if ( sym->is_root && sym->def_loc.path == NULL )
+  if ( sym->is_root && sym->def_tloc.path == NULL )
     symbol_add_def( sym, dec_sloc, svd );
 }
 
@@ -875,7 +875,7 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_sloc,
   // source must not stay paired with a different line and column; an empty
   // location (NULL path, line 0) is what makes the symbol dead.
   //
-  loc_cleanup( &sym->def_loc );
+  loc_cleanup( &sym->def_tloc );
 
   clang_getExpansionLocation(
     sym_sloc, &ref_file, &ref_line, &ref_col, /*offset=*/NULL
@@ -906,7 +906,7 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_sloc,
       goto skip;                        // LCOV_EXCL_LINE
   }
 
-  sym->def_loc = (tidy_loc){
+  sym->def_tloc = (tidy_loc){
     .path = str_move( &ref_path ),
     .line = ref_line,
     .col  = ref_col
@@ -963,10 +963,10 @@ static void symbol_check_int_link( tidy_symbol *sym, CXCursor sym_csr,
   if ( tidy_Location_isFromFile( canon_sloc, svd->source->file ) )
     return;
 
-  tidy_loc const header_dec_loc = loc_from_SourceLocation( canon_sloc );
-  if ( header_dec_loc.path != NULL ) {
-    loc_cleanup( &sym->ext_link.header_dec_loc );
-    sym->ext_link.header_dec_loc = header_dec_loc;
+  tidy_loc const header_dec_tloc = loc_from_SourceLocation( canon_sloc );
+  if ( header_dec_tloc.path != NULL ) {
+    loc_cleanup( &sym->ext_link.header_dec_tloc );
+    sym->ext_link.header_dec_tloc = header_dec_tloc;
   }
 }
 
@@ -980,9 +980,9 @@ static void symbol_cleanup( tidy_symbol *sym ) {
     FREE( sym->key );
     FREE( sym->name );
     FREE( sym->cxx_prototype );
-    loc_cleanup( &sym->dec_loc );
-    loc_cleanup( &sym->def_loc );
-    loc_cleanup( &sym->ext_link.header_dec_loc );
+    loc_cleanup( &sym->dec_tloc );
+    loc_cleanup( &sym->def_tloc );
+    loc_cleanup( &sym->ext_link.header_dec_tloc );
 
     loc_cleanup( &sym->macro.spelling_loc );
     loc_cleanup( &sym->macro.name_loc );
@@ -1002,14 +1002,14 @@ static void symbol_cleanup( tidy_symbol *sym ) {
  * symbol's location is less than, equal to, or greater than the second
  * symbol's location, respectively.
  *
- * @sa symbol_cmp_by_def_loc()
+ * @sa symbol_cmp_by_def_tloc()
  */
 NODISCARD
-static int symbol_cmp_by_dec_loc( tidy_symbol const *i_sym,
-                                  tidy_symbol const *j_sym ) {
+static int symbol_cmp_by_dec_tloc( tidy_symbol const *i_sym,
+                                   tidy_symbol const *j_sym ) {
   assert( i_sym != NULL );
   assert( j_sym != NULL );
-  return loc_cmp( &i_sym->dec_loc, &j_sym->dec_loc );
+  return loc_cmp( &i_sym->dec_tloc, &j_sym->dec_tloc );
 }
 
 /**
@@ -1021,14 +1021,14 @@ static int symbol_cmp_by_dec_loc( tidy_symbol const *i_sym,
  * symbol's location is less than, equal to, or greater than the second
  * symbol's location, respectively.
  *
- * @sa symbol_cmp_by_dec_loc()
+ * @sa symbol_cmp_by_dec_tloc()
  */
 NODISCARD
-static int symbol_cmp_by_def_loc( tidy_symbol const *i_sym,
-                                  tidy_symbol const *j_sym ) {
+static int symbol_cmp_by_def_tloc( tidy_symbol const *i_sym,
+                                   tidy_symbol const *j_sym ) {
   assert( i_sym != NULL );
   assert( j_sym != NULL );
-  return loc_cmp( &i_sym->def_loc, &j_sym->def_loc );
+  return loc_cmp( &i_sym->def_tloc, &j_sym->def_tloc );
 }
 
 /**
@@ -1184,7 +1184,7 @@ static void symbol_mark_used( tidy_symbol *sym ) {
  *
  * @param sym The tidy_symbol to print.
  * @param mbr_off The offset of the tidy_loc member of \a sym whose location to
- * print, e.g., `def_loc` or `dec_loc` (from `offsetof`).
+ * print, e.g., `def_tloc` or `dec_tloc` (from `offsetof`).
  */
 static void symbol_print( tidy_symbol const *sym, size_t mbr_off ) {
   assert( sym != NULL );
@@ -1241,7 +1241,7 @@ static void symbol_print_name_quoted( tidy_symbol const *sym, FILE *file ) {
  *
  * @param sym The tidy_symbol to print the path of.
  * @param mbr_off The offset of the tidy_loc member of \a sym whose path to
- * print, e.g., `def_loc` or `dec_loc` (from `offsetof`).
+ * print, e.g., `def_tloc` or `dec_tloc` (from `offsetof`).
  */
 static void symbol_print_path( tidy_symbol const *sym, size_t mbr_off ) {
   assert( sym != NULL );
@@ -1276,7 +1276,7 @@ static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
   assert( svd != NULL );
 
   CXSourceLocation const sym_exp_loc = clang_getLocation(
-    svd->source->tu, sym_file, sym->def_loc.line, sym->def_loc.col
+    svd->source->tu, sym_file, sym->def_tloc.line, sym->def_tloc.col
   );
   if ( clang_equalLocations( sym_exp_loc, clang_getNullLocation() ) )
     return;
@@ -1543,7 +1543,7 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
         // a definition can't be in the main file, so symbol_check_int_link()
         // would just record def_tsid and return; call it without the lookup.
         //
-        char const *const def_path = sym->def_loc.path;
+        char const *const def_path = sym->def_tloc.path;
         if ( !svd->ignore_extern &&
              (def_path == NULL ||
               !cfg_symbol_is_ignored( TIDY_IGNORE_EXTERN, sym->name,
@@ -2317,10 +2317,10 @@ done:
   // once by a source for which checking is enabled, no matter which source is
   // visited first, so the result doesn't depend on the order of sources.
   //
-  if ( !sym->is_defined && sym->dec_loc.path == NULL &&
+  if ( !sym->is_defined && sym->dec_tloc.path == NULL &&
        !svd->ignore_undefined &&
        !cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED, sym->name, sym_path ) ) {
-    sym->dec_loc = loc_from_SourceLocation( sym_sloc );
+    sym->dec_tloc = loc_from_SourceLocation( sym_sloc );
   }
 
 skip:
@@ -2384,7 +2384,7 @@ unsigned symbols_mark_used( void ) {
   for ( tidy_symbol *sym; (sym = ht_iterator_next( &it )) != NULL; ) {
     if ( sym->is_dead )
       continue;
-    if ( sym->def_loc.path == NULL || symbol_in_unused_scope( sym ) )
+    if ( sym->def_tloc.path == NULL || symbol_in_unused_scope( sym ) )
       sym->is_dead = true;
     else if ( symbol_is_unused( sym ) )
       ++unused_count;
@@ -2419,18 +2419,18 @@ unsigned symbols_print_undefined( void ) {
 
   array_qsort(
     &symbol_array,
-    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_dec_loc )
+    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_dec_tloc )
   );
 
   char const *prev_path = "";
   for ( size_t i = 0; i < symbol_array.len; ++i ) {
     tidy_symbol const *const sym = array_at_nc( &symbol_array, i );
-    if ( strcmp( sym->dec_loc.path, prev_path ) != 0 ) {
-      prev_path = sym->dec_loc.path;
-      symbol_print_path( sym, offsetof( tidy_symbol, dec_loc ) );
+    if ( strcmp( sym->dec_tloc.path, prev_path ) != 0 ) {
+      prev_path = sym->dec_tloc.path;
+      symbol_print_path( sym, offsetof( tidy_symbol, dec_tloc ) );
       EPUTS( ": undefined symbols:\n" );
     }
-    symbol_print( sym, offsetof( tidy_symbol, dec_loc ) );
+    symbol_print( sym, offsetof( tidy_symbol, dec_tloc ) );
     EPUTC( '\n' );
   } // for
 
@@ -2455,18 +2455,18 @@ void symbols_print_unused( unsigned unused_count ) {
 
   array_qsort(
     &symbol_array,
-    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_def_loc )
+    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_def_tloc )
   );
 
   char const *prev_path = "";
   for ( size_t i = 0; i < symbol_array.len; ++i ) {
     tidy_symbol const *const sym = array_at_nc( &symbol_array, i );
-    if ( strcmp( sym->def_loc.path, prev_path ) != 0 ) {
-      prev_path = sym->def_loc.path;
-      symbol_print_path( sym, offsetof( tidy_symbol, def_loc ) );
+    if ( strcmp( sym->def_tloc.path, prev_path ) != 0 ) {
+      prev_path = sym->def_tloc.path;
+      symbol_print_path( sym, offsetof( tidy_symbol, def_tloc ) );
       EPUTS( ": unused symbols:\n" );
     }
-    symbol_print( sym, offsetof( tidy_symbol, def_loc ) );
+    symbol_print( sym, offsetof( tidy_symbol, def_tloc ) );
     EPUTC( '\n' );
   } // for
 
@@ -2499,24 +2499,24 @@ unsigned symbols_print_unneeded_external( void ) {
 
   array_qsort(
     &symbol_array,
-    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_def_loc )
+    POINTER_CAST( array_cmp_fn_t, &symbol_cmp_by_def_tloc )
   );
 
   char const *prev_path = "";
   for ( size_t i = 0; i < symbol_array.len; ++i ) {
     tidy_symbol const *const sym = array_at_nc( &symbol_array, i );
-    if ( strcmp( sym->def_loc.path, prev_path ) != 0 ) {
-      prev_path = sym->def_loc.path;
-      symbol_print_path( sym, offsetof( tidy_symbol, def_loc ) );
+    if ( strcmp( sym->def_tloc.path, prev_path ) != 0 ) {
+      prev_path = sym->def_tloc.path;
+      symbol_print_path( sym, offsetof( tidy_symbol, def_tloc ) );
       EPUTS( ": unneeded external linkage:\n" );
     }
-    symbol_print( sym, offsetof( tidy_symbol, def_loc ) );
+    symbol_print( sym, offsetof( tidy_symbol, def_tloc ) );
 
-    if ( sym->ext_link.header_dec_loc.path != NULL ) {
+    if ( sym->ext_link.header_dec_tloc.path != NULL ) {
       EPUTS( " (delete or move declaration at " );
       color_start( stderr, sgr_locus );
-      EPRINTF( "\"%s\":%u,%u", sym->ext_link.header_dec_loc.path,
-        sym->ext_link.header_dec_loc.line, sym->ext_link.header_dec_loc.col );
+      EPRINTF( "\"%s\":%u,%u", sym->ext_link.header_dec_tloc.path,
+        sym->ext_link.header_dec_tloc.line, sym->ext_link.header_dec_tloc.col );
       color_end( stderr, sgr_locus );
       EPUTC( ')' );
     }
