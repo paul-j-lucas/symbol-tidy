@@ -1,0 +1,5 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config root-in-if.c
+"root-in-if.c": warning: unused symbols:
+   23, 9 | "TRULY_UNUSED"
+symbol-tidy: 1 unused symbol
+
