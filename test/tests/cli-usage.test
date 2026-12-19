@@ -1,9 +1,9 @@
 EXPECTED_EXIT=64
 
-test_symbol_tidy
-test_symbol_tidy foo
+test_tidy
+test_tidy foo
 
-test_symbol_tidy -- no-extension
-test_symbol_tidy -- unknown-extension.x
+test_tidy -- no-extension
+test_tidy -- unknown-extension.x
 
 # vim:set syntax=bash et sw=2 ts=2:

@@ -1,6 +1,6 @@
 EXPECTED_EXIT=74
 
-test_symbol_tidy \
+test_tidy \
   -Xtidy --directory=/does/not/exist \
   foo.c
 

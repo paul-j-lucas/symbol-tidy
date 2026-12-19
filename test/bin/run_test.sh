@@ -52,14 +52,6 @@ assert_path_exists() {
   [ -e "$1" ] || error 66 "$1: file not found"
 }
 
-test_symbol_tidy() {
-  echo '$ symbol-tidy' $@
-  symbol-tidy $@ 2>&1
-  STATUS=$?
-  echo
-  return $STATUS
-}
-
 local_basename() {
   ##
   # Autoconf, 11.15:
@@ -94,6 +86,14 @@ print_result() {
   then echo $COLOR$result$COLOR_NONE: $*
   else echo $result: $*
   fi
+}
+
+test_tidy() {
+  echo '$ symbol-tidy' $@
+  symbol-tidy $@ 2>&1
+  STATUS=$?
+  echo
+  return $STATUS
 }
 
 usage() {
@@ -230,7 +230,7 @@ reset_test_env() {
   unset XDG_CONFIG_DIRS
 }
 
-run_symbol_tidy_test() {
+run_tidy_test() {
   EXPECTED_OUTPUT="$EXPECTED_DIR/$(echo $TEST_NAME | sed s/test$/out/)"
   assert_path_exists "$EXPECTED_OUTPUT"
 
@@ -241,7 +241,7 @@ run_symbol_tidy_test() {
   ACTUAL_EXIT=$?
   if [ "$ACTUAL_EXIT" -eq "$EXPECTED_EXIT" ]
   then
-    DIFF_FILE="$TMPDIR/symbol_tidy_diff_$$_"
+    DIFF_FILE="$TMPDIR/tidy_diff_$$_"
     if diff -u "$EXPECTED_OUTPUT" "$LOG_FILE" > "$DIFF_FILE"
     then pass
     else fail; mv "$DIFF_FILE" "$LOG_FILE"
@@ -255,7 +255,7 @@ run_symbol_tidy_test() {
 }
 
 case "$TEST" in
-*.test) run_symbol_tidy_test ;;
+*.test) run_tidy_test ;;
 esac
 
 # vim:set et sw=2 ts=2:

@@ -1,34 +1,34 @@
 EXPECTED_EXIT=1
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-extern.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-extern-symbols.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-forward.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-forward-symbols.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-undefined.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-undefined-symbols.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-unused.toml \
   ignore.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-unused-symbols.toml \
   ignore.c
 

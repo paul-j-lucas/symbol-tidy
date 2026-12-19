@@ -1,14 +1,14 @@
 EXPECTED_EXIT=1
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   undefined-prog.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   undefined-lib.c
 
-test_symbol_tidy $TIDY_TEST_OPTIONS \
+test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=undefined-lib.toml \
   -Xtidy --verbose=S \
   undefined-lib.c

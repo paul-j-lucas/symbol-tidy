@@ -1,58 +1,58 @@
 EXPECTED_EXIT=64
 
-test_symbol_tidy -Xtidy
-test_symbol_tidy -Xtidy X
+test_tidy -Xtidy
+test_tidy -Xtidy X
 
-test_symbol_tidy -Xtidy --bogus
-test_symbol_tidy -Xtidy -b
-test_symbol_tidy -Xtidy foo.c
+test_tidy -Xtidy --bogus
+test_tidy -Xtidy -b
+test_tidy -Xtidy foo.c
 
-test_symbol_tidy -Xtidy --compiler
-test_symbol_tidy -Xtidy --compiler=
-test_symbol_tidy -Xtidy -p
+test_tidy -Xtidy --compiler
+test_tidy -Xtidy --compiler=
+test_tidy -Xtidy -p
 
-test_symbol_tidy -Xtidy --config
-test_symbol_tidy -Xtidy --config=
-test_symbol_tidy -Xtidy -c
+test_tidy -Xtidy --config
+test_tidy -Xtidy --config=
+test_tidy -Xtidy -c
 
-test_symbol_tidy -Xtidy --directory
-test_symbol_tidy -Xtidy --directory=
-test_symbol_tidy -Xtidy -d
+test_tidy -Xtidy --directory
+test_tidy -Xtidy --directory=
+test_tidy -Xtidy -d
 
-test_symbol_tidy -Xtidy --color
-test_symbol_tidy -Xtidy --color=
-test_symbol_tidy -Xtidy --color=X
-test_symbol_tidy -Xtidy -k
-test_symbol_tidy -Xtidy -kX
+test_tidy -Xtidy --color
+test_tidy -Xtidy --color=
+test_tidy -Xtidy --color=X
+test_tidy -Xtidy -k
+test_tidy -Xtidy -kX
 
-test_symbol_tidy -Xtidy --error
-test_symbol_tidy -Xtidy --error=
-test_symbol_tidy -Xtidy --error=X
-test_symbol_tidy -Xtidy -e
-test_symbol_tidy -Xtidy -eX
+test_tidy -Xtidy --error
+test_tidy -Xtidy --error=
+test_tidy -Xtidy --error=X
+test_tidy -Xtidy -e
+test_tidy -Xtidy -eX
 
-test_symbol_tidy -Xtidy --file
-test_symbol_tidy -Xtidy --file=
-test_symbol_tidy -Xtidy -f
+test_tidy -Xtidy --file
+test_tidy -Xtidy --file=
+test_tidy -Xtidy -f
 
-test_symbol_tidy -Xtidy --verbose
-test_symbol_tidy -Xtidy --verbose=
-test_symbol_tidy -Xtidy --verbose=X
-test_symbol_tidy -Xtidy -V
-test_symbol_tidy -Xtidy -VX
+test_tidy -Xtidy --verbose
+test_tidy -Xtidy --verbose=
+test_tidy -Xtidy --verbose=X
+test_tidy -Xtidy -V
+test_tidy -Xtidy -VX
 
-test_symbol_tidy --help X
-test_symbol_tidy --help=X
-test_symbol_tidy --help --version
+test_tidy --help X
+test_tidy --help=X
+test_tidy --help --version
 
-test_symbol_tidy minimal.c --language
-test_symbol_tidy minimal.c --language=
-test_symbol_tidy minimal.c --language=X
+test_tidy minimal.c --language
+test_tidy minimal.c --language=
+test_tidy minimal.c --language=X
 
-test_symbol_tidy minimal.c -x
-test_symbol_tidy minimal.c -xX
+test_tidy minimal.c -x
+test_tidy minimal.c -xX
 
-test_symbol_tidy --version X
-test_symbol_tidy --version=X
+test_tidy --version X
+test_tidy --version=X
 
 # vim:set syntax=bash et sw=2 ts=2:
