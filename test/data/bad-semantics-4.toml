@@ -1,4 +1,13 @@
+[symbol-tidy]
+ignore-symbols = "*::ns::name"
+
 ["foo@bar"]
 ignore-cxx-copy-assigns = true
+
+["foo.cpp"]
+ignore-symbols = [
+  "*::A::b",
+  "*::Outer::Inner::f"
+]
 
 # vim:se et sw=2 ts=2:
