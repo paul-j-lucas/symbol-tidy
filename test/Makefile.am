@@ -30,6 +30,7 @@ TESTS=	tests/anon-class.test \
 	tests/block-scope.test \
 	tests/enum.test \
 	tests/extern-macro.test \
+	tests/extern-var-def.test \
 	tests/func-typedef.test \
 	tests/fwd_dec.test \
 	tests/labels.test \
