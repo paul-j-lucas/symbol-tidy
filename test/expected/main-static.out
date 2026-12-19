@@ -1,0 +1,5 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config main-static.c
+"main-static.c": warning: unused symbols:
+    6,12 | "main"
+symbol-tidy: 1 unused symbol
+
