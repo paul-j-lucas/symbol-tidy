@@ -1,3 +1,45 @@
+2026-12-19  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * test/Makefile.am, root-in-if.c, root-in-if.out, root-in-if.test: Added
+     root-in-if.test.
+   * source.c, test/Makefile.am, source_cpp_visit.c, source_cpp_visit_sys.h,
+     source_cpp_visit.out, source_cpp_visit.test: Fixes for #if and #else; and
+     tests for them.
+   * cli-options.out, cli-options.test: Added -- CLI test.
+   * clang_util.c: Revert "Added explicit == NULL."
+   * clang_util.c: Added explicit == NULL.
+   * redundant.out, redundant.test: --no-redundant test.
+   * run_test.sh, update_test.sh, anon-class.test, auto_delete_pool.test,
+     block-scope.test, c-cxx-1.test, c-cxx-2.test, cli-compiler-no-exists.test,
+     cli-compiler-no-include-end.test, cli-compiler-no-include-start.test,
+     cli-directory-error.test, cli-error-always.test, cli-help.test,
+     cli-ignore.test, cli-options-error.test, cli-options.test, cli-usage.test,
+     config-bad-semantics-1.test, config-bad-semantics-2.test,
+     config-bad-semantics-3.test, config-bad-semantics-4.test,
+     config-bad-toml.test, config-ignore-false.test, config-ignore-paths.test,
+     config-ignore-symbols.test, config-ignore.test, config-root-symbols.test,
+     constructors.test, destructors.test, dup-source.test, encoded_char.test,
+     enoent.test, enum.test, error.test, exception-unused.test,
+     exception-used.test, extern-macro.test, extern-var-def.test, friend.test,
+     func-template.test, func-typedef.test, functor.test, fwd_dec.test,
+     home.test, ignore-cxx.test, labels.test, libclang-error.test,
+     linkage-spec-namespace.test, macros-scoped.test, main-namespace.test,
+     main-static.test, main-tag.test, maybe_unused.test,
+     mbr-by-name-implicit-inst.test, mbr-by-name-partial-spec.test,
+     member_by_name.test, new-delete.test, operator-in-base.test,
+     overloaded.test, range-for.test, redundant.test, std-exclude.test,
+     streambuf-overflow.test, template-adl-unused.test, template-adl.test,
+     template-bare-param.test, template-constructors.test,
+     template-non-type.test, template-omanip.test, type_ctors_param.test,
+     undefined.test, unique_ptr.test, using.test, xdg.test:
+     s/test_symbol_tidy/test_tidy/
+   * test/Makefile.am, extern-var-def.c, extern-var-def.out,
+     extern-var-def.test: tidy_isCursorDefinition test.
+   * test/Makefile.am, main-namespace.cpp, main-static.c, main-tag.c,
+     main-namespace.out, main-static.out, main-tag.out, main-namespace.test,
+     main-static.test, main-tag.test: tidy_Cursor_isExternalGlobalFunction
+     tests.
+
 2026-12-18  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * test/Makefile.am, linkage-spec-namespace.cpp, linkage-spec-namespace.out,
