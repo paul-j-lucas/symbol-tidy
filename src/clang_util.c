@@ -1434,8 +1434,10 @@ CXFileUniqueID tidy_getFileUniqueID( CXFile file ) {
   CXFileUniqueID fuid;
   if ( unlikely( clang_getFileUniqueID( file, &fuid ) != 0 ) ) {
     // LCOV_EXCL_START
+    //
     // clang_getFileUniqueID() failed, but we still want an ID: get a hash of
     // its full path.
+    //
     CXString const    abs_path_cxs = tidy_File_getRealPathName( file );
     char const *const abs_path = clang_getCString( abs_path_cxs );
     fnv1a_t const     hash = fnv1a_str( abs_path );
@@ -1447,6 +1449,7 @@ CXFileUniqueID tidy_getFileUniqueID( CXFile file ) {
     };
     // LCOV_EXCL_STOP
   }
+
   return fuid;
 }
 
@@ -1455,9 +1458,9 @@ CXFile tidy_getLocation_File( CXSourceLocation sloc ) {
 
   if ( file == NULL ) {
     //
-    // If tidy_getSpellingLocation_File() returns a NULL file, it can mean that
-    // the symbol was formed via preprocessor token pasting, e.g., foo_ ## bar.
-    // Fall back to tidy_getFileLocation_File().
+    // If tidy_getSpellingLocation_File() returns NULL, it can mean that the
+    // symbol was formed via preprocessor token pasting, e.g., foo_ ## bar:
+    // fall back to tidy_getFileLocation_File().
     //
     file = tidy_getFileLocation_File( sloc );
   }
