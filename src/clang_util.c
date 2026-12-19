@@ -1304,6 +1304,7 @@ char* tidy_dupCursorSpelling( CXCursor cursor ) {
   return tidy_dupCString( name_cxs );
 }
 
+// LCOV_EXCL_START: only called from code that's also excluded from coverage.
 CXString tidy_File_getRealPathName( CXFile file ) {
   assert( file != NULL );
 
@@ -1311,14 +1312,13 @@ CXString tidy_File_getRealPathName( CXFile file ) {
   char const *const abs_path = clang_getCString( abs_path_cxs );
 
   if ( unlikely( null_or_empty( abs_path ) ) ) {
-    // LCOV_EXCL_START
     clang_disposeString( abs_path_cxs );
     abs_path_cxs = clang_getFileName( file );
-    // LCOV_EXCL_STOP
   }
 
   return abs_path_cxs;
 }
+// LCOV_EXCL_STOP
 
 fnv1a_t tidy_FileUniqueID_hash( CXFileUniqueID const *fuid ) {
   fnv1a_t hash = FNV1A_INIT;
