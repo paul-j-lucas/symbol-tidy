@@ -77,6 +77,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/func-template.test \
 	tests/functor.test \
 	tests/ignore-cxx.test \
+	tests/linkage-spec-namespace.test \
 	tests/macros-scoped.test \
 	tests/mbr-by-name-implicit-inst.test \
 	tests/mbr-by-name-partial-spec.test \
