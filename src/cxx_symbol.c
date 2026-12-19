@@ -323,9 +323,9 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
   if ( !svd->cxx_member.found ) {
     CXCursor const tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
-      CXSourceLocation const cls_loc = clang_getCursorLocation( cls_csr );
-      CXSourceLocation const tmpl_loc = clang_getCursorLocation( tmpl_csr );
-      if ( clang_equalLocations( cls_loc, tmpl_loc ) ) {
+      CXSourceLocation const cls_sloc = clang_getCursorLocation( cls_csr );
+      CXSourceLocation const tmpl_sloc = clang_getCursorLocation( tmpl_csr );
+      if ( clang_equalLocations( cls_sloc, tmpl_sloc ) ) {
         tidy_visitClassChildren(
           tmpl_csr, &cxx_member_add_refs_by_name_visitor, svd
         );

@@ -180,12 +180,12 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
     // LCOV_EXCL_STOP
   }
 
-  CXSourceLocation const start_loc =
+  CXSourceLocation const start_sloc =
     clang_getLocation( svd->source->tu, file, 1, 1 );
-  CXSourceLocation const end_loc = clang_getLocationForOffset(
+  CXSourceLocation const end_sloc = clang_getLocationForOffset(
     svd->source->tu, file, STATIC_CAST( unsigned, file_size )
   );
-  CXSourceRange const file_range = clang_getRange( start_loc, end_loc );
+  CXSourceRange const file_range = clang_getRange( start_sloc, end_sloc );
 
   CXToken *tokens;
   unsigned token_count;
@@ -196,9 +196,9 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
   CXCursor const tu_csr = clang_getTranslationUnitCursor( svd->source->tu );
 
   for ( unsigned i = 0; i < token_count; ++i ) {
-    CXSourceLocation const token_loc =
+    CXSourceLocation const token_sloc =
       clang_getTokenLocation( svd->source->tu, tokens[i] );
-    if ( clang_Location_isInSystemHeader( token_loc ) )
+    if ( clang_Location_isInSystemHeader( token_sloc ) )
       continue;
 
     CXTokenKind token_kind = clang_getTokenKind( tokens[i] );
@@ -219,7 +219,7 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
     if ( directive_idx == -1 )
       continue;
 
-    unsigned last_line = tidy_getSpellingLocation_Line( token_loc );
+    unsigned last_line = tidy_getSpellingLocation_Line( token_sloc );
 
     while ( ++i < token_count ) {
       unsigned const token_line =

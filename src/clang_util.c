@@ -120,7 +120,7 @@ struct getFieldInitializer_data {
  * Additional data passed to getInheritedConstructor_visitor().
  */
 struct getInheritedConstructor_data {
-  CXSourceLocation  ctor_loc;           ///< Location of the inherited ctor.
+  CXSourceLocation  ctor_sloc;          ///< Location of the inherited ctor.
   CXCursor          using_csr;          ///< The using declaration, if found.
 };
 
@@ -499,7 +499,7 @@ enum CXChildVisitResult getInheritedConstructor_visitor( CXCursor cursor,
   getInheritedConstructor_data *const gicd = data;
 
   CXSourceLocation const sloc = clang_getCursorLocation( cursor );
-  if ( clang_equalLocations( sloc, gicd->ctor_loc ) ) {
+  if ( clang_equalLocations( sloc, gicd->ctor_sloc ) ) {
     gicd->using_csr = cursor;
     return CXChildVisit_Break;
   }
@@ -563,11 +563,11 @@ static enum CXChildVisitResult hasMaybeUnusedAttr_visitor( CXCursor cursor,
     goto skip;                          // LCOV_EXCL_LINE
 
   CXTranslationUnit const tu = clang_Cursor_getTranslationUnit( cursor );
-  CXSourceLocation const start_loc =
+  CXSourceLocation const start_sloc =
     clang_getLocationForOffset( tu, file, offset );
-  CXSourceLocation const end_loc =
+  CXSourceLocation const end_sloc =
     clang_getLocationForOffset( tu, file, offset + ATTR_TOKENIZE_WINDOW_SIZE );
-  CXSourceRange const range = clang_getRange( start_loc, end_loc );
+  CXSourceRange const range = clang_getRange( start_sloc, end_sloc );
 
   CXToken *tokens;
   unsigned token_count;
@@ -898,7 +898,7 @@ CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
     return clang_getNullCursor();
 
   getInheritedConstructor_data gicd = {
-    .ctor_loc = clang_getCursorLocation( cursor ),
+    .ctor_sloc = clang_getCursorLocation( cursor ),
     .using_csr = clang_getNullCursor()
   };
   if ( clang_visitChildren( cls_csr, &getInheritedConstructor_visitor,
@@ -1192,9 +1192,9 @@ bool tidy_Cursor_isForwardDeclarable( CXCursor cursor ) {
 
 bool tidy_Cursor_isImplicitMember( CXCursor cursor ) {
   CXCursor const parent_csr = clang_getCursorSemanticParent( cursor );
-  CXSourceLocation const cursor_loc = clang_getCursorLocation( cursor );
-  CXSourceLocation const parent_loc = clang_getCursorLocation( parent_csr );
-  return clang_equalLocations( cursor_loc, parent_loc );
+  CXSourceLocation const cursor_sloc = clang_getCursorLocation( cursor );
+  CXSourceLocation const parent_sloc = clang_getCursorLocation( parent_csr );
+  return clang_equalLocations( cursor_sloc, parent_sloc );
 }
 
 bool tidy_Cursor_isLocalVarDecl( CXCursor cursor ) {
@@ -1354,17 +1354,17 @@ CXCursor tidy_getCursorByName( char const *name, CXCursor scope_csr ) {
 
 CXSourceRange tidy_getCursorExtent( CXCursor cursor ) {
   CXSourceRange const range = clang_getCursorExtent( cursor );
-  CXSourceLocation    start_loc = clang_getRangeStart( range );
-  CXSourceLocation    end_loc = clang_getRangeEnd( range );
+  CXSourceLocation    start_sloc = clang_getRangeStart( range );
+  CXSourceLocation    end_sloc = clang_getRangeEnd( range );
 
   CXFile start_file, end_file;
   unsigned start_offset, end_offset;
 
   clang_getFileLocation(
-    start_loc, &start_file, /*line=*/NULL, /*column=*/NULL, &start_offset
+    start_sloc, &start_file, /*line=*/NULL, /*column=*/NULL, &start_offset
   );
   clang_getFileLocation(
-    end_loc, &end_file, /*line=*/NULL, /*column=*/NULL, &end_offset
+    end_sloc, &end_file, /*line=*/NULL, /*column=*/NULL, &end_offset
   );
 
   if ( start_file == NULL || !clang_File_isEqual( start_file, end_file ) )
@@ -1372,10 +1372,10 @@ CXSourceRange tidy_getCursorExtent( CXCursor cursor ) {
 
   CXTranslationUnit const tu = clang_Cursor_getTranslationUnit( cursor );
 
-  start_loc = clang_getLocationForOffset( tu, start_file, start_offset );
-  end_loc   = clang_getLocationForOffset( tu, end_file, end_offset );
+  start_sloc = clang_getLocationForOffset( tu, start_file, start_offset );
+  end_sloc   = clang_getLocationForOffset( tu, end_file, end_offset );
 
-  return clang_getRange( start_loc, end_loc );
+  return clang_getRange( start_sloc, end_sloc );
 }
 
 CXFile tidy_getCursorLocation_File( CXCursor cursor ) {
@@ -1475,9 +1475,9 @@ CXCursor tidy_getSpecializedCursorTemplate( CXCursor cursor ) {
   // explicit specialization (template<> ...) is written elsewhere and is a
   // symbol in its own right, so leave it alone.
   //
-  CXSourceLocation const loc  = clang_getCursorLocation( cursor );
-  CXSourceLocation const tmpl_loc = clang_getCursorLocation( tmpl_csr );
-  return clang_equalLocations( loc, tmpl_loc ) ? tmpl_csr : cursor;
+  CXSourceLocation const sloc  = clang_getCursorLocation( cursor );
+  CXSourceLocation const tmpl_sloc = clang_getCursorLocation( tmpl_csr );
+  return clang_equalLocations( sloc, tmpl_sloc ) ? tmpl_csr : cursor;
 }
 
 bool tidy_isCursorDefinition( CXCursor cursor ) {
@@ -1512,16 +1512,16 @@ bool tidy_isEscapedNewline( CXTranslationUnit tu, CXToken const *tokens,
     clang_getTokenExtent( tu, tokens[ token_idx - 1 ] );
   CXSourceRange const curr_range =
     clang_getTokenExtent( tu, tokens[ token_idx ] );
-  CXSourceLocation const prev_loc = clang_getRangeEnd( prev_range );
-  CXSourceLocation const curr_loc = clang_getRangeStart( curr_range );
+  CXSourceLocation const prev_sloc = clang_getRangeEnd( prev_range );
+  CXSourceLocation const curr_sloc = clang_getRangeStart( curr_range );
 
   CXFile prev_file, curr_file;
   unsigned prev_offset, curr_offset;
   clang_getSpellingLocation(
-    prev_loc, &prev_file, /*line=*/NULL, /*column=*/NULL, &prev_offset
+    prev_sloc, &prev_file, /*line=*/NULL, /*column=*/NULL, &prev_offset
   );
   clang_getSpellingLocation(
-    curr_loc, &curr_file, /*line=*/NULL, /*column=*/NULL, &curr_offset
+    curr_sloc, &curr_file, /*line=*/NULL, /*column=*/NULL, &curr_offset
   );
   if ( prev_file == NULL || !clang_File_isEqual( prev_file, curr_file ) )
     return false;
@@ -1550,13 +1550,17 @@ bool tidy_isEscapedNewline( CXTranslationUnit tu, CXToken const *tokens,
   return true;
 }
 
-bool tidy_spellingLocation_isEqual( CXSourceLocation i_loc,
-                                    CXSourceLocation j_loc ) {
+bool tidy_spellingLocation_isEqual( CXSourceLocation i_sloc,
+                                    CXSourceLocation j_sloc ) {
   CXFile    i_file, j_file;
   unsigned  i_line, i_col, j_line, j_col;
 
-  clang_getSpellingLocation( i_loc, &i_file, &i_line, &i_col, /*offset=*/NULL );
-  clang_getSpellingLocation( j_loc, &j_file, &j_line, &j_col, /*offset=*/NULL );
+  clang_getSpellingLocation(
+    i_sloc, &i_file, &i_line, &i_col, /*offset=*/NULL
+  );
+  clang_getSpellingLocation(
+    j_sloc, &j_file, &j_line, &j_col, /*offset=*/NULL
+  );
 
   return  i_line == j_line && i_col == j_col &&
           clang_File_isEqual( i_file, j_file );

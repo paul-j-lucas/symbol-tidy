@@ -206,14 +206,14 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
   if ( !tidy_Cursor_inFileScope( canon_csr ) )
     return;                             // block-scope or friend declaration
 
-  CXSourceLocation const dec_loc = clang_getCursorLocation( fn_csr );
-  CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
+  CXSourceLocation const dec_sloc = clang_getCursorLocation( fn_csr );
+  CXSourceLocation const canon_sloc = clang_getCursorLocation( canon_csr );
 
-  if ( clang_Location_isInSystemHeader( dec_loc ) ||
-       clang_Location_isInSystemHeader( canon_loc ) ) {
+  if ( clang_Location_isInSystemHeader( dec_sloc ) ||
+       clang_Location_isInSystemHeader( canon_sloc ) ) {
     return;                             // LCOV_EXCL_LINE
   }
-  if ( clang_Location_isFromMainFile( canon_loc ) )
+  if ( clang_Location_isFromMainFile( canon_sloc ) )
     return;                             // fwd_dec_maybe_unneeded() handles it
   if ( !tidy_Cursor_inFileScope( fn_csr ) || tidy_Cursor_inMacro( fn_csr ) )
     return;
@@ -221,13 +221,13 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
     return;                             // the redeclaration adds something
   if ( tidy_Cursor_redeclarationAffectsInline( fn_csr, canon_csr ) )
     return;                             // e.g., extern inline
-  if ( tidy_spellingLocation_isEqual( dec_loc, canon_loc ) )
+  if ( tidy_spellingLocation_isEqual( dec_sloc, canon_sloc ) )
     return;                             // same header included twice
 
   CXFile    dec_file;
   unsigned  dec_line, dec_col;
   clang_getSpellingLocation(
-    dec_loc, &dec_file, &dec_line, &dec_col, /*offset=*/NULL
+    dec_sloc, &dec_file, &dec_line, &dec_col, /*offset=*/NULL
   );
 
   red_dec new_rd = {
@@ -243,7 +243,7 @@ void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
     rd->rdp.dec_file = dec_file;
     rd->rdp.dec_visit_id = svd->visit_id;
     clang_getSpellingLocation(
-      canon_loc, &rd->rdp.canon_file, &rd->rdp.canon_line, &rd->rdp.canon_col,
+      canon_sloc, &rd->rdp.canon_file, &rd->rdp.canon_line, &rd->rdp.canon_col,
       /*offset=*/NULL
     );
   }

@@ -321,18 +321,18 @@ static void print_path( CXFile file ) {
 }
 
 void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
-  CXSourceLocation const fn_loc = clang_getCursorLocation( fn_csr );
-  if ( !clang_Location_isFromMainFile( fn_loc ) )
+  CXSourceLocation const fn_sloc = clang_getCursorLocation( fn_csr );
+  if ( !clang_Location_isFromMainFile( fn_sloc ) )
     return;
   if ( !tidy_Cursor_inFileScope( fn_csr ) )
     return;
 
   CXCursor const canon_csr = clang_getCanonicalCursor( fn_csr );
-  CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
+  CXSourceLocation const canon_sloc = clang_getCursorLocation( canon_csr );
   bool const is_unneeded = !clang_equalCursors( fn_csr, canon_csr );
 
   if ( is_unneeded &&
-       (!clang_Location_isFromMainFile( canon_loc ) ||
+       (!clang_Location_isFromMainFile( canon_sloc ) ||
         !tidy_Cursor_inFileScope( canon_csr )) ) {
     //
     // The earlier declaration is either in a header or isn't visible to
@@ -438,10 +438,10 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
   for ( size_t i = 0; i < fwd_array.len; ++i ) {
     fwd = array_at_nc( &fwd_array, i );
 
-    CXSourceLocation const dec_loc = clang_getCursorLocation( fwd->dec_csr );
+    CXSourceLocation const dec_sloc = clang_getCursorLocation( fwd->dec_csr );
     unsigned dec_line, dec_col;
     clang_getSpellingLocation(
-      dec_loc, /*file=*/NULL, &dec_line, &dec_col, /*offset=*/NULL
+      dec_sloc, /*file=*/NULL, &dec_line, &dec_col, /*offset=*/NULL
     );
 
     char *const fn_name = source->lang == CXLanguage_CPlusPlus ?
@@ -461,8 +461,8 @@ unsigned fwd_decs_print_unneeded( tidy_source const *source ) {
       fwd->in_linkage_spec && !tidy_Cursor_inLinkageSpec( fwd->def_csr );
 
     if ( move_attributes || move_linkage_spec ) {
-      CXSourceLocation const def_loc = clang_getCursorLocation( fwd->def_csr );
-      unsigned const def_line = tidy_getSpellingLocation_Line( def_loc );
+      CXSourceLocation const def_sloc = clang_getCursorLocation( fwd->def_csr );
+      unsigned const def_line = tidy_getSpellingLocation_Line( def_sloc );
       EPUTS( " (move " );
       if ( move_attributes )
         EPUTS( "attributes" );

@@ -152,13 +152,13 @@ static bool is_sloc_in_any_range( CXSourceLocation sloc,
 
   for ( size_t i = 0; i < ranges->len; ++i ) {
     CXSourceRange const *const  range = array_at_nc( ranges, i );
-    CXSourceLocation const      start_loc = clang_getRangeStart( *range );
-    CXSourceLocation const      end_loc = clang_getRangeEnd( *range );
+    CXSourceLocation const      start_sloc = clang_getRangeStart( *range );
+    CXSourceLocation const      end_sloc = clang_getRangeEnd( *range );
     CXFile                      start_file, end_file;
     unsigned                    start_offset, end_offset;
 
-    clang_getFileLocation( start_loc, &start_file, NULL, NULL, &start_offset );
-    clang_getFileLocation( end_loc, &end_file, NULL, NULL, &end_offset );
+    clang_getFileLocation( start_sloc, &start_file, NULL, NULL, &start_offset );
+    clang_getFileLocation( end_sloc, &end_file, NULL, NULL, &end_offset );
 
     if ( clang_File_isEqual( file, start_file ) &&
          offset >= start_offset && offset < end_offset ) {

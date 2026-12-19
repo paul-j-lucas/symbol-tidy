@@ -511,26 +511,26 @@ static void loc_cleanup( tidy_loc *tloc ) {
  * Compares two \ref tidy_loc objects by their path, then by line, then by
  * column.
  *
- * @param i_loc The first location.
- * @param j_loc The second location.
+ * @param i_tloc The first location.
+ * @param j_tloc The second location.
  * @return Returns a number less than 0, 0, or greater than 0 if the first
  * location is less than, equal to, or greater than the second, respectively.
  */
 NODISCARD
-static int loc_cmp( tidy_loc const *i_loc, tidy_loc const *j_loc ) {
-  assert( i_loc != NULL );
-  assert( i_loc->path != NULL );
-  assert( j_loc != NULL );
-  assert( j_loc->path != NULL );
+static int loc_cmp( tidy_loc const *i_tloc, tidy_loc const *j_tloc ) {
+  assert( i_tloc != NULL );
+  assert( i_tloc->path != NULL );
+  assert( j_tloc != NULL );
+  assert( j_tloc->path != NULL );
 
-  int const cmp = strcmp( i_loc->path, j_loc->path );
+  int const cmp = strcmp( i_tloc->path, j_tloc->path );
   if ( cmp != 0 )
     return cmp;
-  if ( i_loc->line < j_loc->line ) return -1;
-  if ( i_loc->line > j_loc->line ) return  1;
+  if ( i_tloc->line < j_tloc->line ) return -1;
+  if ( i_tloc->line > j_tloc->line ) return  1;
   // LCOV_EXCL_START
-  if ( i_loc->col  < j_loc->col  ) return -1;
-  if ( i_loc->col  > j_loc->col  ) return  1;
+  if ( i_tloc->col  < j_tloc->col  ) return -1;
+  if ( i_tloc->col  > j_tloc->col  ) return  1;
   return 0;
   // LCOV_EXCL_STOP
 }
@@ -828,7 +828,7 @@ static void stats_print( verbose_stat_ctx *vsc ) {
  *
  * @sa symbols_print_undefined()
  */
-static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_loc,
+static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_sloc,
                             symbols_visit_data *svd ) {
   assert( svd != NULL );
 
@@ -852,17 +852,17 @@ static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_loc,
     sym->parent_sym = svd->curr_sym;
 
   if ( sym->is_root && sym->def_loc.path == NULL )
-    symbol_add_def( sym, dec_loc, svd );
+    symbol_add_def( sym, dec_sloc, svd );
 }
 
 /**
  * Add the symbol's path, line, and column to \a sym.
  *
  * @param sym The tidy_symbol to add the definition for.
- * @param sym_loc The source location of the cursor for \a sym.
+ * @param sym_sloc The source location of the cursor for \a sym.
  * @param svd The symbols_visit_data to use.
  */
-static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_loc,
+static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_sloc,
                             symbols_visit_data const *svd ) {
   assert( sym != NULL );
 
@@ -878,13 +878,13 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_loc,
   loc_cleanup( &sym->def_loc );
 
   clang_getExpansionLocation(
-    sym_loc, &ref_file, &ref_line, &ref_col, /*offset=*/NULL
+    sym_sloc, &ref_file, &ref_line, &ref_col, /*offset=*/NULL
   );
   if ( unlikely( ref_file == NULL ) )
     return;                             // LCOV_EXCL_LINE
 
   clang_getSpellingLocation(
-    sym_loc, &def_file, &def_line, &def_col, /*offset=*/NULL
+    sym_sloc, &def_file, &def_line, &def_col, /*offset=*/NULL
   );
   if ( unlikely( def_file == NULL ) )
     return;                             // LCOV_EXCL_LINE
@@ -933,18 +933,18 @@ skip:
  *
  * @param sym The tidy_symbol for \a sym_csr.
  * @param sym_csr The cursor for the definition of \a sym.
- * @param sym_loc The source location of \a sym_csr.
+ * @param sym_sloc The source location of \a sym_csr.
  * @param svd The symbols_visit_data to use.
  */
 static void symbol_check_int_link( tidy_symbol *sym, CXCursor sym_csr,
-                                   CXSourceLocation sym_loc,
+                                   CXSourceLocation sym_sloc,
                                    symbols_visit_data const *svd ) {
   assert( sym != NULL );
   assert( svd != NULL );
 
   sym->ext_link.def_tsid = svd->source->tsid;
   sym->ext_link.is_def_in_main_file =
-    tidy_Location_isFromFile( sym_loc, svd->source->file );
+    tidy_Location_isFromFile( sym_sloc, svd->source->file );
 
   if ( !sym->ext_link.is_def_in_main_file ||
        !cursor_is_maybe_int_link( sym_csr ) ) {
@@ -959,11 +959,11 @@ static void symbol_check_int_link( tidy_symbol *sym, CXCursor sym_csr,
   CXCursor const canon_csr = clang_getCanonicalCursor( sym_csr );
   if ( clang_equalCursors( canon_csr, sym_csr ) )
     return;
-  CXSourceLocation const canon_loc = clang_getCursorLocation( canon_csr );
-  if ( tidy_Location_isFromFile( canon_loc, svd->source->file ) )
+  CXSourceLocation const canon_sloc = clang_getCursorLocation( canon_csr );
+  if ( tidy_Location_isFromFile( canon_sloc, svd->source->file ) )
     return;
 
-  tidy_loc const header_dec_loc = loc_from_SourceLocation( canon_loc );
+  tidy_loc const header_dec_loc = loc_from_SourceLocation( canon_sloc );
   if ( header_dec_loc.path != NULL ) {
     loc_cleanup( &sym->ext_link.header_dec_loc );
     sym->ext_link.header_dec_loc = header_dec_loc;
@@ -2187,8 +2187,8 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
   if ( unlikely( tidy_Cursor_isInvalid( sym_csr ) ) )
     return NULL;                        // LCOV_EXCL_LINE
 
-  CXSourceLocation const sym_loc = clang_getCursorLocation( sym_csr );
-  CXFile const sym_file = tidy_getLocation_File( sym_loc );
+  CXSourceLocation const sym_sloc = clang_getCursorLocation( sym_csr );
+  CXFile const sym_file = tidy_getLocation_File( sym_sloc );
   if ( sym_file == NULL )
     return NULL;
 
@@ -2320,7 +2320,7 @@ done:
   if ( !sym->is_defined && sym->dec_loc.path == NULL &&
        !svd->ignore_undefined &&
        !cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED, sym->name, sym_path ) ) {
-    sym->dec_loc = loc_from_SourceLocation( sym_loc );
+    sym->dec_loc = loc_from_SourceLocation( sym_sloc );
   }
 
 skip:
