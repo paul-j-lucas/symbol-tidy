@@ -705,8 +705,8 @@ static bool tidy_Cursor_isUnscopedEnumConstantDecl( CXCursor cursor ) {
 
   CXCursor const parent_csr = clang_getCursorSemanticParent( cursor );
   kind = clang_getCursorKind( parent_csr );
-  if ( kind != CXCursor_EnumDecl )
-    return false;
+  if ( unlikely( kind != CXCursor_EnumDecl ) )
+    return false;                       // LCOV_EXCL_LINE
 
   return !clang_EnumDecl_isScoped( parent_csr );
 }
