@@ -1,5 +1,12 @@
 2026-12-18  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, linkage-spec-namespace.cpp, linkage-spec-namespace.out,
+     linkage-spec-namespace.test: Added linkage specification namespace test.
+   * test/Makefile.am, anon-class.c, anon-class.out, anon-class.test: Anonymous
+     class test.
+   * clang_util.c: Added code coverage exclusion comment.
+   * test/Makefile.am, func-typedef.c, func-typedef.out, func-typedef.test:
+     Added function typedef test.
    * constructors-1.cpp, constructors.out: Fully exercising
      getDefaultConstructor_visitor.
    * clang_util.c, clang_util.h, symbol.c, test/Makefile.am, using.cpp,
