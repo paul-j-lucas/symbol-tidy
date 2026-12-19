@@ -645,6 +645,36 @@ static bool test_value_array_bad_value( void ) {
   TEST_FUNC_END();
 }
 
+static bool test_value_array_grow( void ) {
+  TEST_FUNC_BEGIN();
+
+  //
+  // The array starts with a capacity of TOML_ARRAY_CAP_MIN (4) and grows by
+  // 1.5x when full: 6 elements force two reallocations (4 -> 6 -> 9).
+  //
+  toml_test test;
+  toml_test_init( &test,
+    "[test]                     \n"
+    "ab = [ 1, 2, 3, 4, 5, 6 ]  \n"
+  );
+
+  if ( TEST( toml_table_next( &test.toml, &test.table ) ) ) {
+    toml_value const *const value = toml_table_find( &test.table, "ab" );
+    if ( TEST( value != NULL ) &&
+         TEST( value->type == TOML_ARRAY ) &&
+         TEST( value->a.size == 6 ) ) {
+      for ( unsigned i = 0; i < 6; ++i ) {
+        TEST( value->a.values[i].type == TOML_INT ) &&
+          TEST( value->a.values[i].i == (long)i + 1 );
+      } // for
+    }
+  }
+
+  toml_error_print( &test.toml );
+  toml_test_cleanup( &test );
+  TEST_FUNC_END();
+}
+
 static bool test_value_array_missing_comma( void ) {
   TEST_FUNC_BEGIN();
 
@@ -1396,6 +1426,7 @@ int main( int argc, char const *const argv[] ) {
     test_value_array();
     test_value_array_bad_comma();
     test_value_array_bad_value();
+    test_value_array_grow();
     test_value_array_missing_comma();
     test_value_array_unex_eof();
 
