@@ -4,4 +4,14 @@ test_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   redundant.c
 
+test_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --no-redundant \
+  redundant.c
+
+test_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy -R \
+  redundant.c
+
 # vim:set syntax=bash et sw=2 ts=2:
