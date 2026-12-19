@@ -14,4 +14,8 @@ test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy -R \
   redundant.c
 
+test_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --config=ignore-redundant.toml \
+  redundant.c
+
 # vim:set syntax=bash et sw=2 ts=2:

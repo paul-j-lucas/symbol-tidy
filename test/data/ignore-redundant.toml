@@ -1,0 +1,4 @@
+[symbol-tidy]
+ignore-redundant-symbols = [
+  "redundant_dec_1"
+]
