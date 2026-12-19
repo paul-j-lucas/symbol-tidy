@@ -1311,7 +1311,7 @@ CXString tidy_File_getRealPathName( CXFile file ) {
   CXString          abs_path_cxs = clang_File_tryGetRealPathName( file );
   char const *const abs_path = clang_getCString( abs_path_cxs );
 
-  if ( unlikely( null_or_empty( abs_path ) == NULL ) ) {
+  if ( unlikely( null_or_empty( abs_path ) ) ) {
     clang_disposeString( abs_path_cxs );
     abs_path_cxs = clang_getFileName( file );
   }
