@@ -26,7 +26,8 @@ AUTOMAKE_OPTIONS = 1.12			# needed for TEST_LOG_DRIVER
 ###############################################################################
 
 # C tests
-TESTS=	tests/block-scope.test \
+TESTS=	tests/anon-class.test \
+	tests/block-scope.test \
 	tests/enum.test \
 	tests/extern-macro.test \
 	tests/func-typedef.test \
