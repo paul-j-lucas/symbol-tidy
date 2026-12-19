@@ -264,6 +264,26 @@ static bool test_key_invalid_char( void ) {
   TEST_FUNC_END();
 }
 
+static bool test_key_invalid_char_in_bare_key( void ) {
+  TEST_FUNC_BEGIN();
+
+  // An invalid character immediately follows a bare key character.
+  toml_test test;
+  toml_test_init( &test,
+    "[test]\n"
+    "k\x01"
+  );
+
+  TEST( !toml_table_next( &test.toml, &test.table ) )
+    && TEST( test.toml.error == TOML_ERR_INVALID_CHAR )
+    && TEST( test.toml.loc.line == 2 )
+    && TEST( test.toml.loc.col  == 2 );
+
+  toml_error_print( &test.toml );
+  toml_test_cleanup( &test );
+  TEST_FUNC_END();
+}
+
 static bool test_key_unexpected_char( void ) {
   TEST_FUNC_BEGIN();
 
@@ -1447,6 +1467,7 @@ int main( int argc, char const *const argv[] ) {
     test_key_duplicate();
     test_key_empty();
     test_key_invalid_char();
+    test_key_invalid_char_in_bare_key();
     test_key_unexpected_char();
 
     test_table_name_duplicate();
