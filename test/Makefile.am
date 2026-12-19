@@ -38,6 +38,7 @@ TESTS=	tests/anon-class.test \
 	tests/main-tag.test \
 	tests/maybe_unused.test \
 	tests/redundant.test \
+	tests/source_cpp_visit.test \
 	tests/undefined.test
 
 # Command-line option tests.

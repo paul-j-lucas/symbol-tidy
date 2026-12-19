@@ -170,9 +170,11 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
   assert( file != NULL );
   assert( path != NULL );
 
+  CXTranslationUnit const tu = svd->source->tu;
+
   size_t file_size;
   char const *const source_text =
-    clang_getFileContents( svd->source->tu, file, &file_size );
+    clang_getFileContents( tu, file, &file_size );
   if ( unlikely( source_text == NULL ) ) {
     // LCOV_EXCL_START
     print_file_error( path, 0, 0, "libclang could not load file\n" );
@@ -181,51 +183,62 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
   }
 
   CXSourceLocation const start_sloc =
-    clang_getLocation( svd->source->tu, file, 1, 1 );
+    clang_getLocation( tu, file, 1, 1 );
   CXSourceLocation const end_sloc = clang_getLocationForOffset(
-    svd->source->tu, file, STATIC_CAST( unsigned, file_size )
+    tu, file, STATIC_CAST( unsigned, file_size )
   );
   CXSourceRange const file_range = clang_getRange( start_sloc, end_sloc );
 
   CXToken *tokens;
   unsigned token_count;
-  clang_tokenize( svd->source->tu, file_range, &tokens, &token_count );
+  clang_tokenize( tu, file_range, &tokens, &token_count );
   if ( unlikely( token_count == 0 ) )
     return;                             // LCOV_EXCL_LINE
 
-  CXCursor const tu_csr = clang_getTranslationUnitCursor( svd->source->tu );
+  CXCursor const tu_csr = clang_getTranslationUnitCursor( tu );
 
   for ( unsigned i = 0; i < token_count; ++i ) {
     CXSourceLocation const token_sloc =
-      clang_getTokenLocation( svd->source->tu, tokens[i] );
+      clang_getTokenLocation( tu, tokens[i] );
     if ( clang_Location_isInSystemHeader( token_sloc ) )
       continue;
 
     CXTokenKind token_kind = clang_getTokenKind( tokens[i] );
     if ( token_kind != CXToken_Punctuation )
       continue;
-    if ( !tidy_Token_isSpellingEqualTo( svd->source->tu, tokens[i], "#" ) )
+    if ( !tidy_Token_isSpellingEqualTo( tu, tokens[i], "#" ) )
       continue;
-    if ( ++i == token_count )
-      break;
+    if ( unlikely( ++i == token_count ) )
+      break;                            // LCOV_EXCL_LINE
 
     token_kind = clang_getTokenKind( tokens[i] );
-    if ( token_kind != CXToken_Identifier )
-      continue;
-    int const directive_idx = tidy_Token_isSpellingEqualToAny(
-      svd->source->tu, tokens[i],
-      "if", "ifdef", "ifndef", "elif", "elifdef", "elifndef"
-    );
-    if ( directive_idx == -1 )
-      continue;
+    switch ( token_kind ) {
+      case CXToken_Identifier:
+        if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], "ifdef", "ifndef",
+                                              "elif", "elifdef", "elifndef" )
+             == -1 ) {
+          continue;
+        }
+        break;
+
+      case CXToken_Keyword:
+        if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], "if", "else" )
+             == -1 ) {
+          continue;
+        }
+        break;
+
+      default:
+        continue;
+    } // switch
 
     unsigned last_line = tidy_getSpellingLocation_Line( token_sloc );
 
     while ( ++i < token_count ) {
       unsigned const token_line =
-        tidy_getTokenLocation_Line( svd->source->tu, tokens[i] );
+        tidy_getTokenLocation_Line( tu, tokens[i] );
       if ( token_line > last_line ) {
-        if ( !tidy_isEscapedNewline( svd->source->tu, tokens, i ) ) {
+        if ( !tidy_isEscapedNewline( tu, tokens, i ) ) {
           --i;
           break;
         }
@@ -237,7 +250,7 @@ static void source_cpp_visit( symbols_visit_data *svd, CXFile file,
         continue;
 
       CXString const token_cxs =
-        clang_getTokenSpelling( svd->source->tu, tokens[i] );
+        clang_getTokenSpelling( tu, tokens[i] );
       char const *const token_cs = clang_getCString( token_cxs );
 
       if ( strcmp( token_cs, "defined" ) == 0 )
@@ -254,7 +267,7 @@ skip: clang_disposeString( token_cxs );
     } // while
   } // for
 
-  clang_disposeTokens( svd->source->tu, tokens, token_count );
+  clang_disposeTokens( tu, tokens, token_count );
 }
 
 /**
