@@ -473,6 +473,44 @@ static bool test_table_name_invalid_char3( void ) {
   TEST_FUNC_END();
 }
 
+static bool test_table_name_missing_bracket( void ) {
+  TEST_FUNC_BEGIN();
+
+  // A key is parsed, but the next character isn't the closing ']'.
+  toml_test test;
+  toml_test_init( &test,
+    "[test x]\n"
+  );
+
+  TEST( !toml_table_next( &test.toml, &test.table ) )
+    && TEST( test.toml.error == TOML_ERR_UNEXPECTED_CHAR )
+    && TEST( test.toml.loc.line == 1 )
+    && TEST( test.toml.loc.col  == 7 );
+
+  toml_error_print( &test.toml );
+  toml_test_cleanup( &test );
+  TEST_FUNC_END();
+}
+
+static bool test_table_name_missing_bracket_eof( void ) {
+  TEST_FUNC_BEGIN();
+
+  // A key is parsed, but EOF is reached before the closing ']'.
+  toml_test test;
+  toml_test_init( &test,
+    "[test"
+  );
+
+  TEST( !toml_table_next( &test.toml, &test.table ) )
+    && TEST( test.toml.error == TOML_ERR_UNEXPECTED_EOF )
+    && TEST( test.toml.loc.line == 1 )
+    && TEST( test.toml.loc.col  == 5 );
+
+  toml_error_print( &test.toml );
+  toml_test_cleanup( &test );
+  TEST_FUNC_END();
+}
+
 static bool test_table_name_valid( void ) {
   TEST_FUNC_BEGIN();
 
@@ -654,8 +692,8 @@ static bool test_value_array_grow( void ) {
   //
   toml_test test;
   toml_test_init( &test,
-    "[test]                     \n"
-    "ab = [ 1, 2, 3, 4, 5, 6 ]  \n"
+    "[test]                 \n"
+    "ab = [ 1, 2, 3, 4, 5, 6 ]\n"
   );
 
   if ( TEST( toml_table_next( &test.toml, &test.table ) ) ) {
@@ -1416,6 +1454,8 @@ int main( int argc, char const *const argv[] ) {
     test_table_name_invalid_char();
     test_table_name_invalid_char2();
     test_table_name_invalid_char3();
+    test_table_name_missing_bracket();
+    test_table_name_missing_bracket_eof();
     test_table_name_valid();
 
     test_invalid_char();
