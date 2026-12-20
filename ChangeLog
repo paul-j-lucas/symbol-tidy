@@ -1,5 +1,29 @@
 2026-12-19  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * source_cpp_visit.out, source_cpp_visit.test: Added test for -I followed by
+     whitespace.
+   * path_util_test.c: More path_util tests.
+   * root-symbols/api.c, root-symbols/api.h, root-symbols/extra.c,
+     root-symbols/foo.c, root-symbols/gen.c, root-symbols/high_gen.c,
+     root-symbols/layer_high_priority.toml, root-symbols/low_gen.c,
+     root-symbols/symbol-tidy.toml, config-root-symbols-2.out,
+     config-root-symbols-2.test: More cfg.c tests.
+   * cfg.c: Fixed setting .layer_id when parsing TOML array.
+   * cfg.c: Better fix for root symbols, plus deterministic sorting for root
+     symbols dump.
+   * cfg.c: Fixed root symbols for different paths.
+   * test/Makefile.am, lib-bar.c, lib-foo.c, root-symbols-2.toml,
+     config-root-symbols-2.out, config-root-symbols-2.test: Another test.
+   * ignore_bool_parse-source.toml, config-ignore-paths.out,
+     config-ignore-paths.test: Another test.
+   * bad-semantics-4.toml, config-bad-semantics-4.out: TOML *:: tests.
+   * ignore-redundant.toml, redundant.out, redundant.test:
+     ignore-redundant-symbols test.
+   * options.c: Added code coverage exclusion comments.
+   * array_test.c: Added array trailing batch test.
+   * toml_lite.c: Added code coverage exclusion comments.
+   * toml_test.c: More TOML test coverage.
+   * toml_test.c: Now testing growing a TOML array.
    * test/Makefile.am, root-in-if.c, root-in-if.out, root-in-if.test: Added
      root-in-if.test.
    * source.c, test/Makefile.am, source_cpp_visit.c, source_cpp_visit_sys.h,
