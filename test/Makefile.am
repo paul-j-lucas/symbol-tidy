@@ -65,7 +65,7 @@ TESTS+=	tests/config-bad-semantics-1.test \
 	tests/config-ignore-false.test \
 	tests/config-ignore-paths.test \
 	tests/config-ignore-symbols.test \
-	tests/config-root-symbols.test \
+	tests/config-root-symbols-1.test \
 	tests/config-root-symbols-2.test
 
 # Error tests.

@@ -1,5 +1,0 @@
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=root-symbols.toml root-symbols.c
-"root-symbols.toml":4,3: warning: "root_var" already rooted
-"root-symbols.toml":8,3: warning: "root-symbols.h" already rooted from
-symbol-tidy: 2 warnings generated
-

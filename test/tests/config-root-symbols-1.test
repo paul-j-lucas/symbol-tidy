@@ -1,7 +1,7 @@
 EXPECTED_EXIT=0
 
 test_tidy $TIDY_TEST_OPTIONS \
-  -Xtidy --config=root-symbols.toml \
+  -Xtidy --config=root-symbols-1.toml \
   root-symbols.c
 
 # vim:set syntax=bash et sw=2 ts=2:
