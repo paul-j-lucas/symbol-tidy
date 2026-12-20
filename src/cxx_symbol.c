@@ -307,14 +307,38 @@ CXChildVisitResult cxx_find_begin_end_base_visitor( CXCursor cursor,
   if ( tidy_Cursor_isInvalid( base_csr ) )
     goto skip;                          // e.g., "struct S : T" with T a param
 
-  cxx_find_begin_end_members( base_csr, svd );
-  if ( !clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) &&
-       !clang_Cursor_isNull( svd->cxx_for_range.end_csr ) ) {
+  if ( cxx_find_begin_end_members( base_csr, svd ) )
     return CXChildVisit_Break;
-  }
 
 skip:
   return CXChildVisit_Continue;
+}
+
+/**
+ * Helper function for cxx_find_begin_end_friends() that looks for friend
+ * `begin(T [const]&)` and `end(T [const]&)` functions among a class's
+ * children.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data The symbols_visit_data to use.
+ * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
+ * found; `CXChildVisit_Recurse` for a friend declaration;
+ * `CXChildVisit_Continue` otherwise.
+ */
+static enum
+CXChildVisitResult cxx_find_begin_end_friend_visitor( CXCursor cursor,
+                                                      CXCursor parent_csr,
+                                                      CXClientData data ) {
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  switch ( kind ) {
+    case CXCursor_FriendDecl:
+      return CXChildVisit_Recurse;      // visit the friend's declaration
+    case CXCursor_FunctionDecl:
+      return cxx_find_begin_end_visitor( cursor, parent_csr, data );
+    default:
+      return CXChildVisit_Continue;
+  } // switch
 }
 
 /**
@@ -1092,11 +1116,22 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
   return CXChildVisit_Continue;
 }
 
+bool cxx_find_begin_end_friends( CXCursor cls_csr, symbols_visit_data *svd ) {
+  return tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_friend_visitor,
+                                  svd );
+}
+
 bool cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd ) {
-  return  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor,
-                                   svd ) ||
-          tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor,
-                                   svd );
+  bool const found =
+    tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd ) ||
+    tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor, svd );
+
+  if ( !found ) {
+    svd->cxx_for_range.begin_csr = clang_getNullCursor();
+    svd->cxx_for_range.end_csr = svd->cxx_for_range.begin_csr;
+  }
+
+  return found;
 }
 
 enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,

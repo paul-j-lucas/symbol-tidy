@@ -9,4 +9,12 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   -Xtidy --no-extern \
   range-for-standalone.cpp
 
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  range-for-friend.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  range-for-inline.cpp
+
 # vim:set syntax=bash et sw=2 ts=2:
