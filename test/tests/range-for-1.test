@@ -2,7 +2,7 @@ EXPECTED_EXIT=0
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  range-for.cpp
+  range-for-1.cpp
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \

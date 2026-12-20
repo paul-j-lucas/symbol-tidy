@@ -95,7 +95,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/new-delete.test \
 	tests/operator-in-base.test \
 	tests/overloaded.test \
-	tests/range-for.test \
+	tests/range-for-1.test \
 	tests/std-exclude.test \
 	tests/streambuf-overflow.test \
 	tests/template-adl-unused.test \
