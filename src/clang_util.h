@@ -247,9 +247,30 @@ bool tidy_Cursor_hasMaybeUnusedAttr( CXCursor cursor );
  *
  * @param cursor The cursor to check.
  * @return Returns `true` only if \a cursor is within an anonymous class.
+ *
+ * @sa tidy_Cursor_inBlockScope()
+ * @sa tidy_Cursor_inFileScope()
+ * @sa tidy_Cursor_inFunctionScope()
+ * @sa tidy_Cursor_inLinkageSpec()
+ * @sa tidy_Cursor_inMacro()
  */
 NODISCARD
 bool tidy_Cursor_inAnonymousClass( CXCursor cursor );
+
+/**
+ * Gets whether \a cursor is within a block.
+ *
+ * @param cursor The cursor to check.
+ * @return Returns `true` only if \a cursor is within a block.
+ *
+ * @sa tidy_Cursor_inAnonymousClass()
+ * @sa tidy_Cursor_inFileScope()
+ * @sa tidy_Cursor_inFunctionScope()
+ * @sa tidy_Cursor_inLinkageSpec()
+ * @sa tidy_Cursor_inMacro()
+ */
+NODISCARD
+bool tidy_Cursor_inBlockScope( CXCursor cursor );
 
 /**
  * Gets whether \a cursor is lexically at file or namespace scope, i.e., not a
@@ -257,6 +278,12 @@ bool tidy_Cursor_inAnonymousClass( CXCursor cursor );
  *
  * @param cursor The cursor to check.
  * @return Returns `true` only if \a cursor is at file or namespace scope.
+ *
+ * @sa tidy_Cursor_inAnonymousClass()
+ * @sa tidy_Cursor_inBlockScope()
+ * @sa tidy_Cursor_inFunctionScope()
+ * @sa tidy_Cursor_inLinkageSpec()
+ * @sa tidy_Cursor_inMacro()
  */
 NODISCARD
 bool tidy_Cursor_inFileScope( CXCursor cursor );
@@ -266,6 +293,12 @@ bool tidy_Cursor_inFileScope( CXCursor cursor );
  *
  * @param cursor The cursor to check.
  * @return Returns `true` only if \a cursor is within a function.
+ *
+ * @sa tidy_Cursor_inAnonymousClass()
+ * @sa tidy_Cursor_inBlockScope()
+ * @sa tidy_Cursor_inFileScope()
+ * @sa tidy_Cursor_inLinkageSpec()
+ * @sa tidy_Cursor_inMacro()
  */
 NODISCARD
 bool tidy_Cursor_inFunctionScope( CXCursor cursor );
@@ -280,6 +313,12 @@ bool tidy_Cursor_inFunctionScope( CXCursor cursor );
  * @param cursor The cursor to check.
  * @return Returns `true` only if \a csr is lexically inside a linkage
  * specification.
+ *
+ * @sa tidy_Cursor_inAnonymousClass()
+ * @sa tidy_Cursor_inBlockScope()
+ * @sa tidy_Cursor_inFileScope()
+ * @sa tidy_Cursor_inFunctionScope()
+ * @sa tidy_Cursor_inMacro()
  */
 NODISCARD
 bool tidy_Cursor_inLinkageSpec( CXCursor cursor );
@@ -290,6 +329,12 @@ bool tidy_Cursor_inLinkageSpec( CXCursor cursor );
  * @param cursor The cursor to check.
  * @return Returns `true` only if \a cursor's spelling and expansion locations
  * differ.
+ *
+ * @sa tidy_Cursor_inAnonymousClass()
+ * @sa tidy_Cursor_inBlockScope()
+ * @sa tidy_Cursor_inFileScope()
+ * @sa tidy_Cursor_inFunctionScope()
+ * @sa tidy_Cursor_inLinkageSpec()
  */
 NODISCARD
 bool tidy_Cursor_inMacro( CXCursor cursor );

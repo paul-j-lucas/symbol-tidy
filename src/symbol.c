@@ -848,7 +848,13 @@ static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_sloc,
   if ( sym == NULL )
     return;                             // e.g., excluded
 
-  if ( sym->parent_sym == NULL )
+  //
+  // Don't make the enclosing function the parent of a symbol merely because
+  // the symbol's first declaration is a block-scope declaration inside that
+  // function: that doesn't make the function own the symbol.  Otherwise, using
+  // the symbol would also mark the function as used.
+  //
+  if ( sym->parent_sym == NULL && !tidy_Cursor_inBlockScope( dec_csr ) )
     sym->parent_sym = svd->curr_sym;
 
   if ( sym->is_root && sym->def_tloc.path == NULL )
@@ -1151,7 +1157,7 @@ static bool symbol_is_unneeded_ext_link( tidy_symbol const *sym ) {
 
   // But this check must come after those.
   if ( sym->ext_link.ref_tsid == 0 )
-    return true;                        // used, but referenced indirectly
+    return true;                       // used, but referenced indirectly
 
   // And this check must come after the one above.
   if ( sym->ext_link.ref_tsid != sym->ext_link.def_tsid )
