@@ -1115,9 +1115,16 @@ static void cfg_root_symbol_cleanup( cfg_root_symbol *rsym ) {
 /**
  * Compares two \ref cfg_root_symbol objects.
  *
- * @remarks Two cfg_root_symbol objects compare equal only if their names match
- * and, if both their \ref cfg_root_symbol::path "paths" are not NULL, then they
- * must also match.
+ * @remarks
+ * @parblock
+ * Two cfg_root_symbol objects compare equal only if both their names and their
+ * \ref cfg_root_symbol::path "paths" match where a NULL name or path equals
+ * only another NULL name or path (and not any name or path).  Hence, this is a
+ * strict total order that is also suitable for sorting.
+ *
+ * Because of that, cfg_symbol_is_root() must look for each kind of root symbol
+ * separately.
+ * @endparblock
  *
  * @param i_rsym The first cfg_root_symbol.
  * @param j_rsym The second cfg_root_symbol.
@@ -1130,12 +1137,7 @@ static int cfg_root_symbol_cmp( cfg_root_symbol const *i_rsym,
   assert( j_rsym != NULL );
 
   int const cmp = str_null_cmp( i_rsym->sym_name, j_rsym->sym_name );
-  if ( cmp != 0 )
-    return cmp;
-
-  if ( i_rsym->path == NULL || j_rsym->path == NULL )
-    return 0;                           // A NULL path matches any path.
-  return strcmp( i_rsym->path, j_rsym->path );
+  return cmp != 0 ? cmp: str_null_cmp( i_rsym->path, j_rsym->path );
 }
 
 /**
@@ -1846,12 +1848,10 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
-  char const *const path = cfg->table_kind == TABLE_SYMBOL_TIDY ?
-    NULL : path_no_dot_slash( cfg->table->key.name );
-
   cfg_root_symbol new_rsym = {
     .sym_name = cfg->value->s,
-    .path = path,
+    .path = cfg->table_kind == TABLE_SYMBOL_TIDY ?
+      NULL : path_no_dot_slash( cfg->table->key.name ),
     .last_mod_layer_id = cfg->layer_id
   };
   ht_insert_rv_t const hti =
@@ -1861,14 +1861,6 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
     rsym->sym_name = strdup_or_exit( rsym->sym_name );
     if ( rsym->path != NULL )
       rsym->path = strdup_or_exit( rsym->path );
-  }
-  else if ( path == NULL && rsym->path != NULL ) {
-    //
-    // A name in any path supersedes the same name in a specific path.
-    //
-    FREE( rsym->path );
-    rsym->path = NULL;
-    rsym->last_mod_layer_id = cfg->layer_id;
   }
   else {
     if ( rsym->last_mod_layer_id == cfg->layer_id ) {
@@ -1968,20 +1960,31 @@ bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
 }
 
 bool cfg_symbol_is_root( char const *sym_name, char const *path ) {
-  // First, try looking for the name.
-  cfg_root_symbol find_rsym = {
-    .sym_name = sym_name,
-    .path = path_no_dot_slash( path )
-  };
+  assert( sym_name != NULL );
+  assert( path != NULL );
+
+  path = path_no_dot_slash( path );
+
+  // First, try looking for the name in the symbol's path.
+  cfg_root_symbol find_rsym = { .sym_name = sym_name, .path = path };
   ht_entry_t const *entry = ht_table_find( &cfg_root_symbol_set, &find_rsym );
+  if ( entry != NULL )
+    return true;
 
-  if ( entry == NULL ) {
-    // Second, see if the symbol's path is a root-symbols-from path.
-    find_rsym.sym_name = NULL;
-    entry = ht_table_find( &cfg_root_symbol_set, &find_rsym );
-  }
+  // Second, try looking for the name in any path.
+  find_rsym.path = NULL;
+  entry = ht_table_find( &cfg_root_symbol_set, &find_rsym );
+  if ( entry != NULL )
+    return true;
 
-  return entry != NULL;
+  // Third, see if the symbol's path is a root-symbols-from path.
+  find_rsym.sym_name = NULL;
+  find_rsym.path = path;
+  entry = ht_table_find( &cfg_root_symbol_set, &find_rsym );
+  if ( entry != NULL )
+    return true;
+
+  return false;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
