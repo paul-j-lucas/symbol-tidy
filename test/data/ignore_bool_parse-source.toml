@@ -1,0 +1,4 @@
+# Exercises cfg.c ignore_bool_parse() for a source table.
+
+[enum.c]
+ignore-unused = true

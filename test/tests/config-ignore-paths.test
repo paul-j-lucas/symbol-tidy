@@ -4,4 +4,8 @@ test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=ignore-paths.toml \
   enoent.c ignore-paths.c
 
+test_tidy $TIDY_TEST_OPTIONS \
+  -Xtidy --config=ignore_bool_parse-source.toml \
+  enum.c
+
 # vim:set syntax=bash et sw=2 ts=2:
