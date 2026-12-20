@@ -505,6 +505,7 @@ static void toml_string_or_string_array_parse( cfg_parse_fn_args const *cfg,
         }
         cfg_parse_fn_args const a_value_cfg = {
           .cfg_path = cfg->cfg_path,
+          .layer_id = cfg->layer_id,
           .table = cfg->table,
           .table_kind = cfg->table_kind,
           .key = cfg->key,
