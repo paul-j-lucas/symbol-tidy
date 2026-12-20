@@ -34,6 +34,7 @@ TESTS=	tests/anon-class.test \
 	tests/func-typedef.test \
 	tests/fwd_dec.test \
 	tests/labels.test \
+	tests/macro_get_params.test \
 	tests/main-static.test \
 	tests/main-tag.test \
 	tests/maybe_unused.test \

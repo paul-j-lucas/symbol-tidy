@@ -1,0 +1,7 @@
+EXPECTED_EXIT=0
+
+test_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  macro_get_params-skip.c
+
+# vim:set syntax=bash et sw=2 ts=2:
