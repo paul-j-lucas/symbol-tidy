@@ -5,3 +5,8 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=
    13, 6 | "orphan"
 symbol-tidy: 2 unused symbols
 
+$ symbol-tidy -Xtidy --directory=data/root-symbols -Xtidy --config=layer_high_priority.toml api.c extra.c foo.c gen.c high_gen.c low_gen.c
+"extra.c": warning: unused symbols:
+    7, 6 | "extra_orphan"
+symbol-tidy: 1 unused symbol
+

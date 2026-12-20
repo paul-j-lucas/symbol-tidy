@@ -4,4 +4,9 @@ test_tidy $TIDY_TEST_OPTIONS \
   -Xtidy --config=root-symbols-2.toml \
   lib-bar.c lib-foo.c
 
+test_tidy \
+  -Xtidy --directory=data/root-symbols \
+  -Xtidy --config=layer_high_priority.toml \
+  api.c extra.c foo.c gen.c high_gen.c low_gen.c
+
 # vim:set syntax=bash et sw=2 ts=2:
