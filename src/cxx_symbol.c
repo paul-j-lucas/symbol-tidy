@@ -1091,7 +1091,6 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
   return CXChildVisit_Continue;
 }
 
-
 void cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd ) {
   assert( svd != NULL );
 
