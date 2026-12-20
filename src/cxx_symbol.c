@@ -1091,15 +1091,11 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
   return CXChildVisit_Continue;
 }
 
-void cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd ) {
-  assert( svd != NULL );
-
-  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd );
-
-  if ( clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) ||
-       clang_Cursor_isNull( svd->cxx_for_range.end_csr ) ) {
-    tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor, svd );
-  }
+bool cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd ) {
+  return  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor,
+                                   svd ) ||
+          tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor,
+                                   svd );
 }
 
 enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,

@@ -1629,15 +1629,10 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
 
   //
   // Try looking for T::{ begin | end }() [const] member functions first.
-  //
-  cxx_find_begin_end_members( cls_csr, svd );
-
-  //
   // If either is not found, try looking for { begin | end }(T [const]&)
   // non-member functions second.
   //
-  if ( clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) ||
-       clang_Cursor_isNull( svd->cxx_for_range.end_csr ) ) {
+  if ( !cxx_find_begin_end_members( cls_csr, svd ) ) {
     svd->cxx_for_range.begin_csr = clang_getNullCursor();
     svd->cxx_for_range.end_csr = svd->cxx_for_range.begin_csr;
 
