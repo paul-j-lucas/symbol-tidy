@@ -48,8 +48,6 @@
  * @{
  */
 
-#define TIDY_VISIT_CHILDREN_NOT_FOUND 0
-
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 typedef struct tidy_ConstructorInfo tidy_ConstructorInfo;
