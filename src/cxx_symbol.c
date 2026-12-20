@@ -471,13 +471,14 @@ enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
   assert( data != NULL );
   symbols_visit_data *const svd = data;
 
-  switch ( clang_getCursorKind( cursor ) ) {
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  switch ( kind ) {
     case CXCursor_CXXMethod:
     case CXCursor_FunctionTemplate:;
-      int const found = tidy_Cursor_isSpellingEqualToAny(
+      int const match = tidy_Cursor_isSpellingEqualToAny(
         cursor, svd->cxx_operator.name, svd->cxx_operator.array_name
       );
-      if ( found >= 0 ) {
+      if ( match >= 0 ) {
         cursor_add_ref( cursor, svd );
         svd->cxx_operator.found = true;
       }
