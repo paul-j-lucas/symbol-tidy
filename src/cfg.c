@@ -1125,7 +1125,7 @@ static void cfg_root_symbol_cleanup( cfg_root_symbol *rsym ) {
  * less than, equal to, or greater than \a j_rsym, respectively.
  */
 static int cfg_root_symbol_cmp( cfg_root_symbol const *i_rsym,
-                            cfg_root_symbol const *j_rsym ) {
+                                cfg_root_symbol const *j_rsym ) {
   assert( i_rsym != NULL );
   assert( j_rsym != NULL );
 
@@ -1846,9 +1846,12 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
+  char const *const path = cfg->table_kind == TABLE_SYMBOL_TIDY ?
+    NULL : path_no_dot_slash( cfg->table->key.name );
+
   cfg_root_symbol new_rsym = {
     .sym_name = cfg->value->s,
-    .path = NULL,                       // Name in any path.
+    .path = path,
     .last_mod_layer_id = cfg->layer_id
   };
   ht_insert_rv_t const hti =
@@ -1856,10 +1859,16 @@ static void root_symbols_parse_string( cfg_parse_fn_args const *cfg ) {
   cfg_root_symbol *const rsym = HT_DINT( hti.entry );
   if ( hti.inserted ) {
     rsym->sym_name = strdup_or_exit( rsym->sym_name );
-    if ( cfg->table_kind != TABLE_SYMBOL_TIDY ) {
-      char const *const path = path_no_dot_slash( cfg->table->key.name );
-      rsym->path = strdup_or_exit( path );
-    }
+    if ( rsym->path != NULL )
+      rsym->path = strdup_or_exit( rsym->path );
+  }
+  else if ( path == NULL && rsym->path != NULL ) {
+    //
+    // A name in any path supersedes the same name in a specific path.
+    //
+    FREE( rsym->path );
+    rsym->path = NULL;
+    rsym->last_mod_layer_id = cfg->layer_id;
   }
   else {
     if ( rsym->last_mod_layer_id == cfg->layer_id ) {
