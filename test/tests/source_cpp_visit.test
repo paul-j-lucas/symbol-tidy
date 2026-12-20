@@ -5,4 +5,9 @@ test_tidy $TIDY_TEST_OPTIONS \
   -I. \
   source_cpp_visit.c
 
+test_tidy $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -I . \
+  source_cpp_visit.c
+
 # vim:set syntax=bash et sw=2 ts=2:
