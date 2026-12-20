@@ -182,8 +182,7 @@ skip:
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data A pointer to receive that the class has a constuctor.
- * @return Returns `CXChildVisit_Break` only if a base class is found;
- * otherwise returns `CXChildVisit_Continue`.
+ * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult getConstructorInfo_visitor( CXCursor cursor,
                                                            CXCursor parent_csr,
@@ -232,7 +231,8 @@ static enum CXChildVisitResult getConstructorInfo_visitor( CXCursor cursor,
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data The getCursorByName_data to use.
- * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Recurse`.
+ * @return Returns `CXChildVisit_Break` only if found or
+ * `CXChildVisit_Continue` or `CXChildVisit_Recurse` otherwise.
  */
 static enum CXChildVisitResult getCursorByName_visitor( CXCursor cursor,
                                                         CXCursor parent_csr,
@@ -312,7 +312,8 @@ enum CXChildVisitResult getDefaultConstructor_visitor( CXCursor cursor,
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data A pointer to receive the cursor for the default constructor.
- * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Recurse`.
+ * @return Returns `CXChildVisit_Break` only if found or
+ * `CXChildVisit_Continue` if not.
  */
 static enum CXChildVisitResult getDestructor_visitor( CXCursor cursor,
                                                       CXCursor parent_csr,
@@ -337,7 +338,7 @@ static enum CXChildVisitResult getDestructor_visitor( CXCursor cursor,
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data A pointer to receive the first expression child cursor.
- * @return Returns `CXChildVisit_Break` if \a cursor is an expression or
+ * @return Returns `CXChildVisit_Break` only if \a cursor is an expression or
  * `CXChildVisit_Continue` otherwise.
  *
  * @sa getFirstChild_visitor()
@@ -467,8 +468,7 @@ enum CXChildVisitResult getFieldInitializer_visitor( CXCursor cursor,
 
   assert( data != NULL );
   getFieldInitializer_data *const gfid = data;
-  clang_visitChildren( cursor, &getFieldMemInitializer_visitor, gfid );
-  if ( !clang_Cursor_isNull( gfid->init_csr ) )
+  if ( clang_visitChildren( cursor, &getFieldMemInitializer_visitor, gfid ) )
     return CXChildVisit_Break;
 
 skip:
@@ -515,8 +515,8 @@ skip:
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data Not used.
- * @return Returns `CXChildVisit_Break` if \a cursor is an attribute; otherwise
- * returns `CXChildVisit_Continue`.
+ * @return Returns `CXChildVisit_Break` only if \a cursor is an attribute;
+ * otherwise returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult hasAnyAttr_visitor( CXCursor cursor,
                                                    CXCursor parent_csr,
@@ -539,8 +539,8 @@ static enum CXChildVisitResult hasAnyAttr_visitor( CXCursor cursor,
  * @param cursor The cursor for the symbol in the AST being visited.
  * @param parent_csr Not used.
  * @param data Not used.
- * @return Returns `CXChildVisit_Break` if found or `CXChildVisit_Continue` if
- * not.
+ * @return Returns `CXChildVisit_Break` only if found or
+ * `CXChildVisit_Continue` if not.
  *
  * @sa #ATTR_TOKENIZE_WINDOW_SIZE
  */
@@ -838,9 +838,8 @@ CXCursor tidy_Cursor_getDestructor( CXCursor cls_csr ) {
     return cls_csr;                     // LCOV_EXCL_LINE
   CXCursor const cls_def_csr = tidy_getCursorDefinition( cls_csr );
   CXCursor dtor_csr = clang_getNullCursor();
-  clang_visitChildren( cls_def_csr, &getDestructor_visitor, &dtor_csr );
-
-  if ( clang_Cursor_isNull( dtor_csr ) ) {
+  if ( !clang_visitChildren( cls_def_csr, &getDestructor_visitor,
+                             &dtor_csr ) ) {
     // If cls_csr is a template specialization, try again.
     CXCursor tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
@@ -901,8 +900,8 @@ CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
     .ctor_sloc = clang_getCursorLocation( cursor ),
     .using_csr = clang_getNullCursor()
   };
-  if ( clang_visitChildren( cls_csr, &getInheritedConstructor_visitor,
-                            &gicd ) == 0 ) {
+  if ( !clang_visitChildren( cls_csr, &getInheritedConstructor_visitor,
+                             &gicd ) ) {
     return clang_getNullCursor();       // LCOV_EXCL_LINE
   }
 
@@ -966,7 +965,7 @@ CXCursor tidy_Cursor_getUnderlyingTypeDecl( CXCursor cursor ) {
 
 bool tidy_Cursor_hasAnyAttr( CXCursor cursor ) {
   if ( clang_Cursor_hasAttrs( cursor ) &&
-       clang_visitChildren( cursor, &hasAnyAttr_visitor, NULL ) != 0 ) {
+       clang_visitChildren( cursor, &hasAnyAttr_visitor, NULL ) ) {
     return true;
   }
 
@@ -1022,7 +1021,7 @@ bool tidy_Cursor_hasAnyAttr( CXCursor cursor ) {
 
 bool tidy_Cursor_hasMaybeUnusedAttr( CXCursor cursor ) {
   return  clang_Cursor_hasAttrs( cursor ) &&
-          clang_visitChildren( cursor, &hasMaybeUnusedAttr_visitor, NULL ) != 0;
+          clang_visitChildren( cursor, &hasMaybeUnusedAttr_visitor, NULL );
 }
 
 bool tidy_Cursor_inAnonymousClass( CXCursor cursor ) {
