@@ -282,6 +282,42 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
 }
 
 /**
+ * Helper function for cxx_find_begin_end_members() that recurses into each
+ * base class.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data The symbols_visit_data to use.
+ * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
+ * found; `CXChildVisit_Continue` otherwise.
+ */
+static enum
+CXChildVisitResult cxx_find_begin_end_base_visitor( CXCursor cursor,
+                                                    CXCursor parent_csr,
+                                                    CXClientData data ) {
+  (void)parent_csr;
+  assert( data != NULL );
+  symbols_visit_data *const svd = data;
+
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_CXXBaseSpecifier )
+    goto skip;
+
+  CXCursor const base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
+  if ( tidy_Cursor_isInvalid( base_csr ) )
+    goto skip;                          // e.g., "struct S : T" with T a param
+
+  cxx_find_begin_end_members( base_csr, svd );
+  if ( !clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) &&
+       !clang_Cursor_isNull( svd->cxx_for_range.end_csr ) ) {
+    return CXChildVisit_Break;
+  }
+
+skip:
+  return CXChildVisit_Continue;
+}
+
+/**
  * Adds a reference to every member of \a cls_csr whose name is \a name; or, if
  * there are none, then of its base classes.
  *
@@ -1053,6 +1089,18 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
     cxx_field_def_ctor_add_ref( cursor, svd );
   }
   return CXChildVisit_Continue;
+}
+
+
+void cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd ) {
+  assert( svd != NULL );
+
+  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd );
+
+  if ( clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) ||
+       clang_Cursor_isNull( svd->cxx_for_range.end_csr ) ) {
+    tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor, svd );
+  }
 }
 
 enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,

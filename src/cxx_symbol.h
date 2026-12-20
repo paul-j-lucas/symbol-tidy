@@ -148,6 +148,16 @@ enum CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
                                                             CXClientData data );
 
 /**
+ * Finds the `begin()` and `end()` member functions called by a C++ range-based
+ * `for` statement on an object of the class \a cls_csr.
+ *
+ * @param cls_csr The class's cursor.
+ * @param svd The symbols_visit_data to use.  If found, \ref
+ * symbols_visit_data::cxx_for_range "cxx_for_range" is updated.
+ */
+void cxx_find_begin_end_members( CXCursor cls_csr, symbols_visit_data *svd );
+
+/**
  * A helper function for visit_CXXForRangeStmt() that attempts to find
  * `begin()` and `end()` functions.
  *

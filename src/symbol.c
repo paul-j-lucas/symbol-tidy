@@ -1630,7 +1630,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
   //
   // Try looking for T::{ begin | end }() [const] member functions first.
   //
-  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd );
+  cxx_find_begin_end_members( cls_csr, svd );
 
   //
   // If either is not found, try looking for { begin | end }(T [const]&)
