@@ -1155,11 +1155,11 @@ enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,
 
   int const match = tidy_Cursor_isSpellingEqualToAny( cursor, "begin", "end" );
   switch ( match ) {
-    case 0:
+    case 0:                             // begin
       if ( clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) )
         svd->cxx_for_range.begin_csr = cursor;
       break;
-    case 1:
+    case 1:                             // end
       if ( clang_Cursor_isNull( svd->cxx_for_range.end_csr ) )
         svd->cxx_for_range.end_csr = cursor;
       break;
