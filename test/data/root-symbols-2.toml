@@ -1,0 +1,8 @@
+# Exercises root_symbols_parse_string(): "root-symbols" in a source table roots
+# the named symbols only within that path.
+
+[lib-foo.c]
+root-symbols = [
+  "init",
+  "cleanup"
+]

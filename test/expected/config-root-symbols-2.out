@@ -1,0 +1,7 @@
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=root-symbols-2.toml lib-bar.c lib-foo.c
+"lib-bar.c": warning: unused symbols:
+    4,13 | "init"
+"lib-foo.c": warning: unused symbols:
+   13, 6 | "orphan"
+symbol-tidy: 2 unused symbols
+
