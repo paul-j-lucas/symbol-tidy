@@ -601,6 +601,42 @@ skip:
 }
 
 /**
+ * Helper function for tidy_Cursor_isDerivedFrom() that checks each base class,
+ * recursively.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data A pointer to the (canonical) cursor of the class to look for.
+ * @return Returns `CXChildVisit_Break` only if the class is found;
+ * `CXChildVisit_Continue` otherwise.
+ */
+static enum CXChildVisitResult isDerivedFrom_visitor( CXCursor cursor,
+                                                      CXCursor parent_csr,
+                                                      CXClientData data ) {
+  (void)parent_csr;
+
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_CXXBaseSpecifier )
+    goto skip;
+
+  CXCursor base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
+  if ( tidy_Cursor_isInvalid( base_csr ) )
+    goto skip;                          // e.g., "struct S : T" with T a param
+  base_csr = clang_getCanonicalCursor( base_csr );
+
+  assert( data != NULL );
+  CXCursor const *const wanted_base_csr = data;
+
+  if ( clang_equalCursors( base_csr, *wanted_base_csr ) ||
+       tidy_Cursor_isDerivedFrom( base_csr, *wanted_base_csr ) ) {
+    return CXChildVisit_Break;
+  }
+
+skip:
+  return CXChildVisit_Continue;
+}
+
+/**
  * Helper function for tidy_Cursor_isOrInClassTemplate() that gets whether \a
  * cursor is, or is nested within, a class template, or a specialization of
  * one.
@@ -1144,6 +1180,11 @@ bool tidy_Cursor_isClassFunction( CXCursor cursor ) {
     default:
       return false;
   } // switch
+}
+
+bool tidy_Cursor_isDerivedFrom( CXCursor cls_csr, CXCursor base_csr ) {
+  return  tidy_Cursor_isClassDecl( cls_csr ) &&
+          tidy_visitClassChildren( cls_csr, &isDerivedFrom_visitor, &base_csr );
 }
 
 bool tidy_Cursor_isEnclosingScope( CXCursor cursor ) {

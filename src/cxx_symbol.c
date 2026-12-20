@@ -1180,8 +1180,13 @@ enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,
       if ( unlikely( tidy_Cursor_isInvalid( param_cls_csr ) ) )
         goto skip;                      // LCOV_EXCL_LINE
       param_cls_csr = clang_getCanonicalCursor( param_cls_csr );
-      if ( !clang_equalCursors( param_cls_csr, svd->cxx_for_range.cls_csr ) )
+
+      // The parameter's class may be the range's class or one of its bases.
+      if ( !clang_equalCursors( param_cls_csr, svd->cxx_for_range.cls_csr ) &&
+           !tidy_Cursor_isDerivedFrom( svd->cxx_for_range.cls_csr,
+                                       param_cls_csr ) ) {
         goto skip;
+      }
       break;
 
     default:

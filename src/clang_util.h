@@ -369,6 +369,16 @@ NODISCARD
 bool tidy_Cursor_isClassFunction( CXCursor cursor );
 
 /**
+ * Gets whether \a base_csr is a direct or indirect base class of \a cls_csr.
+ *
+ * @param cls_csr The class's cursor.
+ * @param base_csr The (canonical) cursor of the candidate base class.
+ * @return Returns `true` only if \a base_csr is a base class of \a cls_csr.
+ */
+NODISCARD
+bool tidy_Cursor_isDerivedFrom( CXCursor cls_csr, CXCursor base_csr );
+
+/**
  * Gets whether \a cursor is something that provides an enclosing scope for
  * other symbols, i.e., a class, class template, structure, union, constructor,
  * conversion operator, destructor, function, function template, member
