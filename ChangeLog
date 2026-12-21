@@ -1,3 +1,32 @@
+2026-12-20  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * clang_util.c, clang_util.h, cxx_symbol.c, cxx_symbol.h, symbol.c,
+     range-for-adl.cpp, range-for-base-param.cpp, range-for-1.out,
+     range-for-2.out, range-for-1.test, range-for-2.test: Yet more range-for
+     fixes.
+   * clang_util.c, clang_util.h, cxx_symbol.c: More range-for fixes.
+   * cxx_symbol.c, cxx_symbol.h, symbol.c, range-for-friend.cpp,
+     range-for-inline.cpp, range-for-1.out, range-for-1.test: More range-for
+     fixes.
+   * test/Makefile.am, range-for-2.cpp, range-for-2.out, range-for-2.test:
+     Another range-for test.
+   * clang_util.c, symbol.c: Now using clang_visitChildren return value more.
+   * cxx_symbol.c, cxx_symbol.h, symbol.c: cxx_find_begin_end_members() now
+     returns bool.
+   * clang_util.h: Removed unintended commit.
+   * cxx_symbol.c, cxx_symbol.h, symbol.c: Fixed range-for finding of begin/end
+     in base classes.
+   * test/Makefile.am, extern-indirectly.cpp, extern-indirectly.out,
+     extern-indirectly.test: symbol_is_unneeded_ext_link referenced indirectly
+     test.
+   * clang_util.c, clang_util.h, symbol.c, block-scope.out: Fixed handling of
+     function declarations in block scope.
+   * test/Makefile.am, extern-another-1.c, extern-another-2.c,
+     extern-another.out, extern-another.test: Added symbol_is_unneeded_ext_link
+     referenced from another file test.
+   * test/Makefile.am, macro_get_params-skip.c, macro_get_params.out,
+     macro_get_params.test: Added macro_get_params test.
+
 2026-12-19  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * source_cpp_visit.out, source_cpp_visit.test: Added test for -I followed by
