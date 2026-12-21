@@ -907,6 +907,22 @@ CXCursor tidy_Cursor_getFirstExprChild( CXCursor cursor ) {
   return expr_child_csr;
 }
 
+CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
+                                            unsigned param_idx ) {
+  int const num_args = clang_Cursor_getNumArguments( func_csr );
+  if ( num_args < 0 || param_idx >= STATIC_CAST( unsigned, num_args ) )
+    return clang_getNullCursor();
+
+  CXCursor const arg_csr = clang_Cursor_getArgument( func_csr, param_idx );
+  CXType type = clang_getCursorType( arg_csr );
+         type = clang_getNonReferenceType( type );
+         type = clang_getCanonicalType( type );
+  CXCursor const cls_csr = clang_getTypeDeclaration( type );
+  if ( tidy_Cursor_isClassDecl( cls_csr ) )
+    return clang_getCanonicalCursor( cls_csr );
+  return clang_getNullCursor();
+}
+
 CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_Constructor )

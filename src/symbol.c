@@ -1627,31 +1627,13 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     .is_const = is_range_const
   };
 
-  // Try looking for T::{ begin | end }() [const] member functions first.
-  if ( cxx_find_begin_end_members( cls_csr, svd ) )
-    goto found;
-
-  // Try looking for friend { begin | end }(T [const]&) functions second.
-  if ( cxx_find_begin_end_friends( cls_csr, svd ) )
-    goto found;
-
-  // Try looking for the same non-member functions in enclosing scopes third.
-  CXCursor scope_csr = clang_getCursorSemanticParent( cls_csr );
-  while ( !tidy_Cursor_isInvalid( scope_csr ) ) {
-    if ( clang_visitChildren( scope_csr, &cxx_find_begin_end_visitor,
-                              svd ) ) {
-      break;
-    }
-    enum CXCursorKind const kind = clang_getCursorKind( scope_csr );
-    if ( kind == CXCursor_TranslationUnit )
-      break;
-    scope_csr = clang_getCursorSemanticParent( scope_csr );
-  } // while
-
-found:
-  if ( !clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) ) {
+  //
+  // Try looking for T::{ begin | end }() [const] member functions first, then
+  // for { begin | end }(T [const]&) non-member functions: friends and those in
+  // enclosing scopes of the class and of its base classes.
+  //
+  if ( cxx_find_begin_end( cls_csr, svd ) ) {
     cursor_add_ref( svd->cxx_for_range.begin_csr, svd );
-    assert( !clang_Cursor_isNull( svd->cxx_for_range.end_csr ) );
     cursor_add_ref( svd->cxx_for_range.end_csr, svd );
   }
 

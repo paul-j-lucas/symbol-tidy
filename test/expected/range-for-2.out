@@ -3,3 +3,9 @@ $ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtid
    17,10 | "N::base2::begin()"
 symbol-tidy: 1 unused symbol
 
+$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config range-for-adl.cpp
+"range-for-adl.cpp": warning: unused symbols:
+   11,15 | "prefer::begin(base &)"
+   12,15 | "prefer::end(base &)"
+symbol-tidy: 2 unused symbols
+

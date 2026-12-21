@@ -140,6 +140,21 @@ NODISCARD
 CXCursor tidy_Cursor_getFirstExprChild( CXCursor cursor );
 
 /**
+ * Gets the class of the type of a function's parameter, ignoring references
+ * and cv-qualifiers.
+ *
+ * @note Pointers are not looked through.
+ *
+ * @param func_csr The function's cursor.
+ * @param param_idx The zero-based index of the parameter.
+ * @return Returns the canonical cursor for the parameter's class, or a null
+ * cursor if \a func_csr has no such parameter or its type isn't a class.
+ */
+NODISCARD
+CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
+                                            unsigned param_idx );
+
+/**
  * Gets the base class constructor that a derived class inherited via a `using`
  * declaration.
  *
