@@ -460,12 +460,11 @@ static bool cxx_find_begin_end_members( CXCursor cls_csr,
  * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
  * found; `CXChildVisit_Continue` otherwise.
  */
-static enum
-CXChildVisitResult cxx_find_begin_end_non_member_base_visitor(
-  CXCursor cursor, CXCursor parent_csr, CXClientData data ) {
+static enum CXChildVisitResult
+cxx_find_begin_end_non_member_base_visitor( CXCursor cursor,
+                                            CXCursor parent_csr,
+                                            CXClientData data ) {
   (void)parent_csr;
-  assert( data != NULL );
-  symbols_visit_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -474,6 +473,9 @@ CXChildVisitResult cxx_find_begin_end_non_member_base_visitor(
   CXCursor const base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
   if ( tidy_Cursor_isInvalid( base_csr ) )
     goto skip;                          // e.g., "struct S : T" with T a param
+
+  assert( data != NULL );
+  symbols_visit_data *const svd = data;
 
   if ( cxx_find_begin_end_non_members( base_csr, svd ) )
     return CXChildVisit_Break;
@@ -541,8 +543,9 @@ static bool cxx_find_begin_end_non_members( CXCursor cls_csr,
     scope_csr = clang_getCursorSemanticParent( scope_csr );
   } // while
 
-  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_non_member_base_visitor,
-                           svd );
+  tidy_visitClassChildren(
+    cls_csr, &cxx_find_begin_end_non_member_base_visitor, svd
+  );
   return cxx_found_begin_end( svd );
 }
 
