@@ -908,11 +908,12 @@ static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
   if ( kind != CXCursor_ClassTemplate )
     return true;                        // partial specialization: can't tell
 
-  CXCursor found_csr = tidy_Cursor_getTemplateParamIndex( tmpl_csr, param_idx );
-  if ( clang_Cursor_isNull( found_csr ) )
+  CXCursor const param_csr =
+    tidy_Cursor_getTemplateParamIndex( tmpl_csr, param_idx );
+  if ( clang_Cursor_isNull( param_csr ) )
     return true;                        // LCOV_EXCL_LINE
 
-  CXString const    param_name_cxs = clang_getCursorSpelling( found_csr );
+  CXString const    param_name_cxs = clang_getCursorSpelling( param_csr );
   char const *const param_name_cs = clang_getCString( param_name_cxs );
 
   bool const is_param_constructed =
