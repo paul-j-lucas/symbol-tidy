@@ -1007,6 +1007,18 @@ NODISCARD
 CXType tidy_Type_getUnderlyingType( CXType type );
 
 /**
+ * Gets whether \a type is either an lvalur or rvalue reference.
+ *
+ * @param type The type to check.
+ * @return Returns `true` only if \a type is a reference.
+ */
+NODISCARD
+inline bool tidy_Type_isReference( CXType type ) {
+  return  type.kind == CXType_LValueReference ||
+          type.kind == CXType_RValueReference;
+}
+
+/**
  * Gets whether the spelling of \a type equals \a value.
  *
  * @param type The type to compare.

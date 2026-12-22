@@ -1820,6 +1820,7 @@ extern inline CXFile tidy_getFileLocation_File( CXSourceLocation );
 extern inline CXFile tidy_getSpellingLocation_File( CXSourceLocation );
 extern inline unsigned tidy_getSpellingLocation_Line( CXSourceLocation );
 extern inline unsigned tidy_getTokenLocation_Line( CXTranslationUnit, CXToken );
+extern inline bool tidy_Type_isReference( CXType );
 
 /// @endcond
 

@@ -585,13 +585,8 @@ static enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,
         goto skip;
       CXCursor const arg_csr = clang_Cursor_getArgument( cursor, 0 );
       CXType const param_type = clang_getCursorType( arg_csr );
-      switch ( param_type.kind ) {
-        case CXType_LValueReference:
-        case CXType_RValueReference:
-          break;
-        default:
-          goto skip;
-      } // switch
+      if ( !tidy_Type_isReference( param_type ) )
+        goto skip;
 
       CXType const non_ref_type = clang_getNonReferenceType( param_type );
       CXType const canon_type = clang_getCanonicalType( non_ref_type );
