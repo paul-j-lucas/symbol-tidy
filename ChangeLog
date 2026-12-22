@@ -1,3 +1,8 @@
+2026-12-21  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * clang_util.c, overloaded.cpp: Added missing CXCursor_FunctionTemplate to
+     tidy_Cursor_isForwardDeclarable.
+
 2026-12-20  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * clang_util.c, clang_util.h, cxx_symbol.c, cxx_symbol.h, symbol.c,
