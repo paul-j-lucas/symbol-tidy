@@ -15,8 +15,8 @@ namespace ns {
 
 using ns::f;                            // (1) both f's
 
-void h( int )          { }
-void h( char const* )  { }
+static void h( int )          { }
+static void h( char const* )  { }
 
 template<class T>
 void call_h( T t ) {

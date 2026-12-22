@@ -1254,6 +1254,7 @@ bool tidy_Cursor_isForwardDeclarable( CXCursor cursor ) {
     case CXCursor_CXXMethod:
     case CXCursor_Destructor:
     case CXCursor_FunctionDecl:
+    case CXCursor_FunctionTemplate:
     case CXCursor_VarDecl:
       return true;
 
