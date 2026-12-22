@@ -222,6 +222,17 @@ NODISCARD
 char* tidy_Cursor_getScopedSpelling( CXCursor cursor );
 
 /**
+ * Gets the cursor for a template's i-th template parameter.
+ *
+ * @param tmlp_csr The template cursor to get the i-th parameter of.
+ * @param index The zero-based parameter index.
+ * @return Returns said cursor or the null cursor if there is no i-th
+ * parameter or it's not a template.
+ */
+NODISCARD
+CXCursor tidy_Cursor_getTemplateParamIndex( CXCursor tmpl_csr, unsigned index );
+
+/**
  * Gets the cursor for the underlying type of \a cursor by stripping arrays and
  * references from the type.
  *

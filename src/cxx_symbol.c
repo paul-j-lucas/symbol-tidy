@@ -59,8 +59,6 @@
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct cxx_tmpl_ctors_visitor_data  cxx_tmpl_ctors_visitor_data;
-typedef struct cxx_tmpl_param_visitor_data  cxx_tmpl_param_visitor_data;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -70,24 +68,6 @@ typedef struct cxx_tmpl_param_visitor_data  cxx_tmpl_param_visitor_data;
 struct cxx_dtor_frame {
   CXCursor              cls_csr;        ///< Class with implicit destructor.
   cxx_dtor_frame const *prev_frame;     ///< The previous frame, if any.
-};
-
-/**
- * Additional data for cxx_tmpl_ctors_visitor().
- */
-struct cxx_tmpl_ctors_visitor_data {
-  char const *find_param_name;          ///< Parameter name to find.
-  bool        is_param_constructed;     ///< Is the parameter constructed?
-};
-
-/**
- * Additional data for cxx_tmpl_param_visitor().
- */
-struct cxx_tmpl_param_visitor_data {
-  unsigned  find_idx;                   ///< Index of parameter to find.
-  unsigned  curr_idx;                   ///< Current index.
-  CXCursor  found_csr;                  ///< Found template type cursor.
-  bool      found_tmpl_type_param;      ///< Found it?
 };
 
 ////////// local functions ////////////////////////////////////////////////////
@@ -100,9 +80,7 @@ static enum CXChildVisitResult
             cxx_member_add_refs_by_name_visitor( CXCursor, CXCursor,
                                                  CXClientData ),
             cxx_member_by_name_base_visitor( CXCursor, CXCursor, CXClientData ),
-            cxx_tmpl_ctors_visitor( CXCursor, CXCursor, CXClientData ),
-            cxx_tmpl_param_visitor( CXCursor, CXCursor, CXClientData );
-
+            cxx_tmpl_ctors_visitor( CXCursor, CXCursor, CXClientData );
 
 NODISCARD
 static bool cxx_find_begin_end_members( CXCursor, symbols_visit_data* ),
@@ -930,22 +908,20 @@ static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
   if ( kind != CXCursor_ClassTemplate )
     return true;                        // partial specialization: can't tell
 
-  cxx_tmpl_param_visitor_data tpvd = { .find_idx = param_idx };
-  tidy_visitClassChildren( tmpl_csr, &cxx_tmpl_param_visitor, &tpvd );
-  if ( !tpvd.found_tmpl_type_param )    // pack, out of range, etc.: can't tell
+  CXCursor found_csr = tidy_Cursor_getTemplateParamIndex( tmpl_csr, param_idx );
+  if ( clang_Cursor_isNull( found_csr ) )
     return true;                        // LCOV_EXCL_LINE
 
-  bool              is_param_constructed = true;
-  CXString const    name_cxs = clang_getCursorSpelling( tpvd.found_csr );
-  char const *const name_cs = clang_getCString( name_cxs );
+  CXString const    param_name_cxs = clang_getCursorSpelling( found_csr );
+  char const *const param_name_cs = clang_getCString( param_name_cxs );
 
-  if ( !null_or_empty( name_cs ) ) {
-    cxx_tmpl_ctors_visitor_data tcvd = { .find_param_name = name_cs };
-    tidy_visitClassChildren( tmpl_csr, &cxx_tmpl_ctors_visitor, &tcvd );
-    is_param_constructed = tcvd.is_param_constructed;
-  }
+  bool const is_param_constructed =
+    !null_or_empty( param_name_cs ) &&
+    tidy_visitClassChildren(
+      tmpl_csr, &cxx_tmpl_ctors_visitor, CONST_CAST( char*, param_name_cs )
+    );
 
-  clang_disposeString( name_cxs );
+  clang_disposeString( param_name_cxs );
   return is_param_constructed;
 }
 
@@ -955,7 +931,7 @@ static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
- * @param data The cxx_tmpl_ctors_visitor_data to use.
+ * @param data The parameter name to find.
  * @return Returns `CXChildVisit_Break` or `CXChildVisit_Recurse`.
  */
 static enum CXChildVisitResult cxx_tmpl_ctors_visitor( CXCursor cursor,
@@ -987,50 +963,12 @@ static enum CXChildVisitResult cxx_tmpl_ctors_visitor( CXCursor cursor,
   } // switch
 
   assert( data != NULL );
-  cxx_tmpl_ctors_visitor_data *const tcvd = data;
-  if ( cxx_type_ctors_param( type, tcvd->find_param_name, /*depth=*/0 ) ) {
-    tcvd->is_param_constructed = true;
+  char const *const find_param_name = data;
+  if ( cxx_type_ctors_param( type, find_param_name, /*depth=*/0 ) )
     return CXChildVisit_Break;
-  }
 
 skip:
   return CXChildVisit_Recurse;
-}
-
-/**
- * A helper function for cxx_tmpl_ctors_param() that visits a template's direct
- * children looking for its i-th template parameter.
- *
- * @param cursor The cursor being visited.
- * @param parent_csr Not used.
- * @param data The cxx_tmpl_param_visitor_data to use.
- * @return Returns `CXChildVisit_Break` or `CXChildVisit_Continue`.
- */
-static enum CXChildVisitResult cxx_tmpl_param_visitor( CXCursor cursor,
-                                                       CXCursor parent_csr,
-                                                       CXClientData data ) {
-  (void)parent_csr;
-
-  enum CXCursorKind kind = clang_getCursorKind( cursor );
-  switch ( kind ) {
-    case CXCursor_NonTypeTemplateParameter:
-    case CXCursor_TemplateTemplateParameter:
-    case CXCursor_TemplateTypeParameter:;
-      cxx_tmpl_param_visitor_data *const tpvd = data;
-      if ( tpvd->curr_idx == tpvd->find_idx ) {
-        if ( kind == CXCursor_TemplateTypeParameter ) {
-          tpvd->found_csr = cursor;
-          tpvd->found_tmpl_type_param = true;
-        }
-        return CXChildVisit_Break;
-      }
-      ++tpvd->curr_idx;
-      break;
-    default:
-      /* suppress warning */;
-  } // switch
-
-  return CXChildVisit_Continue;
 }
 
 /**

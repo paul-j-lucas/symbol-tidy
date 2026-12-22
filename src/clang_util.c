@@ -86,6 +86,7 @@ typedef CXString                          (*getCursorName_fn)( CXCursor );
 typedef CXCursor                          (*getCursorParent_fn)( CXCursor );
 typedef struct getFieldInitializer_data     getFieldInitializer_data;
 typedef struct getInheritedConstructor_data getInheritedConstructor_data;
+typedef struct getTemplateParamIndex_data   getTemplateParamIndex_data;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -122,6 +123,15 @@ struct getFieldInitializer_data {
 struct getInheritedConstructor_data {
   CXSourceLocation  ctor_sloc;          ///< Location of the inherited ctor.
   CXCursor          using_csr;          ///< The using declaration, if found.
+};
+
+/**
+ * Additional data passed to getTemplateParamIndex_visitor().
+ */
+struct getTemplateParamIndex_data {
+  unsigned  find_idx;                   ///< Index of parameter to find.
+  unsigned  curr_idx;                   ///< Current index.
+  CXCursor  found_csr;                  ///< Found template type cursor.
 };
 
 ////////// local functions ////////////////////////////////////////////////////
@@ -505,6 +515,41 @@ enum CXChildVisitResult getInheritedConstructor_visitor( CXCursor cursor,
   }
 
 skip:
+  return CXChildVisit_Continue;
+}
+
+/**
+ * A helper function for tidy_Cursor_getTemplateParamIndex() that visits a
+ * template's direct children looking for its i-th template parameter.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data The cxx_tmpl_param_visitor_data to use.
+ * @return Returns `CXChildVisit_Break` or `CXChildVisit_Continue`.
+ */
+static
+enum CXChildVisitResult getTemplateParamIndex_visitor( CXCursor cursor,
+                                                       CXCursor parent_csr,
+                                                       CXClientData data ) {
+  (void)parent_csr;
+
+  enum CXCursorKind kind = clang_getCursorKind( cursor );
+  switch ( kind ) {
+    case CXCursor_NonTypeTemplateParameter:
+    case CXCursor_TemplateTemplateParameter:
+    case CXCursor_TemplateTypeParameter:;
+      getTemplateParamIndex_data *const gtpid = data;
+      if ( gtpid->curr_idx == gtpid->find_idx ) {
+        if ( kind == CXCursor_TemplateTypeParameter )
+          gtpid->found_csr = cursor;
+        return CXChildVisit_Break;
+      }
+      ++gtpid->curr_idx;
+      break;
+    default:
+      /* suppress warning */;
+  } // switch
+
   return CXChildVisit_Continue;
 }
 
@@ -1003,6 +1048,16 @@ char* tidy_Cursor_getScopedDisplayName( CXCursor cursor ) {
 
 char* tidy_Cursor_getScopedSpelling( CXCursor cursor ) {
   return getScopedName_thunk( cursor, &clang_getCursorSpelling );
+}
+
+CXCursor tidy_Cursor_getTemplateParamIndex( CXCursor tmpl_csr,
+                                            unsigned index ) {
+  getTemplateParamIndex_data gtpid = {
+    .find_idx = index,
+    .found_csr = clang_getNullCursor()
+  };
+  tidy_visitClassChildren( tmpl_csr, &getTemplateParamIndex_visitor, &gtpid );
+  return gtpid.found_csr;
 }
 
 CXCursor tidy_Cursor_getUnderlyingTypeDecl( CXCursor cursor ) {
