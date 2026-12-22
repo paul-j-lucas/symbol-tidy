@@ -550,7 +550,8 @@ static enum CXChildVisitResult hasMaybeUnusedAttr_visitor( CXCursor cursor,
   (void)parent_csr;
   (void)data;
 
-  if ( clang_getCursorKind( cursor ) != CXCursor_UnexposedAttr )
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_UnexposedAttr )
     goto skip;
 
   CXSourceLocation const sloc = clang_getCursorLocation( cursor );
@@ -1185,7 +1186,7 @@ bool tidy_Cursor_isClassDecl( CXCursor cursor ) {
 }
 
 bool tidy_Cursor_isClassFunction( CXCursor cursor ) {
-  enum CXCursorKind kind = clang_getCursorKind( cursor );
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
   switch ( kind ) {
     case CXCursor_Constructor:
     case CXCursor_ConversionFunction:
