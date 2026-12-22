@@ -84,6 +84,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/extern-indirectly.test \
 	tests/friend.test \
 	tests/func-template.test \
+	tests/func-template-2.test \
 	tests/functor.test \
 	tests/ignore-cxx.test \
 	tests/linkage-spec-namespace.test \
