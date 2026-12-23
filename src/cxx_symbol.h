@@ -116,10 +116,13 @@ enum CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
                                                             CXClientData data );
 
 /**
- * TODO.
+ * Adds references from the current symbol to the members named by a member
+ * access whose base expression has a dependent type, e.g., `pool_->add( this )`
+ * inside a class template, which libclang can't resolve.
  *
- * @param member_csr The member cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param member_csr The cursor of the member access.
+ * @param svd The symbols_visit_data to use.  References are added from its
+ * current symbol.
  */
 void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd );
 
