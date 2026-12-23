@@ -14,12 +14,21 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
+  range-for-indirect-base.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
   range-for-inline.cpp
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   -Xtidy --no-extern \
   range-for-instances.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --no-extern \
+  range-for-return-fn-ptr.cpp
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
