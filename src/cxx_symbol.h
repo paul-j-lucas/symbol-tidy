@@ -72,6 +72,26 @@ extern hash_table_t cxx_adl_name_set;
 void cxx_adl_collect_classes( CXType type, bool skip_top, hash_table_t *set );
 
 /**
+ * Marks as roots all user-defined free functions that template code in
+ * standard headers can call via ADL.
+ *
+ * @remarks
+ * @parblock
+ * A function is marked only if _both_ are true:
+ *
+ *  1. Its (unqualified) name was referenced by a dependent call in a standard
+ *     header, e.g., `operator<<`.
+ *
+ *  2. At least one user-defined class in its parameter types is also a
+ *     template argument of some type used in user code.
+ *
+ * Condition 2 is what prevents every user `operator<<` from being marked
+ * merely because some standard header shifts a dependent integer.
+ * @endparblock
+ */
+void cxx_adl_mark_roots( void );
+
+/**
  * Adds \a name to the global argument-dependent lookup (ADL) name set.
  *
  * @param name The name to add.
@@ -227,26 +247,6 @@ bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,
  * @note This function must be called exactly once.
  */
 void cxx_symbols_init( void );
-
-/**
- * Marks as roots all user-defined free functions that template code in
- * standard headers can call via ADL.
- *
- * @remarks
- * @parblock
- * A function is marked only if _both_ are true:
- *
- *  1. Its (unqualified) name was referenced by a dependent call in a standard
- *     header, e.g., `operator<<`.
- *
- *  2. At least one user-defined class in its parameter types is also a
- *     template argument of some type used in user code.
- *
- * Condition 2 is what prevents every user `operator<<` from being marked
- * merely because some standard header shifts a dependent integer.
- * @endparblock
- */
-void cxx_symbols_mark_adl_roots( void );
 
 /**
  * Recursively checks the template arguments of a variable's type and adds

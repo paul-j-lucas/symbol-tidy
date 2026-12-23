@@ -800,6 +800,35 @@ void cxx_adl_collect_classes( CXType type, bool skip_top, hash_table_t *set ) {
   } // for
 }
 
+void cxx_adl_mark_roots( void ) {
+  ASSERT_RUN_ONCE();
+
+  if ( cxx_adl_name_set.size == 0 || cxx_adl_type_set.size == 0 )
+    return;
+
+  ht_iterator_t sym_it;
+  ht_iterator_init( &sym_it, &tidy_symbol_set );
+  for ( tidy_symbol *sym; (sym = ht_iterator_next( &sym_it )) != NULL; ) {
+    if ( sym->is_root || sym->cxx_adl_usr_set.size == 0 )
+      continue;
+
+    char const *const unqual_name = cxx_unqual_name( sym->name );
+    ht_entry_t const *entry = ht_table_find( &cxx_adl_name_set, unqual_name );
+    if ( entry == NULL )
+      continue;
+
+    ht_iterator_t usr_it;
+    ht_iterator_init( &usr_it, &sym->cxx_adl_usr_set );
+    for ( char const *usr; (usr = ht_iterator_next( &usr_it )) != NULL; ) {
+      entry = ht_table_find( &cxx_adl_type_set, usr );
+      if ( entry != NULL ) {
+        sym->is_root = true;
+        break;
+      }
+    } // for
+  } // for
+}
+
 void cxx_adl_name_set_add( char const *name ) {
   ht_table_insert(
     &cxx_adl_name_set, CONST_CAST( char*, name ), strlen( name ) + 1/*'\0'*/
@@ -1157,35 +1186,6 @@ void cxx_symbols_init( void ) {
   str_set_init( &cxx_adl_name_set );
   str_set_init( &cxx_adl_type_set );
   ATEXIT( &cxx_symbols_cleanup );
-}
-
-void cxx_symbols_mark_adl_roots( void ) {
-  ASSERT_RUN_ONCE();
-
-  if ( cxx_adl_name_set.size == 0 || cxx_adl_type_set.size == 0 )
-    return;
-
-  ht_iterator_t sym_it;
-  ht_iterator_init( &sym_it, &tidy_symbol_set );
-  for ( tidy_symbol *sym; (sym = ht_iterator_next( &sym_it )) != NULL; ) {
-    if ( sym->is_root || sym->cxx_adl_usr_set.size == 0 )
-      continue;
-
-    char const *const unqual_name = cxx_unqual_name( sym->name );
-    ht_entry_t const *entry = ht_table_find( &cxx_adl_name_set, unqual_name );
-    if ( entry == NULL )
-      continue;
-
-    ht_iterator_t usr_it;
-    ht_iterator_init( &usr_it, &sym->cxx_adl_usr_set );
-    for ( char const *usr; (usr = ht_iterator_next( &usr_it )) != NULL; ) {
-      entry = ht_table_find( &cxx_adl_type_set, usr );
-      if ( entry != NULL ) {
-        sym->is_root = true;
-        break;
-      }
-    } // for
-  } // for
 }
 
 ///////////////////////////////////////////////////////////////////////////////

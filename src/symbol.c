@@ -1859,8 +1859,8 @@ static void visit_FieldDecl( CXCursor field_csr, symbols_visit_data *svd ) {
  * Visits a `CXCursor_FunctionDecl` kind of cursor in user code.
  *
  * @remarks For C++ only, records the user-defined classes among the function's
- * parameter types so that cxx_symbols_mark_adl_roots() can later determine
- * whether template code in a standard header could call the function via ADL.
+ * parameter types so that cxx_adl_mark_roots() can later determine whether
+ * template code in a standard header could call the function via ADL.
  *
  * @param fn_csr The function's cursor to visit.
  * @param svd The symbols_visit_data to use.
@@ -2383,7 +2383,7 @@ void symbols_init( void ) {
 
 unsigned symbols_mark_used( void ) {
   ASSERT_RUN_ONCE();
-  cxx_symbols_mark_adl_roots();
+  cxx_adl_mark_roots();
 
   ht_iterator_t it;
 
