@@ -42,7 +42,6 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  -Xtidy --no-extern \
   range-for-unnamed-class.cpp
 
 # vim:set syntax=bash et sw=2 ts=2:
