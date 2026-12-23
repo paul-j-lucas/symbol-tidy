@@ -387,9 +387,10 @@ static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
  * @return Returns `CXChildVisit_Break` only if the parameter is found;
  * `CXChildVisit_Continue` otherwise.
  */
-static enum CXChildVisitResult getFunctionParamIndex_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
-                                                      CXClientData data ) {
+static
+enum CXChildVisitResult getFunctionParamIndex_visitor( CXCursor cursor,
+                                                       CXCursor parent_csr,
+                                                       CXClientData data ) {
   (void)parent_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
