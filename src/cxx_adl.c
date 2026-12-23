@@ -144,7 +144,10 @@ void cxx_adl_collect_classes( CXType type, bool skip_top, hash_table_t *set ) {
       inner = clang_getArrayElementType( type );
     if ( inner.kind == CXType_Invalid )
       break;
-    type = clang_getCanonicalType( inner );
+    inner = clang_getCanonicalType( inner );
+    if ( clang_equalTypes( inner, type ) )
+      break;                            // dependent "auto" is its own pointee
+    type = inner;
   } // for
 
   if ( type.kind == CXType_Invalid )
