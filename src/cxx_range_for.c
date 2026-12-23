@@ -688,7 +688,7 @@ static bool cxx_range_for_param_get( CXCursor range_expr_csr,
       break;
     CXCursor const child_csr = tidy_Cursor_getFirstExprChild( range_expr_csr );
     if ( clang_Cursor_isNull( child_csr ) )
-      return false;
+      return false;                     // LCOV_EXCL_LINE
     range_expr_csr = child_csr;
   } // for
 
@@ -712,7 +712,7 @@ static bool cxx_range_for_param_get( CXCursor range_expr_csr,
 
   tidy_symbol *const fn_tmpl_sym = symbol_add( fn_csr, svd );
   if ( fn_tmpl_sym == NULL )
-    return false;
+    return false;                       // LCOV_EXCL_LINE
 
   assert( rv_tmpl_sym != NULL );
   assert( rv_param_idx != NULL );
