@@ -24,6 +24,11 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   -Xtidy --no-extern \
+  range-for-signature.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  -Xtidy --no-extern \
   range-for-standalone.cpp
 
 # vim:set syntax=bash et sw=2 ts=2:
