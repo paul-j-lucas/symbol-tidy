@@ -8,4 +8,12 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
   range-for-adl.cpp
 
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  range-for-template.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
+  range-for-template-fallback.cpp
+
 # vim:set syntax=bash et sw=2 ts=2:

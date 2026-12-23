@@ -43,6 +43,17 @@
  * @{
  */
 
+////////// extern variables ///////////////////////////////////////////////////
+
+/**
+ * Set of names of functions referenced via an `OverloadedDeclRef` from within
+ * standard headers, e.g., `operator<<`.  Such a reference is a dependent call
+ * that may find user-defined functions by ADL when instantiated.
+ *
+ * @remarks Lazily initialized.  Entries are strings stored internally.
+ */
+extern hash_table_t cxx_adl_name_set;
+
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
@@ -146,18 +157,6 @@ void cxx_field_def_ctor_add_ref( CXCursor field_csr, symbols_visit_data *svd );
 enum CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
                                                             CXCursor parent_csr,
                                                             CXClientData data );
-
-/**
- * Attempts to find both the `begin()` and `end()` functions called by a C++
- * range-based `for` statement on an object of the class \a cls_csr.
- *
- * @param cls_csr The class's cursor.
- * @param svd The symbols_visit_data to use.  If found, \ref
- * symbols_visit_data::cxx_for_range "cxx_for_range" is updated.
- * @return Returns `true` only if both are found.
- */
-NODISCARD
-bool cxx_find_begin_end( CXCursor cls_csr, symbols_visit_data *svd );
 
 /**
  * TODO.

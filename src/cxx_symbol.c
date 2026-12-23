@@ -57,9 +57,6 @@
  * @{
  */
 
-////////// typedefs ///////////////////////////////////////////////////////////
-
-
 ////////// structs ////////////////////////////////////////////////////////////
 
 /**
@@ -76,30 +73,27 @@ static void cxx_dtor_add_ref( CXCursor, symbols_visit_data* );
 
 static enum CXChildVisitResult
             cxx_field_dtor_add_ref_visitor( CXCursor, CXCursor, CXClientData ),
-            cxx_find_begin_end_visitor( CXCursor, CXCursor, CXClientData ),
             cxx_member_add_refs_by_name_visitor( CXCursor, CXCursor,
                                                  CXClientData ),
             cxx_member_by_name_base_visitor( CXCursor, CXCursor, CXClientData ),
             cxx_tmpl_ctors_visitor( CXCursor, CXCursor, CXClientData );
 
 NODISCARD
-static bool cxx_find_begin_end_members( CXCursor, symbols_visit_data* ),
-            cxx_find_begin_end_non_members( CXCursor, symbols_visit_data* ),
-            cxx_type_ctors_param( CXType, char const*, unsigned );
+static bool cxx_type_ctors_param( CXType, char const*, unsigned );
 
 static void cxx_type_template_args_dtor_add_ref( CXType, symbols_visit_data* );
 static void stats_print( verbose_stat_ctx* );
 
-////////// local variables ////////////////////////////////////////////////////
+////////// extern variables ///////////////////////////////////////////////////
 
-/**
- * Set of names of functions referenced via an `OverloadedDeclRef` from within
- * standard headers, e.g., `operator<<`.  Such a reference is a dependent call
- * that may find user-defined functions by ADL when instantiated.
- *
- * @remarks Lazily initialized.  Entries are strings stored internally.
- */
-static hash_table_t cxx_adl_name_set;
+/// @cond DOXYGEN_IGNORE
+/// Otherwise Doxygen generates two entries.
+
+hash_table_t cxx_adl_name_set;
+
+/// @endcond
+
+////////// local variables ////////////////////////////////////////////////////
 
 /**
  * Set of USRs of user-defined classes and enumerations that appear, at any
@@ -110,31 +104,6 @@ static hash_table_t cxx_adl_name_set;
  * @remarks Lazily initialized.  Entries are strings stored internally.
  */
 static hash_table_t cxx_adl_type_set;
-
-////////// inline functions ///////////////////////////////////////////////////
-
-/**
- * Helper function for cxx_find_begin_end() that resets the `begin` and `end`
- * cursors of \ref symbols_visit_data::cxx_for_range "cxx_for_range".
- *
- * @param svd The symbols_visit_data to use.
- */
-static inline void cxx_fbe_reset_begin_end( symbols_visit_data *svd ) {
-  svd->cxx_for_range.begin_csr = clang_getNullCursor();
-  svd->cxx_for_range.end_csr = svd->cxx_for_range.begin_csr;
-}
-
-/**
- * Gets whether both `begin()` and `end()` have been found.
- *
- * @param svd The symbols_visit_data to use.
- * @return Returns `true` only if both have been found.
- */
-NODISCARD
-static inline bool cxx_found_begin_end( symbols_visit_data const *svd ) {
-  return  !clang_Cursor_isNull( svd->cxx_for_range.begin_csr ) &&
-          !clang_Cursor_isNull( svd->cxx_for_range.end_csr );
-}
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -261,49 +230,6 @@ static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visit_data *svd ) {
 }
 
 /**
- * Helper function for cxx_find_begin_end_visitor() that gets whether \a
- * new_csr is a better match than \a old_csr: both are non-member functions and
- * the class of \a new_csr's parameter is derived from the class of \a
- * old_csr's parameter, as overload resolution would prefer.
- *
- * @param new_csr The cursor of the new candidate.
- * @param old_csr The cursor of the current candidate.
- * @return Returns `true` only if \a new_csr is a better match.
- */
-static bool cxx_fbev_is_better_match( CXCursor new_csr, CXCursor old_csr ) {
-  enum CXCursorKind const kind = clang_getCursorKind( new_csr );
-  if ( kind != CXCursor_FunctionDecl )
-    return false;
-  assert( clang_getCursorKind( old_csr ) == CXCursor_FunctionDecl );
-
-  new_csr = tidy_Cursor_getFunctionParamClass( new_csr, 0 );
-  old_csr = tidy_Cursor_getFunctionParamClass( old_csr, 0 );
-
-  return tidy_Cursor_isDerivedFrom( new_csr, old_csr );
-}
-
-/**
- * Helper function for cxx_find_begin_end_visitor() that gets whether \a
- * func_csr is an exact match for the range's class: either a member function
- * or a non-member function whose parameter's class is the range's class
- * itself, not a base.
- *
- * @param func_csr The cursor of a `begin` or `end` function.
- * @param svd The symbols_visit_data to use.
- * @return Returns `true` only if it's an exact match.
- */
-static bool cxx_fbev_is_exact_match( CXCursor func_csr,
-                                     symbols_visit_data const *svd ) {
-  enum CXCursorKind const kind = clang_getCursorKind( func_csr );
-  if ( kind != CXCursor_FunctionDecl )
-    return true;
-
-  CXCursor const param_cls_csr =
-    tidy_Cursor_getFunctionParamClass( func_csr, 0 );
-  return clang_equalCursors( param_cls_csr, svd->cxx_for_range.cls_csr );
-}
-
-/**
  * A helper function for cxx_dtors_add_refs().
  *
  * @param cursor The cursor to visit.
@@ -328,307 +254,6 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
       cxx_type_template_args_dtor_add_ref( type, svd );
     }
   }
-  return CXChildVisit_Continue;
-}
-
-/**
- * Helper function for cxx_find_begin_end_members() that recurses into each
- * base class.
- *
- * @param cursor The cursor being visited.
- * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
- * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
- * been found; `CXChildVisit_Continue` otherwise.
- */
-static enum
-CXChildVisitResult cxx_find_begin_end_base_visitor( CXCursor cursor,
-                                                    CXCursor parent_csr,
-                                                    CXClientData data ) {
-  (void)parent_csr;
-  assert( data != NULL );
-  symbols_visit_data *const svd = data;
-
-  enum CXCursorKind const kind = clang_getCursorKind( cursor );
-  if ( kind != CXCursor_CXXBaseSpecifier )
-    goto skip;
-
-  CXCursor const base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
-  if ( tidy_Cursor_isInvalid( base_csr ) )
-    goto skip;                          // e.g., "struct S : T" with T a param
-
-  if ( cxx_find_begin_end_members( base_csr, svd ) )
-    return CXChildVisit_Break;
-
-skip:
-  return CXChildVisit_Continue;
-}
-
-/**
- * Helper function for cxx_find_begin_end_non_members() that looks for friend
- * `begin(T [const]&)` and `end(T [const]&)` functions among a class's
- * children.
- *
- * @param cursor The cursor being visited.
- * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
- * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
- * found; `CXChildVisit_Recurse` for a friend declaration;
- * `CXChildVisit_Continue` otherwise.
- */
-static enum
-CXChildVisitResult cxx_find_begin_end_friend_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
-                                                      CXClientData data ) {
-  enum CXCursorKind const kind = clang_getCursorKind( cursor );
-  switch ( kind ) {
-    case CXCursor_FriendDecl:
-      return CXChildVisit_Recurse;      // visit the friend's declaration
-    case CXCursor_FunctionDecl:
-      return cxx_find_begin_end_visitor( cursor, parent_csr, data );
-    default:
-      return CXChildVisit_Continue;
-  } // switch
-}
-
-/**
- * Finds the `begin()` and `end()` member functions to be called by a C++
- * range-based `for` statement over an object of the class \a cls_csr.
- *
- * @remarks
- * This looks at the members of \a cls_csr first.  If either function is still
- * missing, it then looks at each base class, recursively, so inherited members
- * are found.
- * @par
- * A member found in a derived class hides the same name in its base classes,
- * as in C++: a base class's `begin()` never replaces one already found in a
- * derived class.  However, `begin()` from a derived class may be paired with
- * `end()` from a base class (or vice versa).
- * @par
- * Only functions whose constness matches that of the range being iterated over
- * are considered.
- * @par
- * Unlike cxx_find_begin_end(), this function does not reset `begin_csr` and
- * `end_csr` on failure so that it can recurse into base classes without
- * discarding what was found in a derived class.
- *
- * @param cls_csr The cursor of the class to look in.
- * @param svd The symbols_visit_data to use.  If found, \ref
- * symbols_visit_data::cxx_for_range "cxx_for_range" is updated.
- * @return Returns `true` only if both `begin` and `end` have been found.
- *
- * @sa cxx_find_begin_end_non_members()
- */
-NODISCARD
-static bool cxx_find_begin_end_members( CXCursor cls_csr,
-                                        symbols_visit_data *svd ) {
-  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd );
-  if ( !cxx_found_begin_end( svd ) )
-    tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor, svd );
-  return cxx_found_begin_end( svd );
-}
-
-/**
- * Helper function for cxx_find_begin_end_non_members() that recurses into each
- * base class since ADL considers the friends and namespaces of base classes.
- *
- * @param cursor The cursor being visited.
- * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
- * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
- * found; `CXChildVisit_Continue` otherwise.
- */
-static enum CXChildVisitResult
-cxx_find_begin_end_non_member_base_visitor( CXCursor cursor,
-                                            CXCursor parent_csr,
-                                            CXClientData data ) {
-  (void)parent_csr;
-
-  enum CXCursorKind const kind = clang_getCursorKind( cursor );
-  if ( kind != CXCursor_CXXBaseSpecifier )
-    goto skip;
-
-  CXCursor const base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
-  if ( tidy_Cursor_isInvalid( base_csr ) )
-    goto skip;                          // e.g., "struct S : T" with T a param
-
-  assert( data != NULL );
-  symbols_visit_data *const svd = data;
-
-  if ( cxx_find_begin_end_non_members( base_csr, svd ) )
-    return CXChildVisit_Break;
-
-skip:
-  return CXChildVisit_Continue;
-}
-
-/**
- * Finds the non-member `begin(T [const]&)` and `end(T [const]&)` functions to
- * be called by a C++ range-based `for` statement over an object of the class
- * \a cls_csr.
- *
- * @remarks
- * @parblock
- * Like ADL, this looks at, in order:
- *
- *  1. The friends of \a cls_csr.
- *
- *  2. The enclosing scopes of \a cls_csr, from innermost to the translation
- *     unit.
- *
- *  3. The same for each base class, recursively.
- *
- * Friends are searched separately because a friend function defined inside a
- * class has the class, not the enclosing namespace, as its lexical parent, so
- * visiting the namespace's children never finds it.
- *
- * The search stops at the first of these that yields both functions.  A
- * function whose parameter is a base of \a cls_csr is accepted, but one whose
- * parameter is \a cls_csr or a more-derived base is preferred.
- * @endparblock
- *
- * @note Unlike cxx_find_begin_end(), this function does not reset `begin_csr`
- * and `end_csr` on failure so that it can recurse into base classes without
- * discarding what was found so far.
- *
- * @param cls_csr The cursor of the class to look in.
- * @param svd The symbols_visit_data to use.  If found, \ref
- * symbols_visit_data::cxx_for_range "cxx_for_range" is updated.
- * @return Returns `true` only if both `begin` and `end` have been found.
- *
- * @sa cxx_find_begin_end_members()
- */
-NODISCARD
-static bool cxx_find_begin_end_non_members( CXCursor cls_csr,
-                                            symbols_visit_data *svd ) {
-  //
-  // A friend function defined inside a class is found by ADL, but its lexical
-  // parent is the class, not the enclosing namespace, so visiting the
-  // namespace's children never sees it.
-  //
-  tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_friend_visitor, svd );
-  if ( cxx_found_begin_end( svd ) )
-    return true;
-
-  CXCursor scope_csr = clang_getCursorSemanticParent( cls_csr );
-  while ( !tidy_Cursor_isInvalid( scope_csr ) ) {
-    clang_visitChildren( scope_csr, &cxx_find_begin_end_visitor, svd );
-    if ( cxx_found_begin_end( svd ) )
-      return true;
-    enum CXCursorKind const kind = clang_getCursorKind( scope_csr );
-    if ( kind == CXCursor_TranslationUnit )
-      break;
-    scope_csr = clang_getCursorSemanticParent( scope_csr );
-  } // while
-
-  tidy_visitClassChildren(
-    cls_csr, &cxx_find_begin_end_non_member_base_visitor, svd
-  );
-  return cxx_found_begin_end( svd );
-}
-
-/**
- * A helper function for cxx_find_begin_end_friend_visitor(),
- * cxx_find_begin_end_members(), and cxx_find_begin_end_non_members(), that
- * attempts to find `begin()` and `end()` functions used by a range-based `for`
- * statement.
- *
- * @param cursor The cursor being visited.
- * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
- * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Continue`.
- */
-static enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,
-                                                           CXCursor parent_csr,
-                                                           CXClientData data ) {
-  (void)parent_csr;
-  assert( data != NULL );
-  symbols_visit_data *const svd = data;
-
-  enum CXCursorKind const kind = clang_getCursorKind( cursor );
-  int const num_args = clang_Cursor_getNumArguments( cursor );
-
-  switch ( kind ) {
-    case CXCursor_CXXMethod:            // func() [const]
-      if ( num_args != 0 )
-        goto skip;
-      bool const is_method_const = clang_CXXMethod_isConst( cursor );
-      if ( is_method_const != svd->cxx_for_range.is_const )
-        goto skip;
-
-      break;
-
-    case CXCursor_FunctionDecl:         // func( T [const]& )
-      if ( num_args != 1 )
-        goto skip;
-      CXCursor const arg_csr = clang_Cursor_getArgument( cursor, 0 );
-      CXType const param_type = clang_getCursorType( arg_csr );
-      if ( !tidy_Type_isReference( param_type ) )
-        goto skip;
-
-      CXType const non_ref_type = clang_getNonReferenceType( param_type );
-      CXType const canon_type = clang_getCanonicalType( non_ref_type );
-
-      bool const is_param_const =
-        clang_isConstQualifiedType( non_ref_type ) ||
-        clang_isConstQualifiedType( canon_type );
-      if ( is_param_const != svd->cxx_for_range.is_const )
-        goto skip;
-
-      CXCursor param_cls_csr = clang_getTypeDeclaration( canon_type );
-      if ( unlikely( tidy_Cursor_isInvalid( param_cls_csr ) ) )
-        goto skip;                      // LCOV_EXCL_LINE
-      param_cls_csr = clang_getCanonicalCursor( param_cls_csr );
-
-      // The parameter's class may be the range's class or one of its bases.
-      if ( !clang_equalCursors( param_cls_csr, svd->cxx_for_range.cls_csr ) &&
-           !tidy_Cursor_isDerivedFrom( svd->cxx_for_range.cls_csr,
-                                       param_cls_csr ) ) {
-        goto skip;
-      }
-      break;
-
-    default:
-      goto skip;
-  } // switch
-
-  CXCursor *csr_ptr;
-  int const match = tidy_Cursor_isSpellingEqualToAny( cursor, "begin", "end" );
-
-  switch ( match ) {
-    case 0:                             // begin
-      csr_ptr = &svd->cxx_for_range.begin_csr;
-      break;
-    case 1:                             // end
-      csr_ptr = &svd->cxx_for_range.end_csr;
-      break;
-    default:
-      csr_ptr = NULL;
-      break;
-  } // switch
-
-  //
-  // Take the first candidate found, but replace it with a later one whose
-  // parameter class is more derived since that's what overload resolution
-  // would choose.
-  //
-  if ( csr_ptr != NULL &&
-       (clang_Cursor_isNull( *csr_ptr ) ||
-        cxx_fbev_is_better_match( cursor, *csr_ptr )) ) {
-    *csr_ptr = cursor;
-  }
-
-  //
-  // Stop only when both are found and neither can be improved upon by an
-  // overload with an exact match for the range's class.
-  //
-  if ( cxx_found_begin_end( svd ) &&
-       cxx_fbev_is_exact_match( svd->cxx_for_range.begin_csr, svd ) &&
-       cxx_fbev_is_exact_match( svd->cxx_for_range.end_csr, svd ) ) {
-    return CXChildVisit_Break;
-  }
-
-skip:
   return CXChildVisit_Continue;
 }
 
@@ -750,7 +375,8 @@ CXChildVisitResult cxx_member_by_name_base_visitor( CXCursor cursor,
   assert( data != NULL );
   symbols_visit_data *const svd = data;
 
-  if ( clang_getCursorKind( cursor ) != CXCursor_CXXBaseSpecifier )
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_CXXBaseSpecifier )
     goto skip;
 
   CXCursor const base_csr = tidy_Cursor_getBaseSpecifierClass( cursor );
@@ -904,7 +530,7 @@ static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
     return true;                        // LCOV_EXCL_LINE
   if ( tidy_Cursor_isInSystemHeader( tmpl_csr ) )
     return true;
-  enum CXCursorKind kind = clang_getCursorKind( tmpl_csr );
+  enum CXCursorKind const kind = clang_getCursorKind( tmpl_csr );
   if ( kind != CXCursor_ClassTemplate )
     return true;                        // partial specialization: can't tell
 
@@ -1111,24 +737,17 @@ static void stats_print( verbose_stat_ctx *vsc ) {
 // LCOV_EXCL_STOP
 
 /**
- * Inserts a string to a lazily initialized string set.
+ * Initializes \a set for holding strings internally.
  *
- * @param set The set to add to.  If its buckets are NULL, it's initialized
- * first.
- * @param s The string to add.  It is copied.
+ * @param set The set to initialize.
  */
-static void str_set_insert( hash_table_t *set, char const *s ) {
+static void str_set_init( hash_table_t *set ) {
   assert( set != NULL );
-  assert( s != NULL );
-
-  if ( set->buckets == NULL ) {
-    ht_table_init(
-      set, HT_DINT, 2.0, 256,
-      POINTER_CAST( ht_cmp_fn_t, &strcmp ),
-      POINTER_CAST( ht_hash_fn_t, &fnv1a_str )
-    );
-  }
-  ht_table_insert( set, CONST_CAST( char*, s ), strlen( s ) + 1/*'\0'*/ );
+  ht_table_init(
+    set, HT_DINT, 2.0, 256,
+    POINTER_CAST( ht_cmp_fn_t, &strcmp ),
+    POINTER_CAST( ht_hash_fn_t, &fnv1a_str )
+  );
 }
 
 ////////// extern functions ///////////////////////////////////////////////////
@@ -1164,7 +783,9 @@ void cxx_adl_collect_classes( CXType type, bool skip_top, hash_table_t *set ) {
       if ( !tidy_Cursor_isInSystemHeader( decl_csr ) ) {
         char *const usr = tidy_getCursorUSR( decl_csr );
         if ( usr != NULL ) {
-          str_set_insert( set, usr );
+          if ( set->buckets == NULL )
+            str_set_init( set );
+          ht_table_insert( set, usr, strlen( usr ) + 1/*'\0'*/ );
           free( usr );
         }
       }
@@ -1180,7 +801,9 @@ void cxx_adl_collect_classes( CXType type, bool skip_top, hash_table_t *set ) {
 }
 
 void cxx_adl_name_set_add( char const *name ) {
-  str_set_insert( &cxx_adl_name_set, name );
+  ht_table_insert(
+    &cxx_adl_name_set, CONST_CAST( char*, name ), strlen( name ) + 1/*'\0'*/
+  );
 }
 
 void cxx_adl_type_set_add( CXType type ) {
@@ -1368,18 +991,6 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
   return CXChildVisit_Continue;
 }
 
-bool cxx_find_begin_end( CXCursor cls_csr, symbols_visit_data *svd ) {
-  if ( cxx_find_begin_end_members( cls_csr, svd ) )
-    return true;
-  cxx_fbe_reset_begin_end( svd );
-
-  if ( cxx_find_begin_end_non_members( cls_csr, svd ) )
-    return true;
-  cxx_fbe_reset_begin_end( svd );
-
-  return false;
-}
-
 void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
   CXCursor const base_csr = tidy_Cursor_getFirstExprChild( member_csr );
   if ( clang_Cursor_isNull( base_csr ) )
@@ -1543,6 +1154,8 @@ void cxx_var_template_args_def_ctor_add_ref( CXType type,
 
 void cxx_symbols_init( void ) {
   ASSERT_RUN_ONCE();
+  str_set_init( &cxx_adl_name_set );
+  str_set_init( &cxx_adl_type_set );
   ATEXIT( &cxx_symbols_cleanup );
 }
 

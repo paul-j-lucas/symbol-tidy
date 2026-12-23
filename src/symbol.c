@@ -31,6 +31,7 @@
 #include "clang_util.h"
 #include "color.h"
 #include "cursor_util.h"
+#include "cxx_range_for.h"
 #include "cxx_symbol.h"
 #include "fnv1a.h"
 #include "fwd_dec.h"
@@ -1615,8 +1616,18 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     is_range_const = clang_isConstQualifiedType( range_type );
 
   CXCursor cls_csr = clang_getTypeDeclaration( range_type );
-  if ( !tidy_Cursor_isClassDecl( cls_csr ) )
+  if ( !tidy_Cursor_isClassDecl( cls_csr ) ) {
+    //
+    // A bare template parameter canonicalizes to an unexposed type: the
+    // range's class is a template argument that can't be seen here.
+    //
+    if ( range_type.kind == CXType_Unexposed ) {
+      cxx_dependent_range_for_record(
+        range_expr, is_range_const, /*maybe_const=*/!is_range_const, svd
+      );
+    }
     return;
+  }
 
   cls_csr = clang_getCanonicalCursor( cls_csr );
   svd_cxx_for_range const prev_svd_cxx_for_range = svd->cxx_for_range;
@@ -1635,6 +1646,20 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
   if ( cxx_find_begin_end( cls_csr, svd ) ) {
     cursor_add_ref( svd->cxx_for_range.begin_csr, svd );
     cursor_add_ref( svd->cxx_for_range.end_csr, svd );
+  }
+  else {
+    //
+    // A class template pattern (as opposed to a specialization) means that the
+    // range's type is dependent, so its begin() and end() may come from
+    // template arguments that can't be seen here, e.g., "struct S : T".
+    //
+    enum CXCursorKind const cls_kind = clang_getCursorKind( cls_csr );
+    if ( cls_kind == CXCursor_ClassTemplate ||
+         cls_kind == CXCursor_ClassTemplatePartialSpecialization ) {
+      cxx_dependent_range_for_record(
+        range_expr, is_range_const, /*maybe_const=*/false, svd
+      );
+    }
   }
 
   svd->cxx_for_range = prev_svd_cxx_for_range;
@@ -1666,6 +1691,8 @@ static void visit_CXXDeleteExpr( CXCursor delete_csr,
  */
 static void visit_CXXMethod( CXCursor method_csr, symbols_visit_data *svd ) {
   assert( svd != NULL );
+
+  cxx_begin_end_fn_record( method_csr );
 
   CXCursor *overridden_csrs;
   unsigned  overridden_csrs_count;
@@ -1847,6 +1874,8 @@ static void visit_FunctionDecl( CXCursor fn_csr, symbols_visit_data *svd ) {
   if ( svd->source->lang != CXLanguage_CPlusPlus || svd->curr_sym == NULL )
     return;
 
+  cxx_begin_end_fn_record( fn_csr );
+
   CXType const fn_type = clang_getCursorType( fn_csr );
   int const num_params = clang_getNumArgTypes( fn_type );
   for ( int i = 0; i < num_params; ++i ) {
@@ -1941,8 +1970,10 @@ static void visit_most_Ref( CXCursor cursor, symbols_visit_data *svd ) {
 
   if ( ref_sym != NULL ) {
     symbol_add_ref( svd->curr_sym, ref_sym, svd );
-    if ( svd->source->lang == CXLanguage_CPlusPlus )
+    if ( svd->source->lang == CXLanguage_CPlusPlus ) {
       cxx_member_def_ctor_add_ref( ref_csr, ref_sym, svd );
+      cxx_fn_template_record( ref_csr, ref_sym );
+    }
   }
 
   if ( svd->curr_sym == NULL )
@@ -1974,6 +2005,8 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
                                      symbols_visit_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
+
+  cxx_dependent_ref_record( overloaded_csr );
 
   unsigned const num_decls = clang_getNumOverloadedDecls( overloaded_csr );
   for ( unsigned i = 0; i < num_decls; ++i ) {
@@ -2341,6 +2374,7 @@ void symbols_init( void ) {
     POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
     POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
   );
+  cxx_range_for_init();
   cxx_symbols_init();
   fwd_decs_init();
   red_decs_init();
@@ -2511,8 +2545,12 @@ unsigned symbols_print_unneeded_external( void ) {
 
 void symbols_visit( symbols_visit_data *svd ) {
   assert( svd != NULL );
+
   CXCursor const cursor = clang_getTranslationUnitCursor( svd->source->tu );
   clang_visitChildren( cursor, &symbols_visitor, svd );
+
+  if ( svd->source->lang == CXLanguage_CPlusPlus )
+    cxx_dependent_begin_end_resolve( svd );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

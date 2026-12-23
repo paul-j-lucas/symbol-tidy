@@ -85,6 +85,7 @@ typedef struct getCursorByName_data         getCursorByName_data;
 typedef CXString                          (*getCursorName_fn)( CXCursor );
 typedef CXCursor                          (*getCursorParent_fn)( CXCursor );
 typedef struct getFieldInitializer_data     getFieldInitializer_data;
+typedef struct getFunctionParamIndex_data   getFunctionParamIndex_data;
 typedef struct getInheritedConstructor_data getInheritedConstructor_data;
 typedef struct getTemplateParamIndex_data   getTemplateParamIndex_data;
 
@@ -115,6 +116,14 @@ struct getCursorByName_data {
 struct getFieldInitializer_data {
   CXCursor  field_csr;                  ///< The field to look for.
   CXCursor  init_csr;                   ///< What initialized it, if anything.
+};
+
+/**
+ * Additional data passed to getFunctionParamIndex_visitor().
+ */
+struct getFunctionParamIndex_data {
+  CXCursor  find_param_csr;             ///< The parameter to find.
+  unsigned  param_idx;                  ///< Its index, once found.
 };
 
 /**
@@ -365,6 +374,35 @@ static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
     *expr_csr = cursor;
     return CXChildVisit_Break;
   }
+  return CXChildVisit_Continue;
+}
+
+/**
+ * Helper function for cxx_range_for_param_get() that finds the zero-based
+ * index of a parameter among a function template's parameters.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data A pointer to the getFunctionParamIndex_data to use.
+ * @return Returns `CXChildVisit_Break` only if the parameter is found;
+ * `CXChildVisit_Continue` otherwise.
+ */
+static enum CXChildVisitResult getFunctionParamIndex_visitor( CXCursor cursor,
+                                                      CXCursor parent_csr,
+                                                      CXClientData data ) {
+  (void)parent_csr;
+
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  if ( kind != CXCursor_ParmDecl )
+    goto skip;
+
+  assert( data != NULL );
+  getFunctionParamIndex_data *const gpid = data;
+  if ( clang_equalCursors( cursor, gpid->find_param_csr ) )
+    return CXChildVisit_Break;
+  ++gpid->param_idx;
+
+skip:
   return CXChildVisit_Continue;
 }
 
@@ -967,6 +1005,13 @@ CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
   if ( tidy_Cursor_isClassDecl( cls_csr ) )
     return clang_getCanonicalCursor( cls_csr );
   return clang_getNullCursor();
+}
+
+int tidy_Cursor_getFunctionParamIndex( CXCursor func_csr, CXCursor param_csr ) {
+  getFunctionParamIndex_data gfpid = { .find_param_csr = param_csr };
+  if ( clang_visitChildren( func_csr, &getFunctionParamIndex_visitor, &gfpid ) )
+    return STATIC_CAST( int, gfpid.param_idx );
+  return -1;
 }
 
 CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {

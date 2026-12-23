@@ -155,6 +155,16 @@ CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
                                             unsigned param_idx );
 
 /**
+ * Gets the zero-based index of parameter \a param_csr of \a fn_csr.
+ *
+ * @param func_csr The function's cursor.
+ * @param param_csr The parameter's cursor.
+ * @return Returns the zero-based index of the parameter or -1 if not found.
+ */
+NODISCARD
+int tidy_Cursor_getFunctionParamIndex( CXCursor func_csr, CXCursor param_csr );
+
+/**
  * Gets the base class constructor that a derived class inherited via a `using`
  * declaration.
  *
@@ -224,7 +234,7 @@ char* tidy_Cursor_getScopedSpelling( CXCursor cursor );
 /**
  * Gets the cursor for a template's i-th template parameter.
  *
- * @param tmlp_csr The template cursor to get the i-th parameter of.
+ * @param tmpl_csr The template cursor to get the i-th parameter of.
  * @param index The zero-based parameter index.
  * @return Returns said cursor or the null cursor if there is no i-th
  * parameter or it's not a template.
