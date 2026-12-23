@@ -74,6 +74,7 @@ symbol_tidy_SOURCES =	array.c array.h \
 			fnv1a.c fnv1a.h \
 			fwd_dec.c fwd_dec.h \
 			hash_table.c hash_table.h \
+			macro.c macro.h \
 			options.c options.h \
 			path_util.c path_util.h \
 			pjl_config.h config.h \
