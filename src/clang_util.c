@@ -999,7 +999,7 @@ CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
                                             unsigned param_idx ) {
   int const num_args = clang_Cursor_getNumArguments( func_csr );
   if ( num_args < 0 || param_idx >= STATIC_CAST( unsigned, num_args ) )
-    return clang_getNullCursor();
+    return clang_getNullCursor();       // LCOV_EXCL_LINE
 
   CXCursor const arg_csr = clang_Cursor_getArgument( func_csr, param_idx );
   CXType type = clang_getCursorType( arg_csr );
@@ -1015,7 +1015,7 @@ int tidy_Cursor_getFunctionParamIndex( CXCursor func_csr, CXCursor param_csr ) {
   getFunctionParamIndex_data gfpid = { .find_param_csr = param_csr };
   if ( clang_visitChildren( func_csr, &getFunctionParamIndex_visitor, &gfpid ) )
     return STATIC_CAST( int, gfpid.param_idx );
-  return -1;
+  return -1;                            // LCOV_EXCL_LINE
 }
 
 CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
