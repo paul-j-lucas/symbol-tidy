@@ -382,7 +382,7 @@ static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
  * index of a parameter among a function template's parameters.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param parent_csr The parent cursor of \a cursor.
  * @param data A pointer to the getFunctionParamIndex_data to use.
  * @return Returns `CXChildVisit_Break` only if the parameter is found;
  * `CXChildVisit_Continue` otherwise.
@@ -395,6 +395,9 @@ enum CXChildVisitResult getFunctionParamIndex_visitor( CXCursor cursor,
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_ParmDecl )
+    goto skip;
+  CXCursor const sem_parent_csr = clang_getCursorSemanticParent( cursor );
+  if ( !clang_equalCursors( sem_parent_csr, parent_csr ) )
     goto skip;
 
   assert( data != NULL );
