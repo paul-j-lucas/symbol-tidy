@@ -29,7 +29,7 @@
 #include "cxx_range_for.h"
 #include "array.h"
 #include "clang_util.h"
-#include "cxx_symbol.h"
+#include "cxx_adl.h"
 #include "cxx_util.h"
 #include "fnv1a.h"
 #include "hash_table.h"

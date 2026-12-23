@@ -31,6 +31,7 @@
 #include "clang_util.h"
 #include "color.h"
 #include "cursor_util.h"
+#include "cxx_adl.h"
 #include "cxx_range_for.h"
 #include "cxx_symbol.h"
 #include "fnv1a.h"
@@ -2374,8 +2375,8 @@ void symbols_init( void ) {
     POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
     POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
   );
+  cxx_adl_init();
   cxx_range_for_init();
-  cxx_symbols_init();
   fwd_decs_init();
   red_decs_init();
   ATEXIT( &symbols_cleanup );
