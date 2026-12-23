@@ -1,3 +1,23 @@
+2026-12-23  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * src/Makefile.am, macro.c, macro.h, symbol.c: Split macro code into
+     macro.[hc].
+   * range-for-1.out, range-for-1.test: Removed --no-extern.
+   * clang_util.c: Added code coverage exclusion comments.
+   * range-for-indirect-base.cpp, range-for-return-fn-ptr.cpp, range-for-1.out,
+     range-for-1.test: More range-for tests.
+   * cxx_range_for.c: Added code coverage exclusion comments.
+   * clang_util.c: Fixed getFunctionParamIndex_visitor bug.
+   * range-for-unnamed-class.cpp, range-for-1.out, range-for-1.test: Another
+     range-for test.
+   * range-for-signature.cpp, range-for-1.out, range-for-1.test: Another
+     range-for test.
+   * cxx_range_for.c: Added code coverage exclusion comments.
+   * range-for-params.cpp, range-for-2.out, range-for-2.test: Another range-for
+     test.
+   * cxx_adl.c, range-for-instances.cpp, range-for-1.out, range-for-1.test:
+     Range-for auto infinite loop fix + test.
+
 2026-12-22  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * src/Makefile.am, cxx_adl.c, cxx_adl.h, cxx_range_for.c, cxx_symbol.c,
