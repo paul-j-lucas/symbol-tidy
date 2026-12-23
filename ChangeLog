@@ -1,5 +1,7 @@
 2026-12-22  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * src/Makefile.am, cxx_adl.c, cxx_adl.h, cxx_range_for.c, cxx_symbol.c,
+     cxx_symbol.h, symbol.c: Split off C++ ADL code.
    * src/Makefile.am, clang_util.c, clang_util.h, cxx_range_for.c,
      cxx_range_for.h, cxx_symbol.c, cxx_symbol.h, symbol.c,
      range-for-template-fallback.cpp, range-for-template.cpp, range-for-2.out,
