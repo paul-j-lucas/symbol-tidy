@@ -10,6 +10,10 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
+  range-for-params.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
   range-for-template.cpp
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \

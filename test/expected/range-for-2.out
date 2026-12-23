@@ -9,6 +9,14 @@ $ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtid
    12,15 | "prefer::end(base &)"
 symbol-tidy: 2 unused symbols
 
+$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config range-for-params.cpp
+"range-for-params.cpp": warning: unused symbols:
+    4, 6 | "unexposed_expr(T)"
+   11, 6 | "paren_expr(T)"
+   18, 6 | "local_var(T)"
+   26, 8 | "S<T>"
+symbol-tidy: 4 unused symbols
+
 $ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config range-for-template.cpp
 "range-for-template.cpp": warning: unused symbols:
    15, 8 | "unrelated::begin()"
