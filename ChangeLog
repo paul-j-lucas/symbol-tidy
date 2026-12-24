@@ -1,3 +1,7 @@
+2026-12-24  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * cfg.c: Eliminated cfg_ignore_path.
+
 2026-12-23  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * test/Makefile.am, adl-name-not-found.cpp, adl-name-not-found.out,
