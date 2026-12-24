@@ -162,7 +162,7 @@ struct cfg_ignore_spec {
   char const   *path;                   ///< A path; if NULL, any path.
   unsigned      last_mod_layer_id;      ///< Last modified configuration layer.
   tidy_ignore   ignore;                 ///< What to ignore.
-  tidy_ignore   mask;                   ///< Which bits of \ref ignore matter?
+  tidy_ignore   ignore_mask;            ///< Which bits of \ref ignore matter?
   bool          in_any_cxx_scope;       ///< Match \ref sym_name in any scope?
 };
 
@@ -384,8 +384,8 @@ static unsigned     warning_count;        ///< Configuration file warning count.
  *
  * @param ignore What to ignore.
  * @param spec The cfg_ignore_spec to whose overrides to apply.  Only the bits
- * set in its \ref cfg_ignore_spec::mask "mask" are overridden: each takes its
- * value from its \ref cfg_ignore_spec::ignore "ignore".
+ * set in its \ref cfg_ignore_spec::ignore_mask "mask" are overridden: each
+ * takes its value from its \ref cfg_ignore_spec::ignore "ignore".
  * @return Returns \a ignore with the bits in \a spec's mask replaced by \a
  * spec's values.  Bits in \a spec's `ignore` that are outside its mask are are
  * discarded.
@@ -393,7 +393,7 @@ static unsigned     warning_count;        ///< Configuration file warning count.
 NODISCARD
 static inline tidy_ignore ignore_apply_spec( tidy_ignore ignore,
                                              cfg_ignore_spec const *spec ) {
-  return (ignore & ~spec->mask) | (spec->ignore & spec->mask);
+  return (ignore & ~spec->ignore_mask) | (spec->ignore & spec->ignore_mask);
 }
 
 /**
@@ -412,8 +412,9 @@ static inline void ignore_update( tidy_ignore *dst_ignore,
 }
 
 /**
- * Updates \a spec's \ref cfg_ignore_spec::mask "mask" based on \a ignore and
- * calls ignore_update on \a spec's \ref cfg_ignore_spec::ignore "ignore".
+ * Updates \a spec's \ref cfg_ignore_spec::ignore_mask "mask" based on \a
+ * ignore and calls ignore_update on \a spec's \ref cfg_ignore_spec::ignore
+ * "ignore".
  *
  * @param spec The cfg_ignore_spec to set the \ref cfg_ignore_spec::ignore
  * "ignore" of.
@@ -423,7 +424,7 @@ static inline void ignore_update( tidy_ignore *dst_ignore,
 static inline void cfg_ignore_spec_update_ignore( cfg_ignore_spec *spec,
                                                   tidy_ignore ignore,
                                                   bool is_ignored ) {
-  spec->mask |= ignore;
+  spec->ignore_mask |= ignore;
   ignore_update( &spec->ignore, ignore, is_ignored );
 }
 
@@ -756,12 +757,13 @@ static void cfg_ignore_spec_dump( cfg_ignore_spec const *spec ) {
   }
   putchar( '"' );
 
-  if ( spec->mask == TIDY_IGNORE_ALL && spec->ignore == TIDY_IGNORE_ALL ) {
+  if ( spec->ignore_mask == TIDY_IGNORE_ALL &&
+       spec->ignore == TIDY_IGNORE_ALL ) {
     PUTS( " all" );
   }
   else {
     FOREACH_ARRAY_ELEMENT( ignore_name_map, map, IGNORE_NAME_MAP ) {
-      if ( (spec->mask & map->ignore) != 0 ) {
+      if ( (spec->ignore_mask & map->ignore) != 0 ) {
         printf(
           " %c%s",
           (spec->ignore & map->ignore) != 0 ? '+' : '-', map->ignore_str
@@ -1842,7 +1844,7 @@ bool cfg_path_is_ignored( char const *path ) {
   if ( entry == NULL )
     return false;
   cfg_ignore_spec const *const spec = HT_DINT( entry );
-  return (spec->mask & spec->ignore) == TIDY_IGNORE_ALL;
+  return (spec->ignore_mask & spec->ignore) == TIDY_IGNORE_ALL;
 }
 
 bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
