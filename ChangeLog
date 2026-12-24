@@ -1,5 +1,6 @@
 2026-12-24  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * man/man1/symbol-tidy.1: Removed ips-* statistics.
    * cfg.c: Eliminated cfg_ignore_path.
 
 2026-12-23  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
