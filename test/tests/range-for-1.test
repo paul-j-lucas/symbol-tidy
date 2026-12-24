@@ -30,6 +30,10 @@ test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
+  range-for-partial-spec.cpp
+
+test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
+  $TIDY_TEST_CONFIG \
   range-for-signature.cpp
 
 test_tidy $TIDY_TEST_CXXFLAGS $TIDY_TEST_OPTIONS \
