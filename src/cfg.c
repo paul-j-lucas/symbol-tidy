@@ -149,7 +149,7 @@ typedef void (*cfg_parse_fn)( cfg_parse_fn_args const *cfg );
  *  |----------|------|--------------------------------|
  *  | NULL     | set  | Every symbol in that path.     |
  *  | set      | NULL | That symbol in any path.       |
- *  | set      | set  | that symbol only in that path. |
+ *  | set      | set  | That symbol only in that path. |
  *
  * Entries with the same name but different paths (including `NULL`) are
  * distinct and can coexist.  When looking up a symbol, more specific entries
