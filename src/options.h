@@ -198,8 +198,8 @@ bool opt_test_parse( char const *test_format );
  * `c`    | Configuration files read or attempted.
  * `C`    | Libclang cursors.
  * `d`    | Directory changing to from the `--directory` or `-d` option.
- * `f`    | Name of source-file only if in violation.
- * `F`    | Name of source-file.
+ * `F`    | Source file path.
+ * `s`    | Symbols referenced.
  * `S`    | Configuration file symbols.
  * `z`    | Statistics.
  *
