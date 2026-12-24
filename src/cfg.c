@@ -118,7 +118,6 @@ enum cfg_table_kind {
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct  cfg_ignore_path   cfg_ignore_path;
 typedef struct  cfg_ignore_spec   cfg_ignore_spec;
 typedef struct  cfg_key           cfg_key;
 typedef enum    cfg_opts          cfg_opts;
@@ -168,31 +167,6 @@ struct cfg_ignore_spec {
 };
 
 /**
- * A path to ignore.
- */
-struct cfg_ignore_path {
-  /**
-   * The path to ignore.
-   *
-   * @note
-   * @parblock
-   * This member _must_ be declared first since both comparison and hash
-   * functions rely on C11 §6.7.2.1¶15:
-   *
-   * > Within a structure object, the ... members ... have addresses that
-   * > increase in the order in which they are declared. A pointer to a
-   * > structure object ... points to its initial member ... and vice versa.
-   * > There may be unnamed padding within a structure object, but not at its
-   * > beginning.
-   *
-   * @endparblock
-   */
-  char const *path;
-
-  unsigned    last_mod_layer_id;        ///< Last modified configuration layer.
-};
-
-/**
  * Configuration key (in a table).
  */
 struct cfg_key {
@@ -229,7 +203,6 @@ struct cfg_root_symbol {
 
 static void   color_parse( cfg_parse_fn_args const* );
 
-static void   cfg_ignore_path_cleanup( cfg_ignore_path* );
 static void   cfg_ignore_spec_cleanup( cfg_ignore_spec* );
 
 NODISCARD
@@ -399,7 +372,6 @@ static char const *const TABLE_KINDS[] = {
 
 ////////// local variables ////////////////////////////////////////////////////
 
-static hash_table_t cfg_ignore_path_set;  ///< Set of paths to ignore.
 static hash_table_t cfg_ignore_spec_set;  ///< Set of ignore specifications.
 static hash_table_t cfg_root_symbol_set;  ///< Set of root symbols.
 static unsigned     error_count;          ///< Configuration file error count.
@@ -560,17 +532,12 @@ static bool toml_string_parse( cfg_parse_fn_args const *cfg,
 static void cfg_cleanup( void ) {
   // LCOV_EXCL_START
   if ( IS_VERBOSE( STATISTICS ) &&
-       (cfg_ignore_path_set.size > 0 ||
-        cfg_ignore_spec_set.size > 0 ||
+       (cfg_ignore_spec_set.size > 0 ||
         cfg_root_symbol_set.size > 0) ) {
     verbose_print_statistics( &stats_print );
   }
   // LCOV_EXCL_STOP
 
-  ht_table_cleanup(
-    &cfg_ignore_path_set,
-    POINTER_CAST( ht_free_fn_t, &cfg_ignore_path_cleanup )
-  );
   ht_table_cleanup(
     &cfg_ignore_spec_set,
     POINTER_CAST( ht_free_fn_t, &cfg_ignore_spec_cleanup )
@@ -700,16 +667,6 @@ static FILE* cfg_file_find( char const *cfg_path, strbuf_t *rv_path_buf ) {
   else
     strbuf_cleanup( &path_buf );
   return cfg_file;
-}
-
-/**
- * Cleans-up an cfg_ignore_path.
- *
- * @param path The cfg_ignore_path to clean-up.
- */
-static void cfg_ignore_path_cleanup( cfg_ignore_path *path ) {
-  if ( path != NULL )
-    FREE( path->path );
 }
 
 /**
@@ -1306,13 +1263,14 @@ static void ignore_spec_add( cfg_parse_fn_args const *cfg, tidy_ignore ignore,
   }
 
   if ( spec->last_mod_layer_id == cfg->layer_id && is_ignored &&
-       sym_name != NULL && is_0n_bit_only_in_set( ignore, spec->ignore ) ) {
+       is_0n_bit_only_in_set( ignore, spec->ignore ) ) {
     //
-    // The symbol is already being ignored for everything requested.
+    // The symbol or path is already being ignored for everything requested.
     //
     print_file_warning(
       cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-      "\"%s\" already ignored\n", orig_sym_name
+      "\"%s\" already ignored\n",
+      orig_sym_name != NULL ? orig_sym_name : path
     );
     ++warning_count;
   }
@@ -1355,13 +1313,6 @@ static void print_invalid_value( cfg_parse_fn_args const *cfg,
  * @param vsc The verbose_stat_ctx to use.
  */
 static void stats_print( verbose_stat_ctx *vsc ) {
-  verbose_statf( vsc, "ignore-path set:\n" );
-  verbose_statf( vsc,
-    "ips-load-factor = " TIDY_STAT_LF_FMT "\n",
-    ht_table_load_factor( &cfg_ignore_path_set )
-  );
-  verbose_statf( vsc, "ips-size = %u\n", cfg_ignore_path_set.size );
-
   verbose_statf( vsc, "ignore-specification set:\n" );
   verbose_statf( vsc,
     "iss-load-factor = " TIDY_STAT_LF_FMT "\n",
@@ -1697,31 +1648,10 @@ static void ignore_paths_parse_string( cfg_parse_fn_args const *cfg ) {
   assert( cfg != NULL );
   assert( cfg->value->type == TOML_STRING );
 
-  char const *const path = path_no_dot_slash( cfg->value->s );
-  cfg_ignore_path new_path = {
-    .path = path,
-    .last_mod_layer_id = cfg->layer_id
-  };
-  ht_insert_rv_t const hti = ht_table_insert(
-    &cfg_ignore_path_set, &new_path, sizeof new_path
+  ignore_spec_add(
+    cfg, TIDY_IGNORE_ALL, /*sym_name=*/NULL,
+    path_no_dot_slash( cfg->value->s ), /*is_ignored=*/true
   );
-  cfg_ignore_path *const ig_path = HT_DINT( hti.entry );
-  if ( hti.inserted ) {
-    ig_path->path = strdup_or_exit( path );
-  }
-  else {
-    if ( ig_path->last_mod_layer_id == cfg->layer_id ) {
-      print_file_warning(
-        cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
-        "\"%s\" already ignored\n",
-        cfg->value->s
-      );
-      ++warning_count;
-    }
-    else {
-      ig_path->last_mod_layer_id = cfg->layer_id;
-    }
-  }
 }
 
 /**
@@ -1884,12 +1814,6 @@ void cfg_init( void ) {
   ASSERT_RUN_ONCE();
 
   ht_table_init(
-    &cfg_ignore_path_set, HT_DINT, 2.0, 10,
-    // See comment for cfg_ignore_path::path.
-    POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
-    POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
-  );
-  ht_table_init(
     &cfg_ignore_spec_set, HT_DINT, 2.0, 100,
     POINTER_CAST( ht_cmp_fn_t, &cfg_ignore_spec_cmp ),
     POINTER_CAST( ht_hash_fn_t, &cfg_ignore_spec_hash )
@@ -1912,21 +1836,24 @@ void cfg_init( void ) {
 
 bool cfg_path_is_ignored( char const *path ) {
   assert( path != NULL );
-  cfg_ignore_path const find_path = { .path = path_no_dot_slash( path ) };
+  cfg_ignore_spec const find_spec = { .path = path_no_dot_slash( path ) };
   ht_entry_t const *const entry =
-    ht_table_find( &cfg_ignore_path_set, &find_path );
-  return entry != NULL;
+    ht_table_find( &cfg_ignore_spec_set, &find_spec );
+  if ( entry == NULL )
+    return false;
+  cfg_ignore_spec const *const spec = HT_DINT( entry );
+  return (spec->mask & spec->ignore) == TIDY_IGNORE_ALL;
 }
 
 bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
                             char const *path ) {
   assert( sym_name != NULL || path != NULL );
 
-  if ( path != NULL )
-    path = path_no_dot_slash( path );
-
   tidy_ignore merged_ignore = opt_ignore;
   if ( path != NULL ) {
+    path = path_no_dot_slash( path );
+    if ( cfg_path_is_ignored( path ) )
+      return true;
     ignore_apply_found_spec(
       &merged_ignore, /*sym_name=*/NULL, /*in_any_cxx_scope=*/false, path
     );
