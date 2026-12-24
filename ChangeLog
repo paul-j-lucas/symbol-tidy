@@ -1,5 +1,16 @@
 2026-12-23  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, adl-name-not-found.cpp, adl-name-not-found.out,
+     adl-name-not-found.test: ADL test.
+   * symbol.c: Added code coverage exclusion comment.
+   * cursor_util.c, symbol.c, test/Makefile.am, exclude-class.cpp,
+     exclude-class.hpp, exclude-class.toml, exclude-class.out,
+     exclude-class.test: clang_getCanonicalCursor now canonicalizes its
+     argument.
+   * range-for-partial-spec.cpp, range-for-1.out, range-for-1.test: Another
+     range-for test.
+   * test/Makefile.am, macro-twice.c, macro-twice.h, macro-twice.out,
+     macro-twice.test: Macro twice test.
    * src/Makefile.am, macro.c, macro.h, symbol.c: Split macro code into
      macro.[hc].
    * range-for-1.out, range-for-1.test: Removed --no-extern.
