@@ -1123,8 +1123,10 @@ static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
   CXSourceLocation const sym_exp_loc = clang_getLocation(
     svd->source->tu, sym_file, sym->def_tloc.line, sym->def_tloc.col
   );
-  if ( clang_equalLocations( sym_exp_loc, clang_getNullLocation() ) )
-    return;
+  if ( unlikely( clang_equalLocations( sym_exp_loc,
+                                       clang_getNullLocation() ) ) ) {
+    return;                             // LCOV_EXCL_LINE
+  }
 
   CXCursor const macro_exp_csr =
     clang_getCursor( svd->source->tu, sym_exp_loc );
