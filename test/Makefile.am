@@ -76,7 +76,8 @@ TESTS+=	tests/enoent.test \
 	tests/error.test
 
 # C++ tests.
-TESTS+=	tests/auto_delete_pool.test \
+TESTS+=	tests/adl-name-not-found.test \
+	tests/auto_delete_pool.test \
 	tests/constructors.test \
 	tests/destructors.test \
 	tests/encoded_char.test \
