@@ -227,6 +227,7 @@ bool cursor_is_excluded( CXCursor sym_csr, char const *sym_name,
 }
 
 bool cursor_is_ignored( CXCursor cursor, tidy_ignore ignore ) {
+  cursor = clang_getCanonicalCursor( cursor );
   CXFile const file = tidy_getCursorLocation_File( cursor );
   if ( unlikely( file == NULL ) )
     return false;                       // LCOV_EXCL_LINE

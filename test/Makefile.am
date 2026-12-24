@@ -82,6 +82,7 @@ TESTS+=	tests/auto_delete_pool.test \
 	tests/encoded_char.test \
 	tests/exception-unused.test \
 	tests/exception-used.test \
+	tests/exclude-class.test \
 	tests/extern-indirectly.test \
 	tests/friend.test \
 	tests/func-template-1.test \

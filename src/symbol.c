@@ -905,7 +905,6 @@ static bool symbol_ignores_forwards( tidy_symbol const *sym, CXCursor sym_csr,
     return sym->ignore_forward;
 
   sym_csr = tidy_getSpecializedCursorTemplate( sym_csr );
-  sym_csr = clang_getCanonicalCursor( sym_csr );
   if ( unlikely( tidy_Cursor_isInvalid( sym_csr ) ) )
     return false;                       // LCOV_EXCL_LINE
 
@@ -938,7 +937,6 @@ static bool symbol_ignores_redundant( tidy_symbol const *sym, CXCursor sym_csr,
     return sym->ignore_redundant;
 
   sym_csr = tidy_getSpecializedCursorTemplate( sym_csr );
-  sym_csr = clang_getCanonicalCursor( sym_csr );
   if ( unlikely( tidy_Cursor_isInvalid( sym_csr ) ) )
     return false;                       // LCOV_EXCL_LINE
 
@@ -1558,8 +1556,17 @@ static void visit_CXXMethod( CXCursor method_csr, symbols_visit_data *svd ) {
         symbol_add_ref( cls_sym, svd->curr_sym, svd );
       }
       else {
-        // If the class was excluded, just mark the method as a root.
-        svd->curr_sym->is_root = true;
+        //
+        // This should never happen for a well-formed program: anything that
+        // makes symbol_add() return NULL for the class (e.g., it's ignored or
+        // anonymous) also makes it return NULL for its members, so we'd never
+        // have visited this function.
+        //
+        // The exception is a class having a reserved name, e.g., "_Error",
+        // that a user's program shouldn't use.  In case it does, mark the
+        // method as a root.
+        //
+        svd->curr_sym->is_root = true;  // LCOV_EXCL_LINE
       }
     }
   } // for
