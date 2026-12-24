@@ -200,7 +200,6 @@ static void tidy_Cursor_printAbridgedTokens( CXCursor cursor ) {
   CXTokenKind               prev_token_kind = STATIC_CAST( CXTokenKind, -1 );
   bool                      printed_anything = false;
 
-
   for ( unsigned i = 0; i < token_count; ++i ) {
     CXTokenKind const token_kind = clang_getTokenKind( tokens[i] );
     if ( token_kind == CXToken_Comment )
