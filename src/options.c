@@ -195,7 +195,7 @@ bool opt_verbose_parse( char const *verbose_format ) {
         verbose |= TIDY_VERBOSE_DIRECTORY;
         break;
       case 'F':
-        verbose |= TIDY_VERBOSE_SRC_FILE_PATH;
+        verbose |= TIDY_VERBOSE_SRC_FILE_PATHS;
         break;
       case 's':
         verbose |= TIDY_VERBOSE_SYMBOLS;

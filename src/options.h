@@ -117,7 +117,7 @@ enum tidy_verbose {
   TIDY_VERBOSE_CFG_SETTINGS   = 1 << 2, ///< Configuration settings.
   TIDY_VERBOSE_CURSORS        = 1 << 3, ///< Libclang cursors.
   TIDY_VERBOSE_DIRECTORY      = 1 << 4, ///< Changing directory.
-  TIDY_VERBOSE_SRC_FILE_PATH  = 1 << 5, ///< Print source file path?
+  TIDY_VERBOSE_SRC_FILE_PATHS = 1 << 5, ///< Print source file paths?
   TIDY_VERBOSE_STATISTICS     = 1 << 6, ///< Print statistics?
   TIDY_VERBOSE_SYMBOLS        = 1 << 7, ///< Symbols referenced.
 };
