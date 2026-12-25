@@ -70,7 +70,7 @@ bool cfg_path_is_ignored( char const *path );
  * @param sym_name The symbol name to check.
  * @param path The path containing \a sym_name.
  * @return Returns `true` only if \a sym_name should be ignored with respect to
- * \a ignore.
+ * \a ignore and \a path.
  */
 NODISCARD
 bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
