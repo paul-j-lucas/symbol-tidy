@@ -163,6 +163,7 @@ struct cfg_ignore_spec {
   unsigned      last_mod_layer_id;      ///< Last modified configuration layer.
   tidy_ignore   ignore;                 ///< What to ignore.
   tidy_ignore   ignore_mask;            ///< Which bits of \ref ignore matter?
+  tidy_ignore   layer_mask;             ///< Bits set by \ref last_mod_layer_id.
   bool          in_any_cxx_scope;       ///< Match \ref sym_name in any scope?
 };
 
@@ -1248,7 +1249,8 @@ static void ignore_spec_add( cfg_parse_fn_args const *cfg, tidy_ignore ignore,
     .sym_name = sym_name,
     .in_any_cxx_scope = in_any_cxx_scope,
     .path = path,
-    .last_mod_layer_id = cfg->layer_id
+    .last_mod_layer_id = cfg->layer_id,
+    .layer_mask = ignore
   };
   cfg_ignore_spec_update_ignore( &new_spec, ignore, is_ignored );
 
@@ -1264,11 +1266,26 @@ static void ignore_spec_add( cfg_parse_fn_args const *cfg, tidy_ignore ignore,
     return;
   }
 
-  if ( spec->last_mod_layer_id == cfg->layer_id && is_ignored &&
-       is_0n_bit_only_in_set( ignore, spec->ignore ) ) {
-    //
-    // The symbol or path is already being ignored for everything requested.
-    //
+  if ( spec->last_mod_layer_id != cfg->layer_id ) {
+    spec->last_mod_layer_id = cfg->layer_id;
+    spec->layer_mask = TIDY_IGNORE_NONE;
+  }
+
+  // Bits in ignore that this layer has already set one way or the other.
+  tidy_ignore const prev = spec->layer_mask & ignore;
+
+  if ( (prev & (is_ignored ? ~spec->ignore : spec->ignore))
+       != TIDY_IGNORE_NONE ) {
+    print_file_error(
+      cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
+      "\"%s\" for \"%s\" conflicts with previous setting\n",
+      cfg->key->name, orig_sym_name != NULL ? orig_sym_name : path
+    );
+    ++error_count;
+    return;
+  }
+
+  if ( is_ignored && prev == ignore ) {
     print_file_warning(
       cfg->cfg_path, cfg->value->loc.line, cfg->value->loc.col,
       "\"%s\" already ignored\n",
@@ -1277,8 +1294,8 @@ static void ignore_spec_add( cfg_parse_fn_args const *cfg, tidy_ignore ignore,
     ++warning_count;
   }
 
+  spec->layer_mask |= ignore;
   cfg_ignore_spec_update_ignore( spec, ignore, is_ignored );
-  spec->last_mod_layer_id = cfg->layer_id;
 }
 
 /**

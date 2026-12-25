@@ -81,6 +81,7 @@ enum tidy_error {
  * @sa #TIDY_IGNORE_ALL
  */
 enum tidy_ignore {
+  TIDY_IGNORE_NONE            = 0,      ///< Ignore nothing.
   TIDY_IGNORE_CXX_COPY_CTOR   = 1 << 0, ///< Ignore C++ copy constructors.
   TIDY_IGNORE_CXX_COPY_ASSIGN = 1 << 1, ///< Ignore C++ copy assignments.
   TIDY_IGNORE_CXX_MOVE_CTOR   = 1 << 2, ///< Ignore C++ move constructors.
