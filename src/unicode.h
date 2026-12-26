@@ -54,7 +54,7 @@
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 #ifndef HAVE_CHAR8_T
-typedef uint_least8_t char8_t;          /**< Borrowed from C++20. */
+typedef uint_least8_t char8_t;          /**< Borrowed from C23. */
 #endif /* HAVE_CHAR8_T */
 #ifndef HAVE_CHAR32_T
 typedef uint_least32_t char32_t;        /**< C11's `char32_t`. */
