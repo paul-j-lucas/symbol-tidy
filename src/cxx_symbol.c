@@ -61,7 +61,7 @@ struct cxx_dtor_frame {
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void cxx_dtor_add_ref( CXCursor, symbols_visit_data* );
+static void cxx_dtor_add_ref( CXCursor, symbols_visitor_data* );
 
 static enum CXChildVisitResult
             cxx_field_dtor_add_ref_visitor( CXCursor, CXCursor, CXClientData ),
@@ -73,7 +73,8 @@ static enum CXChildVisitResult
 NODISCARD
 static bool cxx_type_ctors_param( CXType, char const*, unsigned );
 
-static void cxx_type_template_args_dtor_add_ref( CXType, symbols_visit_data* );
+static void cxx_type_template_args_dtor_add_ref( CXType,
+                                                 symbols_visitor_data* );
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -83,7 +84,7 @@ static void cxx_type_template_args_dtor_add_ref( CXType, symbols_visit_data* );
  *
  * @param cursor The cursor to visit.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Returns either `CXChildVisit_Continue` or `CXChildVisit_Recurse`.
  */
 static
@@ -106,7 +107,7 @@ enum CXChildVisitResult cxx_base_dtor_add_ref_visitor( CXCursor cursor,
     goto skip;                          // LCOV_EXCL_LINE
 
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
   cxx_dtor_add_ref( base_cls_csr, svd );
   return CXChildVisit_Recurse;
 
@@ -118,9 +119,9 @@ skip:
  * Adds a reference to the destructor of \a cls_csr, if any.
  *
  * @param cls_csr The cursor for the class.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visit_data *svd ) {
+static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   CXCursor const dtor_csr = tidy_Cursor_getDestructor( cls_csr );
@@ -204,7 +205,7 @@ static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visit_data *svd ) {
  *
  * @param cursor The cursor to visit.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
 static enum
@@ -217,7 +218,7 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
   if ( kind == CXCursor_FieldDecl ) {
     CXCursor const cls_csr = tidy_Cursor_getUnderlyingTypeDecl( cursor );
     if ( tidy_Cursor_isClassDecl( cls_csr ) ) {
-      symbols_visit_data *const svd = data;
+      symbols_visitor_data *const svd = data;
       cxx_dtor_add_ref( cls_csr, svd );
       CXType  type = clang_getCursorType( cursor );
               type = tidy_Type_getUnderlyingType( type );
@@ -238,12 +239,12 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
  *
  * @param cls_csr The cursor of the class to search.
  * @param name The member's name.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  * @return Returns `true` only if at least one member having \a name was found.
  */
 PJL_DISCARD
 static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
-                                         symbols_visit_data *svd ) {
+                                         symbols_visitor_data *svd ) {
   assert( name != NULL );
   assert( svd != NULL );
 
@@ -299,7 +300,7 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
 static enum
@@ -315,7 +316,7 @@ CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
     case CXCursor_FunctionTemplate:
     case CXCursor_VarDecl:              // static data member
       assert( data != NULL );
-      symbols_visit_data *const svd = data;
+      symbols_visitor_data *const svd = data;
       if ( tidy_Cursor_isSpellingEqualTo( cursor, svd->cxx_member.name ) ) {
         cursor_add_ref( cursor, svd );
         svd->cxx_member.found = true;
@@ -334,7 +335,7 @@ CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum
@@ -343,7 +344,7 @@ CXChildVisitResult cxx_member_by_name_base_visitor( CXCursor cursor,
                                                     CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -371,7 +372,7 @@ skip:
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static
@@ -380,7 +381,7 @@ enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
                                                        CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   switch ( kind ) {
@@ -407,7 +408,7 @@ enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
- * @param data The symbols_visit_data to use.
+ * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult cxx_operator_base_visitor( CXCursor cursor,
@@ -415,7 +416,7 @@ static enum CXChildVisitResult cxx_operator_base_visitor( CXCursor cursor,
                                                           CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -643,10 +644,10 @@ static bool cxx_type_ctors_param( CXType type, char const *find_param_name,
  * template instantiation bodies, so we have to infer the call.
  *
  * @param type The type to check.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void cxx_type_template_args_dtor_add_ref( CXType type,
-                                                 symbols_visit_data *svd ) {
+                                                 symbols_visitor_data *svd ) {
   int num_args = clang_Type_getNumTemplateArguments( type );
   if ( num_args <= 0 ) {
     type = clang_getCanonicalType( type );
@@ -675,7 +676,7 @@ enum CXChildVisitResult cxx_def_ctor_add_ref_visitor( CXCursor cursor,
                                                       CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
 
@@ -737,7 +738,7 @@ enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
   CXCursor const cls_csr = clang_getTypeDeclaration( pointee_type );
 
   if ( tidy_Cursor_isClassDecl( cls_csr ) ) {
-    symbols_visit_data *const svd = data;
+    symbols_visitor_data *const svd = data;
     cxx_dtor_add_ref( cls_csr, svd );
     cxx_operator_add_refs(
       cls_csr, "operator delete", "operator delete[]", svd
@@ -749,7 +750,7 @@ skip:
   return CXChildVisit_Recurse;
 }
 
-void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visit_data *svd ) {
+void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -764,7 +765,7 @@ void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visit_data *svd ) {
   cxx_type_template_args_dtor_add_ref( decl_type, svd );
 }
 
-void cxx_dtor_member_add_refs( CXCursor dtor_csr, symbols_visit_data *svd ) {
+void cxx_dtor_member_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -775,7 +776,8 @@ void cxx_dtor_member_add_refs( CXCursor dtor_csr, symbols_visit_data *svd ) {
   }
 }
 
-void cxx_field_def_ctor_add_ref( CXCursor field_csr, symbols_visit_data *svd ) {
+void cxx_field_def_ctor_add_ref( CXCursor field_csr,
+                                 symbols_visitor_data *svd ) {
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
   CXCursor const init_csr = tidy_Cursor_getFieldInitializer( field_csr );
@@ -833,13 +835,13 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind == CXCursor_FieldDecl ) {
-    symbols_visit_data *const svd = data;
+    symbols_visitor_data *const svd = data;
     cxx_field_def_ctor_add_ref( cursor, svd );
   }
   return CXChildVisit_Continue;
 }
 
-void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
+void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd ) {
   CXCursor const base_csr = tidy_Cursor_getFirstExprChild( member_csr );
   if ( clang_Cursor_isNull( base_csr ) )
     return;                             // LCOV_EXCL_LINE
@@ -913,7 +915,7 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visit_data *svd ) {
 }
 
 void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
-                                  symbols_visit_data *svd ) {
+                                  symbols_visitor_data *svd ) {
   assert( member_sym != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -945,7 +947,8 @@ void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
 }
 
 bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,
-                            char const *array_name, symbols_visit_data *svd ) {
+                            char const *array_name,
+                            symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   svd_cxx_operator const prev_svd_cxx_operator = svd->cxx_operator;
@@ -964,7 +967,7 @@ bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,
 }
 
 void cxx_var_template_args_def_ctor_add_ref( CXType type,
-                                             symbols_visit_data *svd ) {
+                                             symbols_visitor_data *svd ) {
   int num_args = clang_Type_getNumTemplateArguments( type );
   if ( num_args <= 0 ) {
     type = clang_getCanonicalType( type );

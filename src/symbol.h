@@ -52,7 +52,7 @@ typedef struct svd_cxx_constructor  svd_cxx_constructor;
 typedef struct svd_cxx_for_range    svd_cxx_for_range;
 typedef struct svd_cxx_member       svd_cxx_member;
 typedef struct svd_cxx_operator     svd_cxx_operator;
-typedef struct symbols_visit_data   symbols_visit_data;
+typedef struct symbols_visitor_data symbols_visitor_data;
 typedef struct tidy_loc             tidy_loc;
 typedef struct tidy_source          tidy_source;
 typedef struct tidy_symbol          tidy_symbol;
@@ -299,7 +299,7 @@ struct tidy_symbol {
    * Is this symbol's name exempt from unneeded forward declarations?
    *
    * @note Ignoring symbols for the source being visited is handled separately
-   * via symbols_visit_data::ignore_forward.
+   * via symbols_visitor_data::ignore_forward.
    */
   bool          ignore_forward;
 
@@ -431,7 +431,7 @@ struct tidy_symbol {
 /**
  * Additional data passed to symbols_visitor().
  */
-struct symbols_visit_data {
+struct symbols_visitor_data {
   tidy_source  *source;           ///< Source file being tidied.
   tidy_symbol  *curr_sym;         ///< Current symbol, if any.
   bool          ignore_extern;    ///< Ignore unneeded external linkage?
@@ -511,36 +511,36 @@ struct symbols_visit_data {
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
- * Adds a reference from \ref symbols_visit_data::curr_sym "curr_sym" to the
+ * Adds a reference from \ref symbols_visitor_data::curr_sym "curr_sym" to the
  * symbol for \a to_csr, or mark the latter as a \ref tidy_symbol::is_root
  * "root".
  *
  * @param to_csr The cursor whose symbol to add a reference to or be marked as
  * a \ref tidy_symbol::is_root "root".
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  *
  * @sa symbol_add_ref()
  */
-void cursor_add_ref( CXCursor to_csr, symbols_visit_data *svd );
+void cursor_add_ref( CXCursor to_csr, symbols_visitor_data *svd );
 
 /**
  * Initializes \a svd.
  *
- * @param svd The symbols_visit_data to initialize.
+ * @param svd The symbols_visitor_data to initialize.
  * @param source The tidy_source being visited.
  */
-void svd_init( symbols_visit_data *svd, tidy_source *source );
+void svd_init( symbols_visitor_data *svd, tidy_source *source );
 
 /**
  * Adds a symbol to tidy_symbol_set unless it already exists.
  *
  * @param sym_csr The cursor for the symbol to add.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  * @return Returns a new or existing tidy_symbol, or NULL if it is excluded or
  * could could not be added.
  */
 NODISCARD
-tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd );
+tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd );
 
 /**
  * Adds a reference from \a from_sym to \a to_sym, or mark \a to_sym as a \ref
@@ -550,12 +550,12 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd );
  * marked as a \ref tidy_symbol::is_root "root".
  * @param to_sym The symbol to add a reference to or be marked as a \ref
  * tidy_symbol::is_root "root".
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  *
  * @sa cursor_add_ref()
  */
 void symbol_add_ref( tidy_symbol *from_sym, tidy_symbol *to_sym,
-                     symbols_visit_data const *svd );
+                     symbols_visitor_data const *svd );
 
 /**
  * Initializes the internal set of all symbols in the translation unit.
@@ -599,9 +599,9 @@ void symbols_print_unused( unsigned unused_count );
 /**
  * Visits all symbols in \a source.
  *
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-void symbols_visit( symbols_visit_data *svd );
+void symbols_visit( symbols_visitor_data *svd );
 
 ////////// extern variables ///////////////////////////////////////////////////
 

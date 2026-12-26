@@ -70,13 +70,13 @@ typedef struct statistics statistics;
  * A possibly unneeded forward declaration.
  *
  * @remarks All `*_visit_id` members are values of \ref
- * symbols_visit_data::visit_id, which starts at 1, so 0 means "not seen."
+ * symbols_visitor_data::visit_id, which starts at 1, so 0 means "not seen."
  */
 struct fwd_dec {
   CXCursor  dec_csr;                    ///< The declaration (hash key).
 
   /**
-   * @copydoc symbols_visit_data::visit_id
+   * @copydoc symbols_visitor_data::visit_id
    */
   unsigned  dec_visit_id;
 
@@ -320,7 +320,8 @@ static void print_path( CXFile file ) {
   clang_disposeString( path_cxs );
 }
 
-void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
+void fwd_dec_maybe_unneeded( CXCursor fn_csr,
+                             symbols_visitor_data const *svd ) {
   CXSourceLocation const fn_sloc = clang_getCursorLocation( fn_csr );
   if ( !clang_Location_isFromMainFile( fn_sloc ) )
     return;
@@ -367,7 +368,7 @@ void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visit_data const *svd ) {
   ht_table_insert( &fwd_dec_set, &new_fwd, sizeof new_fwd );
 }
 
-void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visit_data const *svd ) {
+void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visitor_data const *svd ) {
   if ( fwd_dec_set.size == 0 )
     return;                             // fast path: no candidates
 
@@ -380,7 +381,7 @@ void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visit_data const *svd ) {
   fwd->first_ref_visit_id = svd->visit_id;
 }
 
-void fwd_dec_visit_def( CXCursor fn_csr, symbols_visit_data const *svd ) {
+void fwd_dec_visit_def( CXCursor fn_csr, symbols_visitor_data const *svd ) {
   if ( fwd_dec_set.size == 0 )
     return;                             // fast path: no candidates
 

@@ -54,9 +54,9 @@
  *
  * @param fn_csr The cursor for a `CXCursor_FunctionDecl` that is _not_ a
  * definition.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd );
+void red_dec_maybe_add( CXCursor fn_csr, symbols_visitor_data const *svd );
 
 /**
  * Initializes redundant declarations.

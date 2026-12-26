@@ -196,7 +196,7 @@ int main( int argc, char const *argv[] ) {
     }
 
     if ( !opt_dry_run ) {
-      symbols_visit_data svd;
+      symbols_visitor_data svd;
       svd_init( &svd, source );
       source_parse( &svd );
       symbols_visit( &svd );

@@ -88,7 +88,7 @@ struct red_dec {
 
     /**
      * @anchor rd_red_decs_print_dec_visit_id
-     * @copydoc symbols_visit_data::visit_id
+     * @copydoc symbols_visitor_data::visit_id
      */
     unsigned      dec_visit_id;
 
@@ -197,7 +197,7 @@ static void stats_print( verbose_stat_ctx *vsc ) {
 
 ////////// extern functions ///////////////////////////////////////////////////
 
-void red_dec_maybe_add( CXCursor fn_csr, symbols_visit_data const *svd ) {
+void red_dec_maybe_add( CXCursor fn_csr, symbols_visitor_data const *svd ) {
   assert( svd != NULL );
 
   CXCursor const canon_csr = clang_getCanonicalCursor( fn_csr );

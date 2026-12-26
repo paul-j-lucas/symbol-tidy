@@ -99,29 +99,29 @@ struct tidy_header {
 ////////// local functions ////////////////////////////////////////////////////
 
 static void symbol_add_def( tidy_symbol*, CXSourceLocation,
-                            symbols_visit_data const* );
+                            symbols_visitor_data const* );
 
 NODISCARD
 static bool symbol_ignores_forwards( tidy_symbol const*, CXCursor,
-                                     symbols_visit_data const* ),
+                                     symbols_visitor_data const* ),
             symbol_ignores_redundant( tidy_symbol const*, CXCursor,
-                                      symbols_visit_data const* );
+                                      symbols_visitor_data const* );
 
 static void symbol_print_name_quoted( tidy_symbol const*, FILE* );
 static void symbol_update_macro_name_loc( tidy_symbol*, CXFile,
-                                          symbols_visit_data const* );
+                                          symbols_visitor_data const* );
 
-static void visit_Constructor( CXCursor, symbols_visit_data* );
-static void visit_CXXDeleteExpr( CXCursor, symbols_visit_data* );
-static void visit_CXXForRangeStmt( CXCursor, symbols_visit_data* );
-static void visit_CXXMethod( CXCursor, symbols_visit_data* );
-static void visit_CXXNewExpr( CXCursor, symbols_visit_data* );
-static void visit_FieldDecl( CXCursor, symbols_visit_data* );
-static void visit_FunctionDecl( CXCursor, symbols_visit_data* );
-static void visit_MacroDefinition( CXCursor, symbols_visit_data* );
-static void visit_most_Ref( CXCursor, symbols_visit_data* );
-static void visit_OverloadedDeclRef( CXCursor, symbols_visit_data* );
-static void visit_VarDecl( CXCursor, symbols_visit_data* );
+static void visit_Constructor( CXCursor, symbols_visitor_data* );
+static void visit_CXXDeleteExpr( CXCursor, symbols_visitor_data* );
+static void visit_CXXForRangeStmt( CXCursor, symbols_visitor_data* );
+static void visit_CXXMethod( CXCursor, symbols_visitor_data* );
+static void visit_CXXNewExpr( CXCursor, symbols_visitor_data* );
+static void visit_FieldDecl( CXCursor, symbols_visitor_data* );
+static void visit_FunctionDecl( CXCursor, symbols_visitor_data* );
+static void visit_MacroDefinition( CXCursor, symbols_visitor_data* );
+static void visit_most_Ref( CXCursor, symbols_visitor_data* );
+static void visit_OverloadedDeclRef( CXCursor, symbols_visitor_data* );
+static void visit_VarDecl( CXCursor, symbols_visitor_data* );
 
 ////////// extern variables ///////////////////////////////////////////////////
 
@@ -197,13 +197,13 @@ static inline bool symbol_is_unused( tidy_symbol const *sym ) {
  *
  * @param sym_csr The cursor for a definition.
  * @param sym The tidy_symbol for \a sym_csr.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  *
  * @sa cursor_is_definition()
  * @sa cursor_visit_ref()
  */
 static void cursor_visit_def( CXCursor sym_csr, tidy_symbol *sym,
-                              symbols_visit_data *svd ) {
+                              symbols_visitor_data *svd ) {
   assert( sym != NULL );
   assert( svd != NULL );
 
@@ -343,11 +343,11 @@ static void cursor_visit_def( CXCursor sym_csr, tidy_symbol *sym,
  * definition.
  *
  * @param cursor The cursor being visited.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  *
  * @sa cursor_visit_def()
  */
-static void cursor_visit_ref( CXCursor cursor, symbols_visit_data *svd ) {
+static void cursor_visit_ref( CXCursor cursor, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
@@ -426,11 +426,11 @@ static char* dup_if_source_path( CXFile file ) {
  * they're skipped.
  *
  * @param file The cursor's file.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  * @return Returns `true` only if the file was already seen.
  */
 NODISCARD
-static bool file_previously_seen( CXFile file, symbols_visit_data *svd ) {
+static bool file_previously_seen( CXFile file, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   if ( file == NULL || clang_File_isEqual( file, svd->source->file ) )
@@ -665,12 +665,12 @@ static void stats_print( verbose_stat_ctx *vsc ) {
  *
  * @param dec_csr The declaration's cursor.
  * @param dec_sloc The source location of \a dec_csr.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  *
  * @sa symbols_print_undefined()
  */
 static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_sloc,
-                            symbols_visit_data *svd ) {
+                            symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   if ( !tidy_Cursor_isForwardDeclarable( dec_csr ) ) {
@@ -707,10 +707,10 @@ static void symbol_add_dec( CXCursor dec_csr, CXSourceLocation dec_sloc,
  *
  * @param sym The tidy_symbol to add the definition for.
  * @param sym_sloc The source location of the cursor for \a sym.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_sloc,
-                            symbols_visit_data const *svd ) {
+                            symbols_visitor_data const *svd ) {
   assert( sym != NULL );
 
   CXFile    ref_file, def_file;
@@ -781,11 +781,11 @@ skip:
  * @param sym The tidy_symbol for \a sym_csr.
  * @param sym_csr The cursor for the definition of \a sym.
  * @param sym_sloc The source location of \a sym_csr.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void symbol_check_int_link( tidy_symbol *sym, CXCursor sym_csr,
                                    CXSourceLocation sym_sloc,
-                                   symbols_visit_data const *svd ) {
+                                   symbols_visitor_data const *svd ) {
   assert( sym != NULL );
   assert( svd != NULL );
 
@@ -890,13 +890,13 @@ static int symbol_cmp_by_def_tloc( tidy_symbol const *i_sym,
  *
  * @param sym The symbol for \a sym_csr, if any.
  * @param sym_csr The cursor of \a sym.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  * @return Returns `true` only if unneeded forward declarations are are to be
  * ignored.
  */
 NODISCARD
 static bool symbol_ignores_forwards( tidy_symbol const *sym, CXCursor sym_csr,
-                                     symbols_visit_data const *svd ) {
+                                     symbols_visitor_data const *svd ) {
   assert( svd != NULL );
 
   if ( svd->ignore_forward )
@@ -923,12 +923,12 @@ static bool symbol_ignores_forwards( tidy_symbol const *sym, CXCursor sym_csr,
  *
  * @param sym The symbol for \a sym_csr, if any.
  * @param sym_csr The cursor of \a sym.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  * @return Returns `true` only if redundant declarations are are to be ignored.
  */
 NODISCARD
 static bool symbol_ignores_redundant( tidy_symbol const *sym, CXCursor sym_csr,
-                                      symbols_visit_data const *svd ) {
+                                      symbols_visitor_data const *svd ) {
   assert( svd != NULL );
 
   if ( svd->ignore_redundant )
@@ -1113,10 +1113,10 @@ static void symbol_print_path( tidy_symbol const *sym, size_t mbr_off ) {
  *
  * @param sym The tidy_symbol to update the macro defintion location of.
  * @param sym_file The file \a sym's expansion location is in.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
-                                          symbols_visit_data const *svd ) {
+                                          symbols_visitor_data const *svd ) {
   assert( sym != NULL );
   assert( svd != NULL );
 
@@ -1182,11 +1182,11 @@ static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
  *
  * @param from_sym The referencing symbol.  If NULL, it means from file scope.
  * @param to_sym The referenced symbol.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void symbol_update_ref_origin( tidy_symbol const *from_sym,
                                       tidy_symbol *to_sym,
-                                      symbols_visit_data const *svd ) {
+                                      symbols_visitor_data const *svd ) {
   assert( to_sym != NULL );
   assert( svd != NULL );
 
@@ -1249,14 +1249,14 @@ static void symbols_cleanup( void ) {
  *
  * @param cursor The cursor for the symbol in the AST being visited.
  * @param parent_csr The parent cursor of \a cursor.
- * @param data A pointer to a symbols_visit_data.
+ * @param data A pointer to a symbols_visitor_data.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
                                                 CXCursor parent_csr,
                                                 CXClientData data ) {
   assert( data != NULL );
-  symbols_visit_data *const svd = data;
+  symbols_visitor_data *const svd = data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   tidy_symbol *const      prev_svd_curr_sym = svd->curr_sym;
@@ -1417,9 +1417,9 @@ skip:
  * Visits a `CXCursor_Constructor` kind of cursor.
  *
  * @param ctor_csr The constructor's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_Constructor( CXCursor ctor_csr, symbols_visit_data *svd ) {
+static void visit_Constructor( CXCursor ctor_csr, symbols_visitor_data *svd ) {
   CXCursor const cls_csr = clang_getCursorSemanticParent( ctor_csr );
   if ( tidy_Cursor_isClassDecl( cls_csr ) ) {
     assert( svd != NULL );
@@ -1439,10 +1439,10 @@ static void visit_Constructor( CXCursor ctor_csr, symbols_visit_data *svd ) {
  * global functions.
  *
  * @param range_stmt_csr The range-for statement's cursor.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
-                                   symbols_visit_data *svd ) {
+                                   symbols_visitor_data *svd ) {
   CXCursor range_expr = tidy_Cursor_getFirstExprChild( range_stmt_csr );
   if ( unlikely( clang_Cursor_isNull( range_expr ) ) )
     return;                             // LCOV_EXCL_LINE
@@ -1509,10 +1509,10 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
  * Visits a `CXCursor_CXXDeleteExpr` kind of cursor.
  *
  * @param delete_csr The `delete` cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void visit_CXXDeleteExpr( CXCursor delete_csr,
-                                 symbols_visit_data *svd ) {
+                                 symbols_visitor_data *svd ) {
   clang_visitChildren( delete_csr, &cxx_DeleteExpr_visitor, svd );
 }
 
@@ -1527,9 +1527,9 @@ static void visit_CXXDeleteExpr( CXCursor delete_csr,
  * add references from the base class's function to all the overridden ones.
  *
  * @param method_csr The method's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_CXXMethod( CXCursor method_csr, symbols_visit_data *svd ) {
+static void visit_CXXMethod( CXCursor method_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   cxx_begin_end_fn_record( method_csr );
@@ -1614,9 +1614,9 @@ static void visit_CXXMethod( CXCursor method_csr, symbols_visit_data *svd ) {
  * called if the constructor throws.
  *
  * @param new_csr The `new` cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_CXXNewExpr( CXCursor new_csr, symbols_visit_data *svd ) {
+static void visit_CXXNewExpr( CXCursor new_csr, symbols_visitor_data *svd ) {
   CXType  type = clang_getCursorType( new_csr );
           type = clang_getCanonicalType( type );
   if ( unlikely( type.kind != CXType_Pointer ) )
@@ -1653,9 +1653,9 @@ static void visit_CXXNewExpr( CXCursor new_csr, symbols_visit_data *svd ) {
  * @endparblock
  *
  * @param field_csr The field declaration's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_FieldDecl( CXCursor field_csr, symbols_visit_data *svd ) {
+static void visit_FieldDecl( CXCursor field_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   CXSourceRange const field_range = tidy_getCursorExtent( field_csr );
@@ -1712,9 +1712,9 @@ static void visit_FieldDecl( CXCursor field_csr, symbols_visit_data *svd ) {
  * template code in a standard header could call the function via ADL.
  *
  * @param fn_csr The function's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_FunctionDecl( CXCursor fn_csr, symbols_visit_data *svd ) {
+static void visit_FunctionDecl( CXCursor fn_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   if ( !symbol_ignores_forwards( svd->curr_sym, fn_csr, svd ) )
@@ -1751,10 +1751,10 @@ static void visit_FunctionDecl( CXCursor fn_csr, symbols_visit_data *svd ) {
  * @endparblock
  *
  * @param macro_csr The macro definition's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void visit_MacroDefinition( CXCursor macro_csr, 
-                                   symbols_visit_data *svd ) {
+                                   symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   CXSourceRange const macro_range = clang_getCursorExtent( macro_csr );
@@ -1798,9 +1798,9 @@ static void visit_MacroDefinition( CXCursor macro_csr,
  * Visits most kinds of reference cursor since they are handled the same way.
  *
  * @param cursor The cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_most_Ref( CXCursor cursor, symbols_visit_data *svd ) {
+static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   CXCursor const ref_csr = clang_getCursorReferenced( cursor );
@@ -1848,10 +1848,10 @@ static void visit_most_Ref( CXCursor cursor, symbols_visit_data *svd ) {
  * invalid or null cursor.
  *
  * @param overloaded_csr The overloaded definition's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
 static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
-                                     symbols_visit_data *svd ) {
+                                     symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -1884,9 +1884,9 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
  * symbols_visitor().
  *
  * @param var_decl_csr The variable declaration's cursor to visit.
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-static void visit_VarDecl( CXCursor var_decl_csr, symbols_visit_data *svd ) {
+static void visit_VarDecl( CXCursor var_decl_csr, symbols_visitor_data *svd ) {
   if ( svd->source->lang != CXLanguage_CPlusPlus )
     return;
 
@@ -1981,7 +1981,7 @@ static void visit_VarDecl( CXCursor var_decl_csr, symbols_visit_data *svd ) {
 
 ////////// extern functions ///////////////////////////////////////////////////
 
-void cursor_add_ref( CXCursor to_csr, symbols_visit_data *svd ) {
+void cursor_add_ref( CXCursor to_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   tidy_symbol *const to_sym = symbol_add( to_csr, svd );
@@ -1999,10 +1999,10 @@ void cursor_add_ref( CXCursor to_csr, symbols_visit_data *svd ) {
     symbol_add_ref( svd->curr_sym, to_sym, svd );
 }
 
-void svd_init( symbols_visit_data *svd, tidy_source *source ) {
+void svd_init( symbols_visitor_data *svd, tidy_source *source ) {
   assert( svd != NULL );
 
-  *svd = (symbols_visit_data){
+  *svd = (symbols_visitor_data){
     .source = source,
     .ignore_extern =
       cfg_symbol_is_ignored( TIDY_IGNORE_EXTERN,
@@ -2032,7 +2032,7 @@ void svd_init( symbols_visit_data *svd, tidy_source *source ) {
     print_undefined = true;
 }
 
-tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visit_data *svd ) {
+tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   //
@@ -2194,7 +2194,7 @@ skip:
 }
 
 void symbol_add_ref( tidy_symbol *from_sym, tidy_symbol *to_sym,
-                     symbols_visit_data const *svd ) {
+                     symbols_visitor_data const *svd ) {
   assert( to_sym != NULL );
   assert( svd != NULL );
 
@@ -2392,7 +2392,7 @@ unsigned symbols_print_unneeded_external( void ) {
   return unneeded_count;
 }
 
-void symbols_visit( symbols_visit_data *svd ) {
+void symbols_visit( symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
   CXCursor const cursor = clang_getTranslationUnitCursor( svd->source->tu );

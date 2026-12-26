@@ -44,8 +44,8 @@
 
 ////////// typedefs ///////////////////////////////////////////////////////////
 
-typedef struct symbols_visit_data symbols_visit_data;
-typedef struct tidy_source        tidy_source;
+typedef struct symbols_visitor_data symbols_visitor_data;
+typedef struct tidy_source          tidy_source;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -90,9 +90,9 @@ void source_cleanup( tidy_source *source );
 /**
  * Parses \a source.
  *
- * @param svd The symbols_visit_data to use.
+ * @param svd The symbols_visitor_data to use.
  */
-void source_parse( symbols_visit_data *svd );
+void source_parse( symbols_visitor_data *svd );
 
 /**
  * Adds \a path to the set of source files being tidied.
