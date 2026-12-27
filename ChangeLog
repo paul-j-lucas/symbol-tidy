@@ -1,5 +1,12 @@
 2026-12-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, macro-param.c, macro-param.out, macro-param.test: Unused
+     macro parameter test.
+   * man/man1/symbol-tidy.1, cfg.c, bad-semantics-1.toml,
+     config-bad-semantics-1.out: Added ignore-symbol key.
+   * symbol.c: Now scoping macro names.
+   * macro.c, macro.h, symbol.c: macro_add_unused_params() now takes repl_idx.
+   * type_traits.h: Fixed TO_TYPE_PTR_EXPR: now uses TYPE.
    * macro.c, macro.h, symbol.c, symbol.h: Now report unused macro parameters.
    * test/Makefile.am, template-ctor-new.cpp, template-ctor-new.out,
      template-ctor-new.test: Template constructors test.
