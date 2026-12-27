@@ -2295,7 +2295,8 @@ void symbol_add_macro_param( CXToken token, symbols_visitor_data *svd ) {
 
   char *key;
   asprintf_or_exit( &key, "%s@param@%s", macro_sym->key, param_cs );
-  char *sym_name = strdup_or_exit( param_cs );
+  char *sym_name;
+  asprintf_or_exit( &sym_name, "%s::%s", macro_sym->name, param_cs );
   clang_disposeString( param_cxs );
 
   tidy_symbol new_sym = {
