@@ -97,6 +97,7 @@ TESTS+=	tests/adl-name-not-found.test \
 	tests/mbr-by-name-partial-spec.test \
 	tests/member_by_name.test \
 	tests/new-delete.test \
+	tests/ool-template-param.test \
 	tests/operator-in-base.test \
 	tests/overloaded.test \
 	tests/range-for-1.test \
