@@ -1,5 +1,10 @@
-$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config macro-param.c
+$ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config -Xtidy --verbose=s macro-param.c
 "macro-param.c": warning: unused symbols:
     1,26 | "DECLARE::UNUSED"
 symbol-tidy: 1 unused symbol
+// tidy | macro-param.c symbols:
+// tidy |   "DECLARE"
+// tidy |   "DECLARE::UNUSED"
+// tidy |   "main"
+// tidy |   "x"
 
