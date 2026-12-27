@@ -1820,7 +1820,8 @@ static void visit_MacroDefinition( CXCursor macro_csr,
     POINTER_CAST( ht_hash_fn_t, &fnv1a_str )
   );
 
-  unsigned i = clang_Cursor_isMacroFunctionLike( macro_csr ) ?
+  bool const is_func_like = clang_Cursor_isMacroFunctionLike( macro_csr );
+  unsigned i = is_func_like ?
     macro_get_params( svd->source->tu, tokens, token_count, &param_set ) :
     1;                                  // tokens[0] = macro name; start at 1
 
@@ -1834,7 +1835,7 @@ static void visit_MacroDefinition( CXCursor macro_csr,
 
   ht_table_cleanup( &param_set, /*free_fn=*/NULL );
 
-  if ( svd->curr_sym != NULL && clang_Cursor_isMacroFunctionLike( macro_csr ) )
+  if ( svd->curr_sym != NULL && is_func_like )
     macro_add_unused_params( tokens, token_count, svd );
 
   clang_disposeTokens( svd->source->tu, tokens, token_count );
