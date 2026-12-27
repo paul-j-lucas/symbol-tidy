@@ -48,7 +48,7 @@
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 typedef struct cxx_dtor_frame       cxx_dtor_frame;
-typedef struct svd_cxx_constructor  svd_cxx_constructor;
+typedef struct svd_cxx_ctor         svd_cxx_ctor;
 typedef struct svd_cxx_for_range    svd_cxx_for_range;
 typedef struct svd_cxx_mbr          svd_cxx_mbr;
 typedef struct svd_cxx_operator     svd_cxx_operator;
@@ -478,9 +478,9 @@ struct symbols_visitor_data {
   /**
    * Additional data for visit_Constructor().
    */
-  struct svd_cxx_constructor {
+  struct svd_cxx_ctor {
     CXCursor    ctor_csr;         ///< Constructor's cursor.
-  } cxx_constructor;
+  } cxx_ctor;
 
   /**
    * Additional data for cxx_dtor_add_ref().

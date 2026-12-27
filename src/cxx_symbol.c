@@ -695,7 +695,7 @@ enum CXChildVisitResult cxx_def_ctor_add_ref_visitor( CXCursor cursor,
   }
   base_cls_csr = clang_getCanonicalCursor( base_cls_csr );
 
-  if ( tidy_Cursor_callsBaseConstructor( svd->cxx_constructor.ctor_csr,
+  if ( tidy_Cursor_callsBaseConstructor( svd->cxx_ctor.ctor_csr,
                                          base_cls_csr ) ) {
     goto skip;
   }

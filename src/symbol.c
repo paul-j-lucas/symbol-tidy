@@ -1465,10 +1465,10 @@ static void visit_Constructor( CXCursor ctor_csr, symbols_visitor_data *svd ) {
   CXCursor const cls_csr = clang_getCursorSemanticParent( ctor_csr );
   if ( tidy_Cursor_isClassDecl( cls_csr ) ) {
     assert( svd != NULL );
-    svd_cxx_constructor const prev_svd_cxx_constructor = svd->cxx_constructor;
-    svd->cxx_constructor.ctor_csr = ctor_csr;
+    svd_cxx_ctor const prev_svd_cxx_ctor = svd->cxx_ctor;
+    svd->cxx_ctor.ctor_csr = ctor_csr;
     tidy_visitClassChildren( cls_csr, &cxx_def_ctor_add_ref_visitor, svd );
-    svd->cxx_constructor = prev_svd_cxx_constructor;
+    svd->cxx_ctor = prev_svd_cxx_ctor;
   }
 }
 
@@ -2105,7 +2105,7 @@ void svd_init( symbols_visitor_data *svd, tidy_source *source ) {
     .ignore_undefined =
       cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED,
                              /*sym_name=*/NULL, source->path ),
-    .cxx_constructor = {
+    .cxx_ctor = {
       .ctor_csr = clang_getNullCursor()
     },
     .cxx_for_range = {
