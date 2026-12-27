@@ -1,3 +1,12 @@
+2026-12-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * clang_util.c, clang_util.h, cursor_util.c, symbol.c, symbol.h,
+     auto_delete_pool.cpp, destructors-3.cpp, mbr-by-name-implicit-inst.cpp,
+     mbr-by-name-partial-spec.cpp, member_by_name.cpp,
+     range-for-partial-spec.cpp, tmpl-ctors-partial-spec-global.cpp,
+     tmpl-ctors-visitor.cpp, type_ctors_param.cpp, constructors.out,
+     mbr-by-name-partial-spec.out: Now report unused template parameters.
+
 2026-12-26  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * toml_lite.c, unicode.c, unicode.h: utf32c_8c now checks for code point
