@@ -1821,11 +1821,11 @@ static void visit_MacroDefinition( CXCursor macro_csr,
   );
 
   bool const is_func_like = clang_Cursor_isMacroFunctionLike( macro_csr );
-  unsigned i = is_func_like ?
+  unsigned const repl_idx = is_func_like ?
     macro_get_params( svd->source->tu, tokens, token_count, &param_set ) :
     1;                                  // tokens[0] = macro name; start at 1
 
-  for ( ; i < token_count; ++i ) {
+  for ( unsigned i = repl_idx; i < token_count; ++i ) {
     CXCursor const sym_csr = macro_Token_getScopedNameCursor(
       svd->source->tu, tokens, token_count, &i, &param_set, svd->source->lang
     );
