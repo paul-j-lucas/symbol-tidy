@@ -21,7 +21,7 @@ Specifically,
 
 + Undefined symbols.
 
-C or C++ Compilers can only warn you about redundant
+C or C++ compilers can only warn you about redundant
 or unused
 symbols
 in a single source file;
