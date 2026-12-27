@@ -55,11 +55,12 @@
  *
  * @param tokens The tokens of the macro's definition.
  * @param token_count The number of \a tokens.
+ * @param repl_idx The index into \a tokens of the first replacement token.
  * @param svd The symbols_visitor_data to use.  Its `curr_sym` must be the
  * macro's symbol.
  */
 void macro_add_unused_params( CXToken const *tokens, unsigned token_count,
-                              symbols_visitor_data *svd );
+                              unsigned repl_idx, symbols_visitor_data *svd );
 
 /**
  * Gets the names of all of a macro's parameters.

@@ -1836,7 +1836,7 @@ static void visit_MacroDefinition( CXCursor macro_csr,
   ht_table_cleanup( &param_set, /*free_fn=*/NULL );
 
   if ( svd->curr_sym != NULL && is_func_like )
-    macro_add_unused_params( tokens, token_count, svd );
+    macro_add_unused_params( tokens, token_count, repl_idx, svd );
 
   clang_disposeTokens( svd->source->tu, tokens, token_count );
 }

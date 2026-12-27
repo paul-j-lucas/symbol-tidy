@@ -98,22 +98,15 @@ static CXCursor macro_getCursorByNameToken( CXTranslationUnit tu,
 ////////// extern functions ///////////////////////////////////////////////////
 
 void macro_add_unused_params( CXToken const *tokens, unsigned token_count,
-                              symbols_visitor_data *svd ) {
+                              unsigned repl_idx, symbols_visitor_data *svd ) {
   assert( tokens != NULL );
+  assert( repl_idx >= 2 );
   assert( svd != NULL );
 
-  CXTranslationUnit const tu = svd->source->tu;
-
-  // Index of first replacement token.  Start at index 2 since tokens[0] is the
-  // macro name, tokens[1] is the '('.
-  unsigned repl_idx = 2;
-
-  while ( repl_idx < token_count &&
-          !tidy_Token_isSpellingEqualTo( tu, tokens[ repl_idx++ ], ")" ) ) {
-    ;
-  } // while
   if ( repl_idx >= token_count )
     return;
+
+  CXTranslationUnit const tu = svd->source->tu;
 
   for ( unsigned i = 2; i < repl_idx - 1; ++i ) {
     CXTokenKind const token_kind = clang_getTokenKind( tokens[i] );
