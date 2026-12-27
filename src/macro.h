@@ -29,6 +29,7 @@
 // local
 #include "pjl_config.h"
 #include "hash_table.h"
+#include "symbol.h"
 
 /// @cond DOXYGEN_IGNORE
 
@@ -44,6 +45,21 @@
  */
 
 ////////// extern functions ///////////////////////////////////////////////////
+
+/**
+ * Adds a symbol for every parameter of a function-like macro that doesn't
+ * appear in its replacement list.
+ *
+ * @note Macros having an empty replacement list are presumed to be intentional
+ * stubs and so are not checked.
+ *
+ * @param tokens The tokens of the macro's definition.
+ * @param token_count The number of \a tokens.
+ * @param svd The symbols_visitor_data to use.  Its `curr_sym` must be the
+ * macro's symbol.
+ */
+void macro_add_unused_params( CXToken const *tokens, unsigned token_count,
+                              symbols_visitor_data *svd );
 
 /**
  * Gets the names of all of a macro's parameters.

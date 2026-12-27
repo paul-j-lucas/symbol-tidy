@@ -27,6 +27,7 @@
 #include "pjl_config.h"
 #include "clang_util.h"
 #include "hash_table.h"
+#include "symbol.h"
 #include "util.h"
 
 /// @cond DOXYGEN_IGNORE
@@ -36,7 +37,8 @@
 
 // standard
 #include <assert.h>
-#include <stddef.h>                     /* for unreachable(3) */
+#include <stdbool.h>
+#include <stddef.h>                     /* unreachable(3) */
 #include <string.h>
 
 /// @endcond
@@ -94,6 +96,47 @@ static CXCursor macro_getCursorByNameToken( CXTranslationUnit tu,
 }
 
 ////////// extern functions ///////////////////////////////////////////////////
+
+void macro_add_unused_params( CXToken const *tokens, unsigned token_count,
+                              symbols_visitor_data *svd ) {
+  assert( tokens != NULL );
+  assert( svd != NULL );
+
+  CXTranslationUnit const tu = svd->source->tu;
+
+  // Index of first replacement token.  Start at index 2 since tokens[0] is the
+  // macro name, tokens[1] is the '('.
+  unsigned repl_idx = 2;
+
+  while ( repl_idx < token_count &&
+          !tidy_Token_isSpellingEqualTo( tu, tokens[ repl_idx++ ], ")" ) ) {
+    ;
+  } // while
+  if ( repl_idx >= token_count )
+    return;
+
+  for ( unsigned i = 2; i < repl_idx - 1; ++i ) {
+    CXTokenKind const token_kind = clang_getTokenKind( tokens[i] );
+    switch ( token_kind ) {
+      case CXToken_Comment:
+      case CXToken_Punctuation:
+        continue;
+      default:
+        break;
+    } // switch
+
+    CXString const    token_cxs = clang_getTokenSpelling( tu, tokens[i] );
+    char const *const token_cs = clang_getCString( token_cxs );
+
+    bool is_used = false;
+    for ( unsigned r = repl_idx; r < token_count && !is_used; ++r )
+      is_used = tidy_Token_isSpellingEqualTo( tu, tokens[r], token_cs );
+
+    clang_disposeString( token_cxs );
+    if ( !is_used )
+      symbol_add_macro_param( tokens[i], svd );
+  } // for
+}
 
 unsigned macro_get_params( CXTranslationUnit tu, CXToken const tokens[static 2],
                            unsigned token_count, hash_table_t *param_set ) {

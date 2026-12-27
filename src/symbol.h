@@ -403,6 +403,15 @@ struct tidy_symbol {
   bool          is_dead;
 
   /**
+   * Is this symbol a parameter of a function-like macro?
+   *
+   * @remarks Such a symbol is added only if the parameter is unused and its
+   * \ref parent_sym is the macro's symbol.  It's reported only if the macro
+   * itself isn't reported as unused.
+   */
+  bool          is_macro_param;
+
+  /**
    * Is this symbol a scope?
    *
    * @remarks
@@ -565,6 +574,18 @@ void svd_init( symbols_visitor_data *svd, tidy_source *source );
  */
 NODISCARD
 tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd );
+
+/**
+ * Adds a symbol for an unused parameter of a function-like macro.
+ *
+ * @remarks Libclang has no cursor for a macro parameter, so symbol_add() can't
+ * be used.
+ *
+ * @param token The token of the parameter's name in the macro's definition.
+ * @param svd The symbols_visitor_data to use.  Its `curr_sym` must be the
+ * macro's symbol.
+ */
+void symbol_add_macro_param( CXToken token, symbols_visitor_data *svd );
 
 /**
  * Adds a reference from \a from_sym to \a to_sym, or mark \a to_sym as a \ref

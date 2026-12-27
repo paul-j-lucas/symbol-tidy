@@ -1833,6 +1833,10 @@ static void visit_MacroDefinition( CXCursor macro_csr,
   } // for
 
   ht_table_cleanup( &param_set, /*free_fn=*/NULL );
+
+  if ( svd->curr_sym != NULL && clang_Cursor_isMacroFunctionLike( macro_csr ) )
+    macro_add_unused_params( tokens, token_count, svd );
+
   clang_disposeTokens( svd->source->tu, tokens, token_count );
 }
 
@@ -2278,6 +2282,64 @@ skip:
   return sym;
 }
 
+void symbol_add_macro_param( CXToken token, symbols_visitor_data *svd ) {
+  assert( svd != NULL );
+  assert( svd->curr_sym != NULL );
+
+  CXTranslationUnit const tu = svd->source->tu;
+  tidy_symbol *const      macro_sym = svd->curr_sym;
+  CXString const          param_cxs = clang_getTokenSpelling( tu, token );
+  char const *const       param_cs = clang_getCString( param_cxs );
+  CXSourceLocation const  token_sloc = clang_getTokenLocation( tu, token );
+
+  char *key;
+  asprintf_or_exit( &key, "%s@param@%s", macro_sym->key, param_cs );
+  char *sym_name = strdup_or_exit( param_cs );
+  clang_disposeString( param_cxs );
+
+  tidy_symbol new_sym = {
+    .key = str_move( &key ),
+    .name = str_move( &sym_name )
+  };
+  ht_insert_rv_t const hti =
+    ht_table_insert( &tidy_symbol_set, &new_sym, sizeof new_sym );
+  tidy_symbol *const sym = HT_DINT( hti.entry );
+  if ( !hti.inserted ) {
+    symbol_cleanup( &new_sym );
+    return;
+  }
+
+  sym->is_defined = true;
+  sym->is_macro_param = true;
+  sym->parent_sym = macro_sym;
+
+  ht_table_init(
+    &sym->ref_sym_set, HT_DPTR, 2.0, 128,
+    // See comment for tidy_symbol::key.
+    POINTER_CAST( ht_cmp_fn_t, &str_ptr_cmp ),
+    POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
+  );
+
+  CXFile const      sym_file = tidy_getLocation_File( token_sloc );
+  CXString const    path_cxs = clang_getFileName( sym_file );
+  char const *const path_cs = clang_getCString( path_cxs );
+
+  if ( cfg_symbol_is_ignored( TIDY_IGNORE_UNUSED, sym->name, path_cs ) )
+    sym->ignore_unused = true;
+
+  clang_disposeString( path_cxs );
+
+  symbol_add_def( sym, token_sloc, svd );
+
+  if ( IS_VERBOSE( SYMBOLS ) ) {
+    if ( verbose_new_section( &svd->printed_symbols_header ) )
+      verbose_printf( "%s symbols:\n", svd->source->path );
+    verbose_printf( "  " );
+    symbol_print_name_quoted( sym, stdout );
+    putchar( '\n' );
+  }
+}
+
 void symbol_add_ref( tidy_symbol *from_sym, tidy_symbol *to_sym,
                      symbols_visitor_data const *svd ) {
   assert( to_sym != NULL );
@@ -2334,8 +2396,10 @@ unsigned symbols_mark_used( void ) {
   for ( tidy_symbol *sym; (sym = ht_iterator_next( &it )) != NULL; ) {
     if ( sym->is_dead )
       continue;
-    if ( sym->def_tloc.path == NULL || symbol_in_unused_scope( sym ) )
+    if ( sym->def_tloc.path == NULL || symbol_in_unused_scope( sym ) ||
+         (sym->is_macro_param && symbol_is_unused( sym->parent_sym )) ) {
       sym->is_dead = true;
+    }
     else if ( symbol_is_unused( sym ) )
       ++unused_count;
   } // for
