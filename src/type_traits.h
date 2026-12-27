@@ -223,8 +223,8 @@
  */
 #define TO_TYPE_PTR_EXPR(TYPE,EXPR)     \
   _Generic( TO_VOID_PTR_EXPR( (EXPR) ), \
-    void*       : (char      *)(EXPR),  \
-    void const* : (char const*)(EXPR)   \
+    void*       : (TYPE      *)(EXPR),  \
+    void const* : (TYPE const*)(EXPR)   \
   )
 
 /**
