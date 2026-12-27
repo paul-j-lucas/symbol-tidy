@@ -499,6 +499,30 @@ struct symbols_visitor_data {
   } cxx_member;
 
   /**
+   * The cursor of the out-of-line class template member being visited, if any.
+   *
+   * @remarks
+   * @parblock
+   * An out-of-line member has its own template parameters that are distinct
+   * from those of its class template, e.g.:
+   *
+   *      template<typename T>
+   *      struct S {
+   *        void f();
+   *      };
+   *
+   *      template<typename X>
+   *      void S<X>::f() {
+   *        T t;
+   *      }
+   *
+   * Here, the use of `X` has to count as a use of `T`, so this is used to map
+   * the former to the latter.
+   * @endparblock
+   */
+  CXCursor cxx_ool_tmpl_mbr_csr;
+
+  /**
    * Additional data for cxx_operator_add_refs().
    */
   struct svd_cxx_operator {

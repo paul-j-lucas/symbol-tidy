@@ -1,10 +1,11 @@
-template<typename T>
+template<typename>
 struct Base {
   void foo() { }
 };
 
 template<typename T>
 struct Holder {
+  static_assert( sizeof(T) > 0 );
   void foo() { }
 };
 

@@ -200,6 +200,37 @@ NODISCARD
 CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor );
 
 /**
+ * Maps a template parameter of an out-of-line member of a class template to
+ * the corresponding parameter of the class template itself.
+ *
+ * @par Example
+ * @parblock
+ * Given:
+ *
+ *      template<typename T>
+ *      struct S {
+ *        void f();
+ *      };
+ *
+ *      template<typename X>
+ *      void S<X>::f() {
+ *        X x;
+ *      }
+ *
+ * `X` is mapped to `T`.
+ * @endparblock
+ *
+ * @param param_csr The cursor of an orphan template parameter of \a
+ * ool_mbr_csr.
+ * @param ool_mbr_csr The cursor of the out-of-line member.
+ * @return Returns the cursor of the corresponding parameter or the null cursor
+ * if none.
+ */
+NODISCARD
+CXCursor tidy_Cursor_getPrimaryTemplateParam( CXCursor param_csr,
+                                              CXCursor ool_mbr_csr );
+
+/**
  * Given a cursor for a class, class data member, class member function,
  * enumeration, enumeration constant for a scoped enumeration, structure,
  * structure member, union, union member, or namespace, gets its fully scoped
@@ -508,6 +539,37 @@ NODISCARD
 bool tidy_Cursor_isLocalVarDecl( CXCursor cursor );
 
 /**
+ * Gets whether \a cursor is an "orphan" template parameter, i.e., one whose
+ * semantic parent isn't the template that declares it.
+ *
+ * @par Example
+ * @parblock
+ * Given:
+ *
+ *      template<typename T>
+ *      struct S {
+ *        void f();
+ *      };
+ *
+ *      template<typename X>
+ *      void S<X>::f() {
+ *        X x;
+ *      }
+ *
+ * `X` is a template parameter of an out-of-line member of a class template
+ * that has a semantic parent of the translation unit (or enclosing namespace,
+ * if any), rather than of `S` or `f`.
+ * @endparblock
+ *
+ * @param cursor The cursor to check.
+ * @return Returns `true` only if \a cursor is an orphan template parameter.
+ *
+ * @sa tidy_Cursor_isTemplateParam()
+ */
+NODISCARD
+bool tidy_Cursor_isOrphanTemplateParam( CXCursor cursor );
+
+/**
  * Gets whether \a cursor has a name that is reserved in \a lang.
  *
  * @remarks A name is reserved if it matches any of these patterns:
@@ -571,6 +633,17 @@ bool tidy_Cursor_isSpellingEqualTo( CXCursor cursor, char const *value );
 NODISCARD
 int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
                                            char const *values[] );
+
+/**
+ * Gets whether \a cursor is a template parameter.
+ *
+ * @param cursor The cursor to check.
+ * @return Returns `true` only if \a cursor is a template parameter.
+ *
+ * @sa tidy_Cursor_isOrphanTemplateParam()
+ */
+NODISCARD
+bool tidy_Cursor_isTemplateParam( CXCursor cursor );
 
 /**
  * Gets whether \a dec_csr, a redeclaration of the function whose first
@@ -758,6 +831,7 @@ CXFile tidy_getLocation_File( CXSourceLocation sloc );
  *
  * @sa tidy_getFileLocation_File()
  * @sa tidy_getSpellingLocation_Line()
+ * @sa tidy_getSpellingLocation_offset()
  */
 NODISCARD
 inline CXFile tidy_getSpellingLocation_File( CXSourceLocation sloc ) {
@@ -775,6 +849,7 @@ inline CXFile tidy_getSpellingLocation_File( CXSourceLocation sloc ) {
  * @return Returns the line of \a sloc.
  *
  * @sa tidy_getSpellingLocation_File()
+ * @sa tidy_getSpellingLocation_offset()
  */
 NODISCARD
 inline unsigned tidy_getSpellingLocation_Line( CXSourceLocation sloc ) {
@@ -783,6 +858,21 @@ inline unsigned tidy_getSpellingLocation_Line( CXSourceLocation sloc ) {
     sloc, /*file=*/NULL, &line, /*column=*/NULL, /*offset=*/NULL
   );
   return line;
+}
+
+/**
+ * Calls `clang_getSpellingLocation()` and returns only the offset.
+ *
+ * @sa tidy_getSpellingLocation_File()
+ * @sa tidy_getSpellingLocation_Line()
+ */
+NODISCARD
+inline unsigned tidy_getSpellingLocation_offset( CXSourceLocation sloc ) {
+  unsigned offset;
+  clang_getSpellingLocation(
+    sloc, /*file=*/NULL, /*line=*/NULL, /*column=*/NULL, &offset
+  );
+  return offset;
 }
 
 /**

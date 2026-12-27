@@ -1,7 +1,7 @@
 // The range's class is a class template partial specialization having no
 // begin() or end() of its own.
 
-template<typename T>
+template<typename>
 struct S { };
 
 template<typename T>

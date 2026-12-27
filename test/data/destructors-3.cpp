@@ -2,7 +2,7 @@ struct A {
   ~A() { }
 };
 
-template<typename T>
+template<typename>
 struct B {
   A a;
 };

@@ -25,7 +25,7 @@ namespace detail {
 template<class T> struct by_array   { T a[ 2 ]; };
 template<class T> struct by_typedef { typedef T type; type t; };
 template<class T> struct by_nested  { detail::box<T> b; };
-template<class T, class U> struct by_other { U u; };
+template<class, class U> struct by_other { U u; };
 template<class T> struct by_pointer { T *p = nullptr; int n = 0; };
 
 int main() {

@@ -19,7 +19,7 @@ struct mid : base {
   void other() { }                      // reported unused
 };
 
-template<class T> struct pool   : mid { };
+template<class>   struct pool   : mid { };
 template<class T> struct pool_t : T   { };
 
 struct holder {

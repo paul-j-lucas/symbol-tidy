@@ -26,6 +26,7 @@
 // local
 #include "pjl_config.h"
 #include "clang_util.h"
+#include "array.h"
 #include "fnv1a.h"
 #include "path_util.h"
 #include "str_util.h"
@@ -87,6 +88,7 @@ typedef CXCursor                          (*getCursorParent_fn)( CXCursor );
 typedef struct getFieldInitializer_data     getFieldInitializer_data;
 typedef struct getFunctionParamIndex_data   getFunctionParamIndex_data;
 typedef struct getInheritedConstructor_data getInheritedConstructor_data;
+typedef struct getPrimaryTemplateParam_data getPrimaryTemplateParam_data;
 typedef struct getTemplateParamIndex_data   getTemplateParamIndex_data;
 
 ////////// structs ////////////////////////////////////////////////////////////
@@ -132,6 +134,14 @@ struct getFunctionParamIndex_data {
 struct getInheritedConstructor_data {
   CXSourceLocation  ctor_sloc;          ///< Location of the inherited ctor.
   CXCursor          using_csr;          ///< The using declaration, if found.
+};
+
+/**
+ * Additional data passed to getPrimaryTemplateParam_visitor()
+ */
+struct getPrimaryTemplateParam_data {
+  array_t tmpl_param_csrs;              ///< The template parameter cursors.
+  bool    orphans_only;                 ///< Do we want orphans only?
 };
 
 /**
@@ -557,6 +567,33 @@ enum CXChildVisitResult getInheritedConstructor_visitor( CXCursor cursor,
   }
 
 skip:
+  return CXChildVisit_Continue;
+}
+
+/**
+ * A helper function for tidy_Cursor_getPrimaryTemplateParam() that collects
+ * template parameters into an array.
+ *
+ * @param cursor The cursor being visited.
+ * @param parent_csr Not used.
+ * @param data The getPrimaryTemplateParam_data to use.
+ * @return Always returns `CXChildVisit_Continue`.
+ */
+static
+enum CXChildVisitResult getPrimaryTemplateParam_visitor( CXCursor cursor,
+                                                         CXCursor parent_csr,
+                                                         CXClientData data ) {
+  (void)parent_csr;
+  assert( data != NULL );
+  getPrimaryTemplateParam_data *const gptpd = data;
+
+  bool const is_tmpl_param = gptpd->orphans_only ?
+    tidy_Cursor_isOrphanTemplateParam( cursor ) :
+    tidy_Cursor_isTemplateParam( cursor );
+
+  if ( is_tmpl_param )
+    *(CXCursor*)array_push_back( &gptpd->tmpl_param_csrs ) = cursor;
+
   return CXChildVisit_Continue;
 }
 
@@ -1091,6 +1128,37 @@ done:
   return base_ctor_csr;
 }
 
+CXCursor tidy_Cursor_getPrimaryTemplateParam( CXCursor param_csr,
+                                              CXCursor ool_mbr_csr ) {
+  getPrimaryTemplateParam_data from = {
+    .tmpl_param_csrs = ARRAY_INIT( sizeof(CXCursor) ),
+    .orphans_only = true
+  };
+  getPrimaryTemplateParam_data to = {
+    .tmpl_param_csrs = ARRAY_INIT( sizeof(CXCursor) )
+  };
+
+  clang_visitChildren( ool_mbr_csr, &getPrimaryTemplateParam_visitor, &from );
+  CXCursor const mbr_parent_csr = clang_getCursorSemanticParent( ool_mbr_csr );
+  clang_visitChildren( mbr_parent_csr, &getPrimaryTemplateParam_visitor, &to );
+
+  CXCursor rv_csr = clang_getNullCursor();
+
+  for ( size_t i = 0; i < from.tmpl_param_csrs.len &&
+                      i < to.tmpl_param_csrs.len; ++i ) {
+    CXCursor const *const from_csr = array_at_nc( &from.tmpl_param_csrs, i );
+    if ( clang_equalCursors( *from_csr, param_csr ) ) {
+      CXCursor const *const to_csr = array_at_nc( &to.tmpl_param_csrs, i );
+      rv_csr = *to_csr;
+      break;
+    }
+  } // for
+
+  array_cleanup( &from.tmpl_param_csrs, /*free_fn=*/NULL );
+  array_cleanup( &to.tmpl_param_csrs, /*free_fn=*/NULL );
+  return rv_csr;
+}
+
 char* tidy_Cursor_getScopedDisplayName( CXCursor cursor ) {
   return getScopedName_thunk( cursor, &clang_getCursorDisplayName );
 }
@@ -1380,6 +1448,23 @@ bool tidy_Cursor_isLocalVarDecl( CXCursor cursor ) {
   return kind == CXCursor_VarDecl && tidy_Cursor_inFunctionScope( cursor );
 }
 
+bool tidy_Cursor_isOrphanTemplateParam( CXCursor cursor ) {
+  if ( !tidy_Cursor_isTemplateParam( cursor ) )
+    return false;
+  CXCursor const parent_csr = clang_getCursorSemanticParent( cursor );
+  enum CXCursorKind const kind = clang_getCursorKind( parent_csr );
+  switch ( kind ) {
+    case CXCursor_ClassTemplate:
+    case CXCursor_ClassTemplatePartialSpecialization:
+    case CXCursor_FunctionTemplate:
+    case CXCursor_TypeAliasTemplateDecl:
+    case CXCursor_TemplateTemplateParameter:
+      return false;
+    default:
+      return true;
+  } // switch
+}
+
 bool tidy_Cursor_isReservedName( CXCursor cursor, enum CXLanguageKind lang ) {
   bool              is_reserved = false;
   CXString const    name_cxs = clang_getCursorSpelling( cursor );
@@ -1448,6 +1533,18 @@ int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
 
   clang_disposeString( cxs );
   return equal_idx;
+}
+
+bool tidy_Cursor_isTemplateParam( CXCursor cursor ) {
+  enum CXCursorKind const kind = clang_getCursorKind( cursor );
+  switch ( kind ) {
+    case CXCursor_NonTypeTemplateParameter:
+    case CXCursor_TemplateTemplateParameter:
+    case CXCursor_TemplateTypeParameter:
+      return true;
+    default:
+      return false;
+  } // switch
 }
 
 bool tidy_Cursor_redeclarationAffectsInline( CXCursor dec_csr,
@@ -1923,6 +2020,7 @@ extern inline int tidy_FileUniqueID_cmp( CXFileUniqueID const*,
 extern inline CXFile tidy_getFileLocation_File( CXSourceLocation );
 extern inline CXFile tidy_getSpellingLocation_File( CXSourceLocation );
 extern inline unsigned tidy_getSpellingLocation_Line( CXSourceLocation );
+extern inline unsigned tidy_getSpellingLocation_offset( CXSourceLocation );
 extern inline unsigned tidy_getTokenLocation_Line( CXTranslationUnit, CXToken );
 extern inline bool tidy_Type_isReference( CXType );
 

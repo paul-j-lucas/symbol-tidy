@@ -6,7 +6,7 @@
  * @sa https://github.com/paul-j-lucas/swishxx
  */
 
-template<typename T>
+template<typename>
 struct auto_delete_pool {
   ~auto_delete_pool() {
   }

@@ -4,7 +4,7 @@ struct S {
 static void helper() {
 }
 
-template<typename T>
+template<typename>
 struct Wrapper {
   void run() {
     helper();                           // resolved call, not a construction

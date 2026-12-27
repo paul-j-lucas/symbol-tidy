@@ -143,6 +143,22 @@ bool cursor_is_definition( CXCursor cursor ) {
     case CXCursor_Namespace:
       return !clang_Cursor_isAnonymous( cursor );
 
+    case CXCursor_NonTypeTemplateParameter:
+    case CXCursor_TemplateTemplateParameter:
+    case CXCursor_TemplateTypeParameter:
+      if ( tidy_Cursor_isSpellingEqualTo( cursor, "" ) )
+        return false;                   // nameless template parameter
+      CXCursor const parent_csr = clang_getCursorSemanticParent( cursor );
+      enum CXCursorKind parent_kind = clang_getCursorKind( parent_csr );
+      switch ( parent_kind ) {
+        case CXCursor_ClassTemplate:
+        case CXCursor_ClassTemplatePartialSpecialization:
+        case CXCursor_FunctionTemplate:
+          return tidy_isCursorDefinition( parent_csr );
+        default:
+          return false;
+      } // switch
+
     case CXCursor_ParmDecl:
       //
       // Only parameters of function definitions count.  Parameters of function

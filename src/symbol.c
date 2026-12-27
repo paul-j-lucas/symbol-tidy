@@ -121,6 +121,7 @@ static void visit_FunctionDecl( CXCursor, symbols_visitor_data* );
 static void visit_MacroDefinition( CXCursor, symbols_visitor_data* );
 static void visit_most_Ref( CXCursor, symbols_visitor_data* );
 static void visit_OverloadedDeclRef( CXCursor, symbols_visitor_data* );
+static void visit_TemplateParam( CXCursor, CXCursor, symbols_visitor_data* );
 static void visit_VarDecl( CXCursor, symbols_visitor_data* );
 
 ////////// extern variables ///////////////////////////////////////////////////
@@ -256,6 +257,9 @@ static void cursor_visit_def( CXCursor sym_csr, tidy_symbol *sym,
       //
       break;
 
+    case CXCursor_NonTypeTemplateParameter:
+    case CXCursor_TemplateTemplateParameter:
+    case CXCursor_TemplateTypeParameter:
     case CXCursor_ParmDecl:
       //
       // Never set curr_sym to a parameter since it can break a ref_sym_set.
@@ -1258,9 +1262,12 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
+  bool const              is_cxx = svd->source->lang == CXLanguage_CPlusPlus;
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
-  tidy_symbol *const      prev_svd_curr_sym = svd->curr_sym;
   CXSourceLocation const  sym_loc = clang_getCursorLocation( cursor );
+
+  tidy_symbol *const  prev_svd_curr_sym = svd->curr_sym;
+  CXCursor const      prev_svd_cxx_ool_tmpl_mbr_csr = svd->cxx_ool_tmpl_mbr_csr;
 
   if ( clang_Location_isInSystemHeader( sym_loc ) ) {
     if ( svd->source->lang == CXLanguage_C ) {
@@ -1322,8 +1329,7 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
 
     bool const is_expression = clang_isExpression( kind );
 
-    if ( svd->source->lang == CXLanguage_CPlusPlus &&
-        (is_expression || clang_isDeclaration( kind )) ) {
+    if ( is_cxx && (is_expression || clang_isDeclaration( kind )) ) {
       //
       // Remember the user-defined classes used as template arguments so we can
       // later tell which user functions ADL could find from standard library
@@ -1406,8 +1412,44 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
     }
   }
 
+  if ( is_cxx && clang_isDeclaration( kind ) ) {
+    CXCursor const sem_csr = clang_getCursorSemanticParent( cursor );
+    enum CXCursorKind const sem_kind = clang_getCursorKind( sem_csr );
+    switch ( sem_kind ) {
+      case CXCursor_ClassTemplate:
+      case CXCursor_ClassTemplatePartialSpecialization:;
+        //
+        // A cursor's semantic parent is what it's a member of whereas its
+        // lexical parent is where it appears in the source.  For a member
+        // declared inside its class template, they're the same; for one
+        // defined out-of-line, they differ:
+        //
+        //      template<typename T>
+        //      struct S {
+        //        void f();             // semantic = S, lexical = S
+        //      };
+        //
+        //      template<typename X>
+        //      void S<X>::f() {        // semantic = S, lexical = file scope
+        //        X x;
+        //      }
+        //
+        // Only an out-of-line definition has template parameters (X) distinct
+        // from those of its class template (T), so remember it so that uses of
+        // X can be mapped back to T.
+        //
+        CXCursor const lex_csr = clang_getCursorLexicalParent( cursor );
+        if ( !clang_equalCursors( sem_csr, lex_csr ) )
+          svd->cxx_ool_tmpl_mbr_csr = cursor;
+        break;
+      default:
+        /* suppress warnings */;
+    } // switch
+  }
+
   clang_visitChildren( cursor, &symbols_visitor, svd );
   svd->curr_sym = prev_svd_curr_sym;
+  svd->cxx_ool_tmpl_mbr_csr = prev_svd_cxx_ool_tmpl_mbr_csr;
 
 skip:
   return CXChildVisit_Continue;
@@ -1803,13 +1845,20 @@ static void visit_MacroDefinition( CXCursor macro_csr,
 static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
-  CXCursor const ref_csr = clang_getCursorReferenced( cursor );
+  bool const      is_cxx = svd->source->lang == CXLanguage_CPlusPlus;
+  CXCursor const  ref_csr = clang_getCursorReferenced( cursor );
+
   if ( tidy_Cursor_isInvalid( ref_csr ) ) {
-    if ( svd->source->lang == CXLanguage_CPlusPlus ) {
+    if ( is_cxx ) {
       enum CXCursorKind const kind = clang_getCursorKind( cursor );
       if ( kind == CXCursor_MemberRefExpr )
         cxx_member_add_ref( cursor, svd );
     }
+    return;
+  }
+
+  if ( is_cxx && tidy_Cursor_isTemplateParam( ref_csr ) ) {
+    visit_TemplateParam( cursor, ref_csr, svd );
     return;
   }
 
@@ -1819,7 +1868,7 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
 
   if ( ref_sym != NULL ) {
     symbol_add_ref( svd->curr_sym, ref_sym, svd );
-    if ( svd->source->lang == CXLanguage_CPlusPlus ) {
+    if ( is_cxx ) {
       cxx_member_def_ctor_add_ref( ref_csr, ref_sym, svd );
       cxx_fn_template_record( ref_csr, ref_sym );
     }
@@ -1869,6 +1918,41 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
     if ( dec_sym != NULL )
       symbol_add_ref( svd->curr_sym, dec_sym, svd );
   } // for
+}
+
+/**
+ * Visits a template parameter kind of cursor.
+ *
+ * @param cursor The cursor to visit.
+ * @param param_csr The cursor for the template parameter (the referenced
+ * cursor of cursor).
+ * @param svd The symbols_visitor_data to use.
+ */
+static void visit_TemplateParam( CXCursor cursor, CXCursor param_csr,
+                                 symbols_visitor_data *svd ) {
+  assert( svd != NULL );
+  assert( svd->source->lang == CXLanguage_CPlusPlus );
+
+  if ( tidy_Cursor_isOrphanTemplateParam( param_csr ) ) {
+    CXCursor const mbr_csr = svd->cxx_ool_tmpl_mbr_csr;
+    if ( clang_Cursor_isNull( mbr_csr ) )
+      return;
+
+    CXSourceLocation const csr_sloc = clang_getCursorLocation( cursor );
+    CXSourceLocation const mbr_sloc = clang_getCursorLocation( mbr_csr );
+    unsigned const csr_offset = tidy_getSpellingLocation_offset( csr_sloc );
+    unsigned const mbr_offset = tidy_getSpellingLocation_offset( mbr_sloc );
+    if ( csr_offset <= mbr_offset )
+      return;
+
+    param_csr = tidy_Cursor_getPrimaryTemplateParam( param_csr, mbr_csr );
+    if ( clang_Cursor_isNull( param_csr ) )
+      return;
+  }
+
+  tidy_symbol *const sym = symbol_add( param_csr, svd );
+  if ( sym != NULL )
+    symbol_add_ref( sym->parent_sym, sym, svd );
 }
 
 /**
@@ -2023,7 +2107,8 @@ void svd_init( symbols_visitor_data *svd, tidy_source *source ) {
       .cls_csr = clang_getNullCursor(),
       .begin_csr = clang_getNullCursor(),
       .end_csr = clang_getNullCursor()
-    }
+    },
+    .cxx_ool_tmpl_mbr_csr = clang_getNullCursor()
   };
 
   if ( !svd->ignore_extern )

@@ -2,7 +2,7 @@ struct S {
   S() { }
 };
 
-template<typename T, typename U>
+template<typename, typename>
 struct Pair {
 };
 

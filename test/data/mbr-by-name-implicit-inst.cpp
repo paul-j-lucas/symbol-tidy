@@ -1,4 +1,4 @@
-template<typename T> struct Pool {
+template<typename> struct Pool {
   void add() { }
 };
 
