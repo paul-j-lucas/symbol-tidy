@@ -1,0 +1,5 @@
+$ symbol-tidy -std=c++20 -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --no-config template-ctor-new.cpp
+"template-ctor-new.cpp": warning: unused symbols:
+   31, 3 | "Viewed::Viewed()"
+symbol-tidy: 1 unused symbol
+

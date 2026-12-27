@@ -108,6 +108,7 @@ TESTS+=	tests/adl-name-not-found.test \
 	tests/template-adl.test \
 	tests/template-bare-param.test \
 	tests/template-constructors.test \
+	tests/template-ctor-new.test \
 	tests/template-non-type.test \
 	tests/template-omanip.test \
 	tests/type_ctors_param.test \
