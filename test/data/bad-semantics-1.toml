@@ -26,4 +26,7 @@ unknown = 0
 [ignore.c]
 ignore-path = 0
 
+[ignore]
+ignore-symbol = 0
+
 # vim:se et sw=2 ts=2:

@@ -35,7 +35,7 @@
 .if !'\\$1'0' .sp
 ..
 .\" ---------------------------------------------------------------------------
-.TH \f3symbol-tidy\fP 1 "December 24, 2026" "PJL TOOLS"
+.TH \f3symbol-tidy\fP 1 "December 27, 2026" "PJL TOOLS"
 .SH NAME
 symbol-tidy \(em Symbol tidier
 .SH SYNOPSIS
@@ -1013,6 +1013,14 @@ Same as in the
 .BR "symbol-tidy Table" ,
 but only for the symbol
 given by the table name.
+.TP
+.BI ignore-symbol " \f1=\fP b"
+If true,
+this is like
+.B  ignore-symbols
+in the
+.BR "symbol-tidy Table" ,
+but for the symbol given by the table name.
 .TP
 .BI ignore-undefined " \f1=\fP b"
 Same as in the

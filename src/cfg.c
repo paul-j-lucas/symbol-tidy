@@ -231,6 +231,7 @@ static void   ignore_paths_parse_string( cfg_parse_fn_args const* );
 static void   ignore_redundant_parse( cfg_parse_fn_args const* );
 static void   ignore_redundant_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_redundant_symbols_parse_string( cfg_parse_fn_args const* );
+static void   ignore_symbol_parse( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse( cfg_parse_fn_args const* );
 static void   ignore_symbols_parse_string( cfg_parse_fn_args const* );
 static void   ignore_undefined_parse( cfg_parse_fn_args const* );
@@ -332,6 +333,11 @@ static cfg_key const CFG_KEYS[] = {
   { "ignore-paths",
     TABLE_SYMBOL_TIDY,
     &ignore_paths_parse
+  },
+
+  { "ignore-symbol",
+    TABLE_SYMBOL,
+    &ignore_symbol_parse
   },
 
   { "ignore-symbols",
@@ -1671,6 +1677,15 @@ static void ignore_paths_parse_string( cfg_parse_fn_args const *cfg ) {
     cfg, TIDY_IGNORE_ALL, /*sym_name=*/NULL,
     path_no_dot_slash( cfg->value->s ), /*is_ignored=*/true
   );
+}
+
+/**
+ * Parses the value of an `"ignore-symbol"` key.
+ *
+ * @param cfg The cfg_parse_fn_args to use.
+ */
+static void ignore_symbol_parse( cfg_parse_fn_args const *cfg ) {
+  ignore_bool_parse( cfg, TIDY_IGNORE_ALL );
 }
 
 /**

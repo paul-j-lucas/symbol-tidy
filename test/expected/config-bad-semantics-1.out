@@ -21,5 +21,6 @@ $ symbol-tidy -Xtidy --directory=data -Xtidy --no-config-layers -Xtidy --config=
 "bad-semantics-1.toml":22,1: error: "unknown": unknown key
 "bad-semantics-1.toml":24: warning: "empty": empty table
 "bad-semantics-1.toml":27,15: error: "0": invalid value for "ignore-path"; expected boolean
-symbol-tidy: 1 warning and 21 errors generated
+"bad-semantics-1.toml":30,17: error: "0": invalid value for "ignore-symbol"; expected boolean
+symbol-tidy: 1 warning and 22 errors generated
 
