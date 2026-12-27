@@ -1,5 +1,10 @@
 2026-12-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * test/Makefile.am, template-ctor-new.cpp, template-ctor-new.out,
+     template-ctor-new.test: Template constructors test.
+   * test/Makefile.am, ool-template-param.cpp, ool-template-param.out,
+     ool-template-param.test: Out-of-line template parameter test.
+   * toml_lite.c: Now correctly handle column for UTF-8.
    * clang_util.c, clang_util.h, cursor_util.c, symbol.c, symbol.h,
      auto_delete_pool.cpp, destructors-3.cpp, mbr-by-name-implicit-inst.cpp,
      mbr-by-name-partial-spec.cpp, member_by_name.cpp,
