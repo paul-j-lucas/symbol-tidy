@@ -1,5 +1,6 @@
 2026-12-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * macro.c, macro.h, symbol.c, symbol.h: Now report unused macro parameters.
    * test/Makefile.am, template-ctor-new.cpp, template-ctor-new.out,
      template-ctor-new.test: Template constructors test.
    * test/Makefile.am, ool-template-param.cpp, ool-template-param.out,
