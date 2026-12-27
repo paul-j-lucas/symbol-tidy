@@ -100,8 +100,8 @@ static enum CXChildVisitResult
             cxx_find_begin_end_visitor( CXCursor, CXCursor, CXClientData );
 
 NODISCARD
-static bool cxx_find_begin_end_members( CXCursor, symbols_visitor_data* ),
-            cxx_find_begin_end_non_members( CXCursor, symbols_visitor_data* ),
+static bool cxx_find_begin_end_mbrs( CXCursor, symbols_visitor_data* ),
+            cxx_find_begin_end_non_mbrs( CXCursor, symbols_visitor_data* ),
             cxx_is_begin_end_signature( CXCursor, bool, CXCursor* );
 
 static void stats_print( verbose_stat_ctx* );
@@ -220,8 +220,8 @@ static bool cxx_fbev_is_exact_match( CXCursor func_csr,
 }
 
 /**
- * Helper function for cxx_find_begin_end_members() that recurses into each
- * base class.
+ * Helper function for cxx_find_begin_end_mbrs() that recurses into each base
+ * class.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
@@ -246,7 +246,7 @@ CXChildVisitResult cxx_find_begin_end_base_visitor( CXCursor cursor,
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
-  if ( cxx_find_begin_end_members( base_csr, svd ) )
+  if ( cxx_find_begin_end_mbrs( base_csr, svd ) )
     return CXChildVisit_Break;
 
 skip:
@@ -254,15 +254,15 @@ skip:
 }
 
 /**
- * Helper function for cxx_find_begin_end_non_members() that looks for friend
+ * Helper function for cxx_find_begin_end_non_mbrs() that looks for friend
  * `begin(T [const]&)` and `end(T [const]&)` functions among a class's
  * children.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data The symbols_visitor_data to use.
- * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
- * found; `CXChildVisit_Recurse` for a friend declaration;
+ * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
+ * been found; `CXChildVisit_Recurse` for a friend declaration;
  * `CXChildVisit_Continue` otherwise.
  */
 static enum
@@ -306,11 +306,11 @@ CXChildVisitResult cxx_find_begin_end_friend_visitor( CXCursor cursor,
  * symbols_visitor_data::cxx_for_range "cxx_for_range" is updated.
  * @return Returns `true` only if both `begin` and `end` have been found.
  *
- * @sa cxx_find_begin_end_non_members()
+ * @sa cxx_find_begin_end_non_mbrs()
  */
 NODISCARD
-static bool cxx_find_begin_end_members( CXCursor cls_csr,
-                                        symbols_visitor_data *svd ) {
+static bool cxx_find_begin_end_mbrs( CXCursor cls_csr,
+                                     symbols_visitor_data *svd ) {
   tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_visitor, svd );
   if ( !svd_found_begin_end( svd ) )
     tidy_visitClassChildren( cls_csr, &cxx_find_begin_end_base_visitor, svd );
@@ -318,19 +318,18 @@ static bool cxx_find_begin_end_members( CXCursor cls_csr,
 }
 
 /**
- * Helper function for cxx_find_begin_end_non_members() that recurses into each
+ * Helper function for cxx_find_begin_end_non_mbrs() that recurses into each
  * base class since ADL considers the friends and namespaces of base classes.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data The symbols_visitor_data to use.
- * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have been
- * found; `CXChildVisit_Continue` otherwise.
+ * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
+ * been found; `CXChildVisit_Continue` otherwise.
  */
 static enum CXChildVisitResult
-cxx_find_begin_end_non_member_base_visitor( CXCursor cursor,
-                                            CXCursor parent_csr,
-                                            CXClientData data ) {
+cxx_find_begin_end_non_mbr_base_visitor( CXCursor cursor, CXCursor parent_csr,
+                                         CXClientData data ) {
   (void)parent_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
@@ -344,7 +343,7 @@ cxx_find_begin_end_non_member_base_visitor( CXCursor cursor,
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
-  if ( cxx_find_begin_end_non_members( base_csr, svd ) )
+  if ( cxx_find_begin_end_non_mbrs( base_csr, svd ) )
     return CXChildVisit_Break;
 
 skip:
@@ -385,11 +384,11 @@ skip:
  * symbols_visitor_data::cxx_for_range "cxx_for_range" is updated.
  * @return Returns `true` only if both `begin` and `end` have been found.
  *
- * @sa cxx_find_begin_end_members()
+ * @sa cxx_find_begin_end_mbrs()
  */
 NODISCARD
-static bool cxx_find_begin_end_non_members( CXCursor cls_csr,
-                                            symbols_visitor_data *svd ) {
+static bool cxx_find_begin_end_non_mbrs( CXCursor cls_csr,
+                                         symbols_visitor_data *svd ) {
   //
   // A friend function defined inside a class is found by ADL, but its lexical
   // parent is the class, not the enclosing namespace, so visiting the
@@ -411,15 +410,15 @@ static bool cxx_find_begin_end_non_members( CXCursor cls_csr,
   } // while
 
   tidy_visitClassChildren(
-    cls_csr, &cxx_find_begin_end_non_member_base_visitor, svd
+    cls_csr, &cxx_find_begin_end_non_mbr_base_visitor, svd
   );
   return svd_found_begin_end( svd );
 }
 
 /**
  * A helper function for cxx_find_begin_end_friend_visitor(),
- * cxx_find_begin_end_members(), and cxx_find_begin_end_non_members(), that
- * attempts to find `begin()` and `end()` functions used by a range-based `for`
+ * cxx_find_begin_end_mbrs(), and cxx_find_begin_end_non_mbrs(), that attempts
+ * to find `begin()` and `end()` functions used by a range-based `for`
  * statement.
  *
  * @param cursor The cursor being visited.
@@ -828,11 +827,11 @@ void cxx_dependent_ref_record( CXCursor overloaded_csr ) {
 }
 
 bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd ) {
-  if ( cxx_find_begin_end_members( cls_csr, svd ) )
+  if ( cxx_find_begin_end_mbrs( cls_csr, svd ) )
     return true;
   svd_reset_cxx_for_range( svd );
 
-  if ( cxx_find_begin_end_non_members( cls_csr, svd ) )
+  if ( cxx_find_begin_end_non_mbrs( cls_csr, svd ) )
     return true;
   svd_reset_cxx_for_range( svd );
 

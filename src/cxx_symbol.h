@@ -93,7 +93,7 @@ void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd );
  * @param dtor_csr The destructor's cursor.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_dtor_member_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd );
+void cxx_dtor_mbr_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd );
 
 /**
  * Adds a reference from a field to its initializer if it's a constructor.
@@ -118,18 +118,18 @@ enum CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
 
 /**
  * Adds references from the current symbol to the members named by a member
- * access whose base expression has a dependent type, e.g., `pool_->add( this )`
+ * access whose base expression has a dependent type, e.g., `pool_->add(this)`
  * inside a class template, which libclang can't resolve.
  *
- * @param member_csr The cursor of the member access.
+ * @param mbr_csr The cursor of the member access.
  * @param svd The symbols_visitor_data to use.  References are added from its
  * current symbol.
  */
-void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd );
+void cxx_mbr_add_ref( CXCursor mbr_csr, symbols_visitor_data *svd );
 
 /**
- * Adds a reference from \a member_sym for either a non-static member function
- * or field to the class's default constructor.
+ * Adds a reference from \a mbr_sym for either a non-static member function or
+ * field to the class's default constructor.
  *
  * @remarks
  * @parblock
@@ -160,12 +160,12 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd );
  * called.
  * @endparblock
  *
- * @param member_csr The cursor for the member.
- * @param member_sym The member symbol to add a reference from.
+ * @param mbr_csr The cursor for the member.
+ * @param mbr_sym The member symbol to add a reference from.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
-                                  symbols_visitor_data *svd );
+void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
+                               symbols_visitor_data *svd );
 
 /**
  * Adds references to the member operators of \a cls_csr named either \a name

@@ -65,9 +65,9 @@ static void cxx_dtor_add_ref( CXCursor, symbols_visitor_data* );
 
 static enum CXChildVisitResult
             cxx_field_dtor_add_ref_visitor( CXCursor, CXCursor, CXClientData ),
-            cxx_member_add_refs_by_name_visitor( CXCursor, CXCursor,
-                                                 CXClientData ),
-            cxx_member_by_name_base_visitor( CXCursor, CXCursor, CXClientData ),
+            cxx_mbr_add_refs_by_name_visitor( CXCursor, CXCursor,
+                                              CXClientData ),
+            cxx_mbr_by_name_base_visitor( CXCursor, CXCursor, CXClientData ),
             cxx_tmpl_ctors_visitor( CXCursor, CXCursor, CXClientData );
 
 NODISCARD
@@ -243,18 +243,18 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
  * @return Returns `true` only if at least one member having \a name was found.
  */
 PJL_DISCARD
-static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
-                                         symbols_visitor_data *svd ) {
+static bool cxx_mbr_add_refs_by_name( CXCursor cls_csr, char const *name,
+                                      symbols_visitor_data *svd ) {
   assert( name != NULL );
   assert( svd != NULL );
 
   if ( unlikely( tidy_Cursor_isInvalid( cls_csr ) || name[0] == '\0' ) )
     return false;                       // LCOV_EXCL_LINE
 
-  svd_cxx_member const prev_svd_cxx_member = svd->cxx_member;
-  svd->cxx_member = (svd_cxx_member){ .name = name };
+  svd_cxx_mbr const prev_svd_cxx_mbr = svd->cxx_mbr;
+  svd->cxx_mbr = (svd_cxx_mbr){ .name = name };
 
-  tidy_visitClassChildren( cls_csr, &cxx_member_add_refs_by_name_visitor, svd );
+  tidy_visitClassChildren( cls_csr, &cxx_mbr_add_refs_by_name_visitor, svd );
 
   //
   // If cls_csr is an implicit instantiation, libclang doesn't expose its
@@ -267,14 +267,14 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
   // implicit instantiation has the same location as its pattern; the others
   // don't.
   //
-  if ( !svd->cxx_member.found ) {
+  if ( !svd->cxx_mbr.found ) {
     CXCursor const tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
       CXSourceLocation const cls_sloc = clang_getCursorLocation( cls_csr );
       CXSourceLocation const tmpl_sloc = clang_getCursorLocation( tmpl_csr );
       if ( clang_equalLocations( cls_sloc, tmpl_sloc ) ) {
         tidy_visitClassChildren(
-          tmpl_csr, &cxx_member_add_refs_by_name_visitor, svd
+          tmpl_csr, &cxx_mbr_add_refs_by_name_visitor, svd
         );
       }
     }
@@ -284,17 +284,17 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
   // Per C++ name hiding, a member found in the class hides the same name in
   // its bases, so look in the bases only if nothing was found.
   //
-  if ( !svd->cxx_member.found )
-    tidy_visitClassChildren( cls_csr, &cxx_member_by_name_base_visitor, svd );
+  if ( !svd->cxx_mbr.found )
+    tidy_visitClassChildren( cls_csr, &cxx_mbr_by_name_base_visitor, svd );
 
-  bool const found = svd->cxx_member.found;
-  svd->cxx_member = prev_svd_cxx_member;
+  bool const found = svd->cxx_mbr.found;
+  svd->cxx_mbr = prev_svd_cxx_mbr;
   return found;
 }
 
 
 /**
- * Helper function for cxx_member_add_refs_by_name() that adds a reference to
+ * Helper function for cxx_mbr_add_refs_by_name() that adds a reference to
  * every data member, member function, member function template, or static
  * data member whose name matches.
  *
@@ -304,9 +304,9 @@ static bool cxx_member_add_refs_by_name( CXCursor cls_csr, char const *name,
  * @return Returns `CXChildVisit_Continue`.
  */
 static enum
-CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
-                                                        CXCursor parent_csr,
-                                                        CXClientData data ) {
+CXChildVisitResult cxx_mbr_add_refs_by_name_visitor( CXCursor cursor,
+                                                     CXCursor parent_csr,
+                                                     CXClientData data ) {
   (void)parent_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
@@ -317,9 +317,9 @@ CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
     case CXCursor_VarDecl:              // static data member
       assert( data != NULL );
       symbols_visitor_data *const svd = data;
-      if ( tidy_Cursor_isSpellingEqualTo( cursor, svd->cxx_member.name ) ) {
+      if ( tidy_Cursor_isSpellingEqualTo( cursor, svd->cxx_mbr.name ) ) {
         cursor_add_ref( cursor, svd );
-        svd->cxx_member.found = true;
+        svd->cxx_mbr.found = true;
       }
       break;
     default:
@@ -330,8 +330,8 @@ CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
 }
 
 /**
- * Helper function for cxx_member_add_refs_by_name() that recurses into each
- * base class.
+ * Helper function for cxx_mbr_add_refs_by_name() that recurses into each base
+ * class.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
@@ -339,9 +339,9 @@ CXChildVisitResult cxx_member_add_refs_by_name_visitor( CXCursor cursor,
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum
-CXChildVisitResult cxx_member_by_name_base_visitor( CXCursor cursor,
-                                                    CXCursor parent_csr,
-                                                    CXClientData data ) {
+CXChildVisitResult cxx_mbr_by_name_base_visitor( CXCursor cursor,
+                                                 CXCursor parent_csr,
+                                                 CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
@@ -356,11 +356,11 @@ CXChildVisitResult cxx_member_by_name_base_visitor( CXCursor cursor,
 
   //
   // Copy the name first since the recursive call replaces (then restores)
-  // svd->cxx_member.
+  // svd->cxx_mbr.
   //
-  char const *const name = svd->cxx_member.name;
-  if ( cxx_member_add_refs_by_name( base_csr, name, svd ) )
-    svd->cxx_member.found = true;
+  char const *const name = svd->cxx_mbr.name;
+  if ( cxx_mbr_add_refs_by_name( base_csr, name, svd ) )
+    svd->cxx_mbr.found = true;
 
 skip:
   return CXChildVisit_Continue;
@@ -765,7 +765,7 @@ void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd ) {
   cxx_type_template_args_dtor_add_ref( decl_type, svd );
 }
 
-void cxx_dtor_member_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd ) {
+void cxx_dtor_mbr_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -841,8 +841,8 @@ CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
   return CXChildVisit_Continue;
 }
 
-void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd ) {
-  CXCursor const base_csr = tidy_Cursor_getFirstExprChild( member_csr );
+void cxx_mbr_add_ref( CXCursor mbr_csr, symbols_visitor_data *svd ) {
+  CXCursor const base_csr = tidy_Cursor_getFirstExprChild( mbr_csr );
   if ( clang_Cursor_isNull( base_csr ) )
     return;                             // LCOV_EXCL_LINE
 
@@ -863,8 +863,8 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd ) {
   // "." or "->".  If there's neither (an implicit "this->"), it's the first
   // identifier.
   //
-  CXTranslationUnit const tu = clang_Cursor_getTranslationUnit( member_csr );
-  CXSourceRange const     range = tidy_getCursorExtent( member_csr );
+  CXTranslationUnit const tu = clang_Cursor_getTranslationUnit( mbr_csr );
+  CXSourceRange const     range = tidy_getCursorExtent( mbr_csr );
 
   CXToken *tokens;
   unsigned token_count;
@@ -905,7 +905,7 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd ) {
     if ( token_kind == CXToken_Identifier ) {
       CXString const    name_cxs = clang_getTokenSpelling( tu, *ptoken );
       char const *const name_cs = clang_getCString( name_cxs );
-      cxx_member_add_refs_by_name( cls_csr, name_cs, svd );
+      cxx_mbr_add_refs_by_name( cls_csr, name_cs, svd );
       clang_disposeString( name_cxs );
     }
     break;
@@ -914,15 +914,15 @@ void cxx_member_add_ref( CXCursor member_csr, symbols_visitor_data *svd ) {
   clang_disposeTokens( tu, tokens, token_count );
 }
 
-void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
-                                  symbols_visitor_data *svd ) {
-  assert( member_sym != NULL );
+void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
+                               symbols_visitor_data *svd ) {
+  assert( mbr_sym != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
-  enum CXCursorKind const kind = clang_getCursorKind( member_csr );
+  enum CXCursorKind const kind = clang_getCursorKind( mbr_csr );
   switch ( kind ) {
     case CXCursor_CXXMethod:
-      if ( clang_CXXMethod_isStatic( member_csr ) )
+      if ( clang_CXXMethod_isStatic( mbr_csr ) )
         return;
       break;
     case CXCursor_FieldDecl:
@@ -931,7 +931,7 @@ void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
       return;
   } // switch
 
-  CXCursor const        cls_csr = clang_getCursorSemanticParent( member_csr );
+  CXCursor const        cls_csr = clang_getCursorSemanticParent( mbr_csr );
   tidy_ConstructorInfo  ctor_info;
 
   if ( !tidy_Cursor_getConstructorInfo( cls_csr, &ctor_info ) )
@@ -943,7 +943,7 @@ void cxx_member_def_ctor_add_ref( CXCursor member_csr, tidy_symbol *member_sym,
 
   tidy_symbol *const def_ctor_sym = symbol_add( ctor_info.def_ctor_csr, svd );
   if ( def_ctor_sym != NULL )
-    symbol_add_ref( member_sym, def_ctor_sym, svd );
+    symbol_add_ref( mbr_sym, def_ctor_sym, svd );
 }
 
 bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,

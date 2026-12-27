@@ -1617,7 +1617,7 @@ static void visit_CXXMethod( CXCursor method_csr, symbols_visitor_data *svd ) {
 
   clang_disposeOverriddenCursors( overridden_csrs );
 
-  cxx_member_def_ctor_add_ref( method_csr, svd->curr_sym, svd );
+  cxx_mbr_def_ctor_add_ref( method_csr, svd->curr_sym, svd );
 
   enum CXCursorKind const kind = clang_getCursorKind( method_csr );
   switch ( kind ) {
@@ -1640,7 +1640,7 @@ static void visit_CXXMethod( CXCursor method_csr, symbols_visitor_data *svd ) {
       // A destructor implicitly calls its fields' and base classes'
       // destructors, but libclang's C API gives no reference for them.
       //
-      cxx_dtor_member_add_refs( method_csr, svd );
+      cxx_dtor_mbr_add_refs( method_csr, svd );
       break;
 
     default:
@@ -1857,7 +1857,7 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
     if ( is_cxx ) {
       enum CXCursorKind const kind = clang_getCursorKind( cursor );
       if ( kind == CXCursor_MemberRefExpr )
-        cxx_member_add_ref( cursor, svd );
+        cxx_mbr_add_ref( cursor, svd );
     }
     return;
   }
@@ -1874,7 +1874,7 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
   if ( ref_sym != NULL ) {
     symbol_add_ref( svd->curr_sym, ref_sym, svd );
     if ( is_cxx ) {
-      cxx_member_def_ctor_add_ref( ref_csr, ref_sym, svd );
+      cxx_mbr_def_ctor_add_ref( ref_csr, ref_sym, svd );
       cxx_fn_template_record( ref_csr, ref_sym );
     }
   }

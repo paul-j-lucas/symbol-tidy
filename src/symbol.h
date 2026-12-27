@@ -50,7 +50,7 @@
 typedef struct cxx_dtor_frame       cxx_dtor_frame;
 typedef struct svd_cxx_constructor  svd_cxx_constructor;
 typedef struct svd_cxx_for_range    svd_cxx_for_range;
-typedef struct svd_cxx_member       svd_cxx_member;
+typedef struct svd_cxx_mbr          svd_cxx_mbr;
 typedef struct svd_cxx_operator     svd_cxx_operator;
 typedef struct symbols_visitor_data symbols_visitor_data;
 typedef struct tidy_loc             tidy_loc;
@@ -500,12 +500,12 @@ struct symbols_visitor_data {
   } cxx_for_range;
 
   /**
-   * Additional data for cxx_member_add_refs_by_name().
+   * Additional data for cxx_mbr_add_refs_by_name().
    */
-  struct svd_cxx_member {
+  struct svd_cxx_mbr {
     char const *name;             ///< Member name to match.
     bool        found;            ///< Found at least one member?
-  } cxx_member;
+  } cxx_mbr;
 
   /**
    * The cursor of the out-of-line class template member being visited, if any.
