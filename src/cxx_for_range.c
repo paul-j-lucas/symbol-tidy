@@ -790,10 +790,10 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd ) {
   svd->curr_sym = prev_curr_sym;
 
   // Cursors are invalid once this translation unit is disposed of.
-  array_clear( &cxx_dep_for_ranges, /*free_fn=*/NULL );
   array_clear( &cxx_begin_end_fns, /*free_fn=*/NULL );
-  array_clear( &cxx_fn_tmpls, /*free_fn=*/NULL );
+  array_clear( &cxx_dep_for_ranges, /*free_fn=*/NULL );
   ht_table_clear( &cxx_dep_ref_names, /*free_fn=*/NULL );
+  array_clear( &cxx_fn_tmpls, /*free_fn=*/NULL );
 }
 
 void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
