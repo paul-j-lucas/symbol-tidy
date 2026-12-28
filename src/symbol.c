@@ -2203,17 +2203,13 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd ) {
     sym->is_defined = true;
 
   //
-  // Whether unneeded forward declarations of the symbol are ignored by name is
-  // likewise determined once here so it needn't be looked up on every visit.
-  // (Ignoring them for the source being visited is checked separately via
-  // svd->ignore_forward.)
+  // Whether unneeded forward or redundant declarations of the symbol are
+  // ignored by name is likewise determined once here so it needn't be looked
+  // up on every visit.  (Ignoring them for the source being visited is checked
+  // separately via svd->ignore_forward or svd->ignore_redundant.)
   //
   if ( cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD, sym->name, sym_path ) )
     sym->ignore_forward = true;
-
-  //
-  // TODO
-  //
   if ( cfg_symbol_is_ignored( TIDY_IGNORE_REDUNDANT, sym->name, sym_path ) )
     sym->ignore_redundant = true;
 
