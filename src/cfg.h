@@ -90,8 +90,8 @@ tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path );
 NODISCARD
 inline bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
                                    char const *path ) {
-  tidy_ignore const merged_ignore = cfg_symbol_get_ignored( sym_name, path );
-  return is_0n_bit_only_in_set( ignore, merged_ignore );
+  tidy_ignore const ignored = cfg_symbol_get_ignored( sym_name, path );
+  return is_0n_bit_only_in_set( ignore, ignored );
 }
 
 /**

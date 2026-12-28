@@ -1882,13 +1882,13 @@ bool cfg_path_is_ignored( char const *path ) {
 tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path ) {
   assert( sym_name != NULL || path != NULL );
 
-  tidy_ignore merged_ignore = opt_ignore;
+  tidy_ignore ignored = opt_ignore;
   if ( path != NULL ) {
     path = path_no_dot_slash( path );
     if ( cfg_path_is_ignored( path ) )
       return true;
     ignore_apply_found_spec(
-      &merged_ignore, /*sym_name=*/NULL, /*in_any_cxx_scope=*/false, path
+      &ignored, /*sym_name=*/NULL, /*in_any_cxx_scope=*/false, path
     );
   }
 
@@ -1908,16 +1908,16 @@ tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path ) {
     for ( unsigned i = 0; i < probe_path_count; ++i ) {
       if ( is_name_qualified ) {
         ignore_apply_found_spec(
-          &merged_ignore, unqual_name, /*in_any_cxx_scope=*/true, probe_path[i]
+          &ignored, unqual_name, /*in_any_cxx_scope=*/true, probe_path[i]
         );
       }
       ignore_apply_found_spec(
-        &merged_ignore, sym_name, /*in_any_cxx_scope=*/false, probe_path[i]
+        &ignored, sym_name, /*in_any_cxx_scope=*/false, probe_path[i]
       );
     } // for
   }
 
-  return merged_ignore;
+  return ignored;
 }
 
 bool cfg_symbol_is_root( char const *sym_name, char const *path ) {
