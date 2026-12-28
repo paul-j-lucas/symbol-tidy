@@ -2090,21 +2090,17 @@ void cursor_add_ref( CXCursor to_csr, symbols_visitor_data *svd ) {
 
 void svd_init( symbols_visitor_data *svd, tidy_source *source ) {
   assert( svd != NULL );
+  assert( source != NULL );
+
+  tidy_ignore const ignored =
+    cfg_symbol_get_ignored( /*sym_name=*/NULL, source->path );
 
   *svd = (symbols_visitor_data){
     .source = source,
-    .ignore_extern =
-      cfg_symbol_is_ignored( TIDY_IGNORE_EXTERN,
-                             /*sym_name=*/NULL, source->path ),
-    .ignore_forward =
-      cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD,
-                             /*sym_name=*/NULL, source->path ),
-    .ignore_redundant =
-      cfg_symbol_is_ignored( TIDY_IGNORE_REDUNDANT,
-                             /*sym_name=*/NULL, source->path ),
-    .ignore_undefined =
-      cfg_symbol_is_ignored( TIDY_IGNORE_UNDEFINED,
-                             /*sym_name=*/NULL, source->path ),
+    .ignore_extern    = (ignored & TIDY_IGNORE_EXTERN   ) != TIDY_IGNORE_NONE,
+    .ignore_forward   = (ignored & TIDY_IGNORE_FORWARD  ) != TIDY_IGNORE_NONE,
+    .ignore_redundant = (ignored & TIDY_IGNORE_REDUNDANT) != TIDY_IGNORE_NONE,
+    .ignore_undefined = (ignored & TIDY_IGNORE_UNDEFINED) != TIDY_IGNORE_NONE,
     .cxx_ctor = {
       .ctor_csr = clang_getNullCursor()
     },
