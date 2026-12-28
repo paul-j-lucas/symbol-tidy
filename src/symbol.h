@@ -51,7 +51,7 @@ typedef struct cxx_dtor_frame       cxx_dtor_frame;
 typedef struct svd_cxx_ctor         svd_cxx_ctor;
 typedef struct svd_cxx_for_range    svd_cxx_for_range;
 typedef struct svd_cxx_mbr          svd_cxx_mbr;
-typedef struct svd_cxx_operator     svd_cxx_operator;
+typedef struct svd_cxx_oper         svd_cxx_oper;
 typedef struct symbols_visitor_data symbols_visitor_data;
 typedef struct tidy_loc             tidy_loc;
 typedef struct tidy_source          tidy_source;
@@ -532,13 +532,13 @@ struct symbols_visitor_data {
   CXCursor cxx_ool_tmpl_mbr_csr;
 
   /**
-   * Additional data for cxx_operator_add_refs().
+   * Additional data for cxx_oper_add_refs().
    */
-  struct svd_cxx_operator {
+  struct svd_cxx_oper {
     char const *name;             ///< Operator name, e.g., `operator new`.
     char const *array_name;       ///< Operator name, e.g., `operator new[]`.
     bool        found;            ///< Found at least one operator?
-  } cxx_operator;
+  } cxx_oper;
 };
 
 ////////// extern functions ///////////////////////////////////////////////////

@@ -1669,7 +1669,7 @@ static void visit_CXXNewExpr( CXCursor new_csr, symbols_visitor_data *svd ) {
 
   CXCursor const cls_csr = clang_getTypeDeclaration( pointee_type );
   if ( tidy_Cursor_isClassDecl( cls_csr ) )
-    cxx_operator_add_refs( cls_csr, "operator new", "operator new[]", svd );
+    cxx_oper_add_refs( cls_csr, "operator new", "operator new[]", svd );
 }
 
 /**

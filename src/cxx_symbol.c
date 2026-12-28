@@ -367,7 +367,7 @@ skip:
 }
 
 /**
- * Helper function for cxx_operator_add_refs() that adds a reference to every
+ * Helper function for cxx_oper_add_refs() that adds a reference to every
  * member operator whose name matches.
  *
  * @param cursor The cursor being visited.
@@ -375,10 +375,9 @@ skip:
  * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
-static
-enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
-                                                       CXCursor parent_csr,
-                                                       CXClientData data ) {
+static enum CXChildVisitResult cxx_oper_add_refs_visitor( CXCursor cursor,
+                                                          CXCursor parent_csr,
+                                                          CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
@@ -388,11 +387,11 @@ enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
     case CXCursor_CXXMethod:
     case CXCursor_FunctionTemplate:;
       int const match = tidy_Cursor_isSpellingEqualToAny(
-        cursor, svd->cxx_operator.name, svd->cxx_operator.array_name
+        cursor, svd->cxx_oper.name, svd->cxx_oper.array_name
       );
       if ( match >= 0 ) {
         cursor_add_ref( cursor, svd );
-        svd->cxx_operator.found = true;
+        svd->cxx_oper.found = true;
       }
       break;
     default:
@@ -403,17 +402,16 @@ enum CXChildVisitResult cxx_operator_add_refs_visitor( CXCursor cursor,
 }
 
 /**
- * Helper function for cxx_operator_add_refs() that recurses into each
- * base class.
+ * Helper function for cxx_oper_add_refs() that recurses into each base class.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr Not used.
  * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
-static enum CXChildVisitResult cxx_operator_base_visitor( CXCursor cursor,
-                                                          CXCursor parent_csr,
-                                                          CXClientData data ) {
+static enum CXChildVisitResult cxx_oper_base_visitor( CXCursor cursor,
+                                                      CXCursor parent_csr,
+                                                      CXClientData data ) {
   (void)parent_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
@@ -428,12 +426,12 @@ static enum CXChildVisitResult cxx_operator_base_visitor( CXCursor cursor,
 
   //
   // Copy the names first since the recursive call replaces (then restores)
-  // svd->cxx_operator.
+  // svd->cxx_oper.
   //
-  char const *const name = svd->cxx_operator.name;
-  char const *const array_name = svd->cxx_operator.array_name;
-  if ( cxx_operator_add_refs( base_csr, name, array_name, svd ) )
-    svd->cxx_operator.found = true;
+  char const *const name = svd->cxx_oper.name;
+  char const *const array_name = svd->cxx_oper.array_name;
+  if ( cxx_oper_add_refs( base_csr, name, array_name, svd ) )
+    svd->cxx_oper.found = true;
 
 skip:
   return CXChildVisit_Continue;
@@ -740,9 +738,7 @@ enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
   if ( tidy_Cursor_isClassDecl( cls_csr ) ) {
     symbols_visitor_data *const svd = data;
     cxx_dtor_add_ref( cls_csr, svd );
-    cxx_operator_add_refs(
-      cls_csr, "operator delete", "operator delete[]", svd
-    );
+    cxx_oper_add_refs( cls_csr, "operator delete", "operator delete[]", svd );
     return CXChildVisit_Break;
   }
 
@@ -946,23 +942,22 @@ void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
     symbol_add_ref( mbr_sym, def_ctor_sym, svd );
 }
 
-bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,
-                            char const *array_name,
-                            symbols_visitor_data *svd ) {
+bool cxx_oper_add_refs( CXCursor cls_csr, char const *name,
+                        char const *array_name, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
-  svd_cxx_operator const prev_svd_cxx_operator = svd->cxx_operator;
-  svd->cxx_operator = (svd_cxx_operator){
+  svd_cxx_oper const prev_svd_cxx_oper = svd->cxx_oper;
+  svd->cxx_oper = (svd_cxx_oper){
     .name = name,
     .array_name = array_name
   };
 
-  tidy_visitClassChildren( cls_csr, &cxx_operator_add_refs_visitor, svd );
-  if ( !svd->cxx_operator.found )
-    tidy_visitClassChildren( cls_csr, &cxx_operator_base_visitor, svd );
+  tidy_visitClassChildren( cls_csr, &cxx_oper_add_refs_visitor, svd );
+  if ( !svd->cxx_oper.found )
+    tidy_visitClassChildren( cls_csr, &cxx_oper_base_visitor, svd );
 
-  bool const found = svd->cxx_operator.found;
-  svd->cxx_operator = prev_svd_cxx_operator;
+  bool const found = svd->cxx_oper.found;
+  svd->cxx_oper = prev_svd_cxx_oper;
   return found;
 }
 

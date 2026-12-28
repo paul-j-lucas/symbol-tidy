@@ -179,8 +179,8 @@ void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
  * @return Returns `true` only if at least one reference was added.
  */
 PJL_DISCARD
-bool cxx_operator_add_refs( CXCursor cls_csr, char const *name,
-                            char const *array_name, symbols_visitor_data *svd );
+bool cxx_oper_add_refs( CXCursor cls_csr, char const *name,
+                        char const *array_name, symbols_visitor_data *svd );
 
 /**
  * Recursively checks the template arguments of a variable's type and adds
