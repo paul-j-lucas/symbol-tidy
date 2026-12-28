@@ -849,7 +849,7 @@ void cxx_fn_tmpl_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
   cxx_fn_tmpl *last_ft = array_back( &cxx_fn_tmpls );
   if ( last_ft != NULL && last_ft->tmpl_sym == fn_tmpl_sym &&
        clang_equalCursors( last_ft->spec_csr, ref_csr ) ) {
-    return;                           // a call and its callee: same one
+    return;                             // a call and its callee: same one
   }
 
   last_ft = array_push_back( &cxx_fn_tmpls );
