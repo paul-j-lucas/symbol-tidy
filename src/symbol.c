@@ -1875,7 +1875,7 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
     symbol_add_ref( svd->curr_sym, ref_sym, svd );
     if ( is_cxx ) {
       cxx_mbr_def_ctor_add_ref( ref_csr, ref_sym, svd );
-      cxx_fn_template_add( ref_csr, ref_sym );
+      cxx_fn_tmpl_add( ref_csr, ref_sym );
     }
   }
 
@@ -2035,7 +2035,7 @@ static void visit_VarDecl( CXCursor var_decl_csr, symbols_visitor_data *svd ) {
   // add default constructor references for any template type arguments.
   //
   CXType const var_type = clang_getCursorType( var_decl_csr );
-  cxx_var_template_args_def_ctor_add_ref( var_type, svd );
+  cxx_var_tmpl_args_def_ctor_add_ref( var_type, svd );
 
   //
   // Add references to the variable's class's destructor and its base class

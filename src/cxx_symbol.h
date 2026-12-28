@@ -189,8 +189,8 @@ bool cxx_oper_add_refs( CXCursor cls_csr, char const *name,
  * @param type The type to check for template arguments.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_var_template_args_def_ctor_add_ref( CXType type,
-                                             symbols_visitor_data *svd );
+void cxx_var_tmpl_args_def_ctor_add_ref( CXType type,
+                                         symbols_visitor_data *svd );
 
 ///////////////////////////////////////////////////////////////////////////////
 

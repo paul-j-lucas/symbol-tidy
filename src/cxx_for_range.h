@@ -83,9 +83,9 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
  * However, libclang does expose each instantiation of a function template and
  * its parameters' types after substitution.  So if the range is a parameter of
  * a function template (e.g., `T &t` or `dep<T> &d`), then for every
- * instantiation recorded by cxx_fn_template_add(), the range's actual type is
- * the instantiated parameter's type, and the `begin()` and `end()` it calls
- * are found the same way as for any other range-based `for` statement.
+ * instantiation recorded by cxx_fn_tmpl_add(), the range's actual type is the
+ * instantiated parameter's type, and the `begin()` and `end()` it calls are
+ * found the same way as for any other range-based `for` statement.
  *
  * This is used only if every instantiation of the template can be seen: the
  * template must not also be named by a dependent call in another template (see
@@ -161,7 +161,7 @@ bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd );
  * @param tmpl_sym The symbol for \a ref_csr, which for a specialization is the
  * function template's symbol.
  */
-void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *tmpl_sym );
+void cxx_fn_tmpl_add( CXCursor ref_csr, tidy_symbol *tmpl_sym );
 
 /**
  * Initializes the data for dealing with range-based `for` statements.

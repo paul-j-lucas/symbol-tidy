@@ -73,8 +73,7 @@ static enum CXChildVisitResult
 NODISCARD
 static bool cxx_type_ctors_param( CXType, char const*, unsigned );
 
-static void cxx_type_template_args_dtor_add_ref( CXType,
-                                                 symbols_visitor_data* );
+static void cxx_type_tmpl_args_dtor_add_ref( CXType, symbols_visitor_data* );
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -159,9 +158,9 @@ static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visitor_data *svd ) {
   //     unique_ptr<Tree> has an explicit destructor, so cxx_dtor_add_ref()
   //     adds a reference to it and returns.
   //
-  //  3. Next, cxx_type_template_args_dtor_add_ref( unique_ptr<Tree> ) is
-  //     called by the visitor. Its argument is Tree, so it calls
-  //     cxx_dtor_add_ref( Tree ) again.
+  //  3. Next, cxx_type_tmpl_args_dtor_add_ref( unique_ptr<Tree> ) is called by
+  //     the visitor. Its argument is Tree, so it calls cxx_dtor_add_ref(Tree)
+  //     again.
   //
   //  4. Since Tree has no explicit destructor, the code walks top -> F1, finds
   //     clang_equalCursors( F1.cls_csr, Tree ) is true, and returns.  Without
@@ -222,7 +221,7 @@ CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
       cxx_dtor_add_ref( cls_csr, svd );
       CXType  type = clang_getCursorType( cursor );
               type = tidy_Type_getUnderlyingType( type );
-      cxx_type_template_args_dtor_add_ref( type, svd );
+      cxx_type_tmpl_args_dtor_add_ref( type, svd );
     }
   }
   return CXChildVisit_Continue;
@@ -462,8 +461,8 @@ skip:
  *    parameter), it's assumed that the template does construct its argument.
  *    This errs on the side of not reporting a false positive.
  *
- * This is used by cxx_var_template_args_def_ctor_add_ref() to decide whether
- * to add a reference to the default constructor of a class used as a template
+ * This is used by cxx_var_tmpl_args_def_ctor_add_ref() to decide whether to
+ * add a reference to the default constructor of a class used as a template
  * parameter.
  * @endparblock
  *
@@ -475,7 +474,7 @@ skip:
  * reporting a false positive), or if the template's own code shows evidence of
  * constructing its argument; `false` only if user code shows no evidence.
  *
- * @sa cxx_var_template_args_def_ctor_add_ref()
+ * @sa cxx_var_tmpl_args_def_ctor_add_ref()
  */
 NODISCARD
 static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
@@ -644,8 +643,8 @@ static bool cxx_type_ctors_param( CXType type, char const *find_param_name,
  * @param type The type to check.
  * @param svd The symbols_visitor_data to use.
  */
-static void cxx_type_template_args_dtor_add_ref( CXType type,
-                                                 symbols_visitor_data *svd ) {
+static void cxx_type_tmpl_args_dtor_add_ref( CXType type,
+                                             symbols_visitor_data *svd ) {
   int num_args = clang_Type_getNumTemplateArguments( type );
   if ( num_args <= 0 ) {
     type = clang_getCanonicalType( type );
@@ -663,7 +662,7 @@ static void cxx_type_template_args_dtor_add_ref( CXType type,
     if ( tidy_Cursor_isClassDecl( arg_cls_csr ) )
       cxx_dtor_add_ref( arg_cls_csr, svd );
 
-    cxx_type_template_args_dtor_add_ref( arg_type, svd );
+    cxx_type_tmpl_args_dtor_add_ref( arg_type, svd );
   } // for
 }
 
@@ -758,7 +757,7 @@ void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd ) {
 
   CXType  decl_type = clang_getCursorType( decl_csr );
           decl_type = tidy_Type_getUnderlyingType( decl_type );
-  cxx_type_template_args_dtor_add_ref( decl_type, svd );
+  cxx_type_tmpl_args_dtor_add_ref( decl_type, svd );
 }
 
 void cxx_dtor_mbr_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd ) {
@@ -961,8 +960,8 @@ bool cxx_oper_add_refs( CXCursor cls_csr, char const *name,
   return found;
 }
 
-void cxx_var_template_args_def_ctor_add_ref( CXType type,
-                                             symbols_visitor_data *svd ) {
+void cxx_var_tmpl_args_def_ctor_add_ref( CXType type,
+                                         symbols_visitor_data *svd ) {
   int num_args = clang_Type_getNumTemplateArguments( type );
   if ( num_args <= 0 ) {
     type = clang_getCanonicalType( type );
@@ -994,7 +993,7 @@ void cxx_var_template_args_def_ctor_add_ref( CXType type,
     // Visit nested template arguments (e.g., std::vector<std::vector<T>>)
     // recursively.
     //
-    cxx_var_template_args_def_ctor_add_ref( arg_type, svd );
+    cxx_var_tmpl_args_def_ctor_add_ref( arg_type, svd );
   } // for
 }
 

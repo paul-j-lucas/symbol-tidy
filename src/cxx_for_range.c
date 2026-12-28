@@ -62,7 +62,7 @@
 
 typedef struct cxx_begin_end_fn   cxx_begin_end_fn;
 typedef struct cxx_dep_for_range  cxx_dep_for_range;
-typedef struct cxx_fn_template    cxx_fn_template;
+typedef struct cxx_fn_tmpl        cxx_fn_tmpl;
 
 ////////// structs ////////////////////////////////////////////////////////////
 
@@ -89,7 +89,7 @@ struct cxx_dep_for_range {
 /**
  * An instantiation of a function template.
  */
-struct cxx_fn_template {
+struct cxx_fn_tmpl {
   tidy_symbol  *tmpl_sym;               ///< The function template's symbol.
   CXCursor      spec_csr;               ///< The specialization's cursor.
 };
@@ -143,7 +143,7 @@ static hash_table_t cxx_dep_ref_names;
  *
  * @remarks Cleared by cxx_dep_begin_end_resolve().
  */
-static array_t cxx_fn_templates = ARRAY_INIT( sizeof( cxx_fn_template ) );
+static array_t cxx_fn_tmpls = ARRAY_INIT( sizeof( cxx_fn_tmpl ) );
 
 ////////// inline functions ///////////////////////////////////////////////////
 
@@ -576,8 +576,8 @@ static bool cxx_for_range_add_instance_refs( cxx_dep_for_range const *fr,
 
   bool found = false;
 
-  for ( size_t i = 0; i < cxx_fn_templates.len; ++i ) {
-    cxx_fn_template const *const ft = array_at_nc( &cxx_fn_templates, i );
+  for ( size_t i = 0; i < cxx_fn_tmpls.len; ++i ) {
+    cxx_fn_tmpl const *const ft = array_at_nc( &cxx_fn_tmpls, i );
     if ( ft->tmpl_sym != fr->fn_tmpl_sym )
       continue;
 
@@ -607,7 +607,7 @@ static void cxx_for_range_cleanup( void ) {
   array_cleanup( &cxx_begin_end_fns, /*free_fn=*/NULL );
   array_cleanup( &cxx_dep_for_ranges, /*free_fn=*/NULL );
   ht_table_cleanup( &cxx_dep_ref_names, /*free_fn=*/NULL );
-  array_cleanup( &cxx_fn_templates, /*free_fn=*/NULL );
+  array_cleanup( &cxx_fn_tmpls, /*free_fn=*/NULL );
 }
 
 /**
@@ -792,7 +792,7 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd ) {
   // Cursors are invalid once this translation unit is disposed of.
   array_clear( &cxx_dep_for_ranges, /*free_fn=*/NULL );
   array_clear( &cxx_begin_end_fns, /*free_fn=*/NULL );
-  array_clear( &cxx_fn_templates, /*free_fn=*/NULL );
+  array_clear( &cxx_fn_tmpls, /*free_fn=*/NULL );
   ht_table_clear( &cxx_dep_ref_names, /*free_fn=*/NULL );
 }
 
@@ -837,7 +837,7 @@ bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd ) {
   return false;
 }
 
-void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
+void cxx_fn_tmpl_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
   assert( fn_tmpl_sym != NULL );
 
   enum CXCursorKind const kind = clang_getCursorKind( ref_csr );
@@ -846,14 +846,14 @@ void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
   if ( clang_Cursor_getNumTemplateArguments( ref_csr ) <= 0 )
     return;                             // not a template specialization
 
-  cxx_fn_template *last = array_back( &cxx_fn_templates );
-  if ( last != NULL && last->tmpl_sym == fn_tmpl_sym &&
-       clang_equalCursors( last->spec_csr, ref_csr ) ) {
+  cxx_fn_tmpl *last_ft = array_back( &cxx_fn_tmpls );
+  if ( last_ft != NULL && last_ft->tmpl_sym == fn_tmpl_sym &&
+       clang_equalCursors( last_ft->spec_csr, ref_csr ) ) {
     return;                           // a call and its callee: same one
   }
 
-  last = array_push_back( &cxx_fn_templates );
-  *last = (cxx_fn_template){ .tmpl_sym = fn_tmpl_sym, .spec_csr = ref_csr };
+  last_ft = array_push_back( &cxx_fn_tmpls );
+  *last_ft = (cxx_fn_tmpl){ .tmpl_sym = fn_tmpl_sym, .spec_csr = ref_csr };
 }
 
 void cxx_for_range_init( void ) {
