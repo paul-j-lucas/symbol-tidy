@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/cxx_range_for.c
+**      src/cxx_for_range.c
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -26,7 +26,7 @@
 
 // local
 #include "pjl_config.h"
-#include "cxx_range_for.h"
+#include "cxx_for_range.h"
 #include "array.h"
 #include "clang_util.h"
 #include "cxx_adl.h"
@@ -61,7 +61,7 @@
 ////////// typedefs ///////////////////////////////////////////////////////////
 
 typedef struct cxx_begin_end_fn   cxx_begin_end_fn;
-typedef struct cxx_dep_range_for  cxx_dep_range_for;
+typedef struct cxx_dep_for_range  cxx_dep_for_range;
 typedef struct cxx_fn_template    cxx_fn_template;
 
 ////////// structs ////////////////////////////////////////////////////////////
@@ -78,7 +78,7 @@ struct cxx_begin_end_fn {
 /**
  * A range-based `for` statement whose range's type is dependent.
  */
-struct cxx_dep_range_for {
+struct cxx_dep_for_range {
   tidy_symbol  *from_sym;               ///< Symbol containing the statement.
   tidy_symbol  *fn_tmpl_sym;            ///< Function template of the range.
   int           param_idx;              ///< Index of the range's parameter.
@@ -124,7 +124,7 @@ static array_t cxx_begin_end_fns = ARRAY_INIT( sizeof( cxx_begin_end_fn ) );
  *
  * @remarks Cleared by cxx_dependent_begin_end_resolve().
  */
-static array_t cxx_dep_range_fors = ARRAY_INIT( sizeof( cxx_dep_range_for ) );
+static array_t cxx_dep_for_ranges = ARRAY_INIT( sizeof( cxx_dep_for_range ) );
 
 /**
  * The (unqualified) names of everything referenced by a dependent call in the
@@ -133,7 +133,7 @@ static array_t cxx_dep_range_fors = ARRAY_INIT( sizeof( cxx_dep_range_for ) );
  *
  * @remarks Such a call is resolved only when the calling template is
  * instantiated, so it isn't an instantiation that can be seen.  Initialized by
- * cxx_range_for_init() and cleared by cxx_dependent_begin_end_resolve().
+ * cxx_for_range_init() and cleared by cxx_dependent_begin_end_resolve().
  */
 static hash_table_t cxx_dep_ref_names;
 
@@ -526,6 +526,152 @@ static bool cxx_fn_tmpl_instances_visible( tidy_symbol const *fn_tmpl_sym ) {
 }
 
 /**
+ * Adds references from the current symbol to the `begin()` and `end()`
+ * functions called by a range-based `for` statement on an object of \a type.
+ *
+ * @param type The type of the range, e.g., of an instantiated parameter.
+ * @param svd The symbols_visitor_data to use.
+ */
+static void cxx_for_range_add_refs( CXType type, symbols_visitor_data *svd ) {
+  CXType range_type = clang_getCanonicalType( type );
+  range_type = clang_getNonReferenceType( range_type );
+  bool const is_range_const = clang_isConstQualifiedType( range_type );
+
+  CXCursor cls_csr = clang_getTypeDeclaration( range_type );
+  if ( !tidy_Cursor_isClassDecl( cls_csr ) )
+    return;                             // not a class, e.g., an array
+  cls_csr = clang_getCanonicalCursor( cls_csr );
+
+  svd_cxx_for_range const prev_svd_cxx_for_range = svd->cxx_for_range;
+  svd->cxx_for_range = (svd_cxx_for_range){
+    .cls_csr = cls_csr,
+    .begin_csr = clang_getNullCursor(),
+    .end_csr = clang_getNullCursor(),
+    .is_const = is_range_const
+  };
+
+  if ( cxx_find_begin_end( cls_csr, svd ) ) {
+    cursor_add_ref( svd->cxx_for_range.begin_csr, svd );
+    cursor_add_ref( svd->cxx_for_range.end_csr, svd );
+  }
+
+  svd->cxx_for_range = prev_svd_cxx_for_range;
+}
+
+/**
+ * Adds references for a dependent range-based `for` statement from every
+ * instantiation of its function template that was seen.
+ *
+ * @param fr The range-based `for` statement.  Its \ref
+ * cxx_dep_for_range::fn_tmpl_sym "fn_tmpl_sym" must not be NULL.
+ * @param svd The symbols_visitor_data to use.
+ * @return Returns `true` only if there was at least one instantiation and the
+ * range's type was resolved for all of them.
+ */
+NODISCARD
+static bool cxx_for_range_add_instance_refs( cxx_dep_for_range const *fr,
+                                             symbols_visitor_data *svd ) {
+  assert( fr != NULL );
+  assert( fr->fn_tmpl_sym != NULL );
+
+  bool found = false;
+
+  for ( size_t i = 0; i < cxx_fn_templates.len; ++i ) {
+    cxx_fn_template const *const ft = array_at_nc( &cxx_fn_templates, i );
+    if ( ft->tmpl_sym != fr->fn_tmpl_sym )
+      continue;
+
+    CXCursor const param_csr = clang_Cursor_getArgument(
+      ft->spec_csr, STATIC_CAST( unsigned, fr->param_idx )
+    );
+    if ( tidy_Cursor_isInvalid( param_csr ) )
+      return false;                     // e.g., a parameter pack
+
+    found = true;
+    CXType const param_type = clang_getCursorType( param_csr );
+    cxx_for_range_add_refs( param_type, svd );
+  } // for
+
+  return found;
+}
+
+/**
+ * Cleans-up all the data for range-based `for` statements.
+ */
+static void cxx_for_range_cleanup( void ) {
+  // LCOV_EXCL_START
+  if ( IS_VERBOSE( STATISTICS ) && cxx_dep_ref_names.size > 0 )
+    verbose_print_statistics( &stats_print );
+  // LCOV_EXCL_STOP
+
+  array_cleanup( &cxx_begin_end_fns, /*free_fn=*/NULL );
+  array_cleanup( &cxx_dep_for_ranges, /*free_fn=*/NULL );
+  ht_table_cleanup( &cxx_dep_ref_names, /*free_fn=*/NULL );
+  array_cleanup( &cxx_fn_templates, /*free_fn=*/NULL );
+}
+
+/**
+ * Gets whether \a range_expr_csr is just a reference to a parameter of a
+ * function template; if so, gets the function template and the parameter's
+ * index.
+ *
+ * @param range_expr_csr The range expression of a range-based `for` statement.
+ * @param svd The symbols_visitor_data to use.
+ * @param rv_tmpl_sym If the function returns `true`, receives the function
+ * template's symbol.
+ * @param rv_param_idx If the function returns `true`, receives the parameter's
+ * zero-based index.
+ * @return Returns `true` only if \a range_expr_csr is such a reference.
+ */
+NODISCARD
+static bool cxx_for_range_param_get( CXCursor range_expr_csr,
+                                     symbols_visitor_data *svd,
+                                     tidy_symbol **rv_tmpl_sym,
+                                     int *rv_param_idx ) {
+  enum CXCursorKind kind;
+
+  // See through implicit conversions.
+  for (;;) {
+    kind = clang_getCursorKind( range_expr_csr );
+    if ( kind != CXCursor_UnexposedExpr )
+      break;
+    CXCursor const child_csr = tidy_Cursor_getFirstExprChild( range_expr_csr );
+    if ( unlikely( clang_Cursor_isNull( child_csr ) ) )
+      return false;                     // LCOV_EXCL_LINE
+    range_expr_csr = child_csr;
+  } // for
+
+  kind = clang_getCursorKind( range_expr_csr );
+  if ( kind != CXCursor_DeclRefExpr )
+    return false;
+
+  CXCursor const param_csr = clang_getCursorReferenced( range_expr_csr );
+  kind = clang_getCursorKind( param_csr );
+  if ( kind != CXCursor_ParmDecl )
+    return false;
+
+  CXCursor const fn_csr = clang_getCursorSemanticParent( param_csr );
+  kind = clang_getCursorKind( fn_csr );
+  if ( kind != CXCursor_FunctionTemplate )
+    return false;
+
+  int const param_idx = tidy_Cursor_getFunctionParamIndex( fn_csr, param_csr );
+  if ( unlikely( param_idx == -1 ) )
+    return false;                       // LCOV_EXCL_LINE
+
+  tidy_symbol *const fn_tmpl_sym = symbol_add( fn_csr, svd );
+  if ( fn_tmpl_sym == NULL )
+    return false;
+
+  assert( rv_tmpl_sym != NULL );
+  assert( rv_param_idx != NULL );
+
+  *rv_tmpl_sym = fn_tmpl_sym;
+  *rv_param_idx = param_idx;
+  return true;
+}
+
+/**
  * Checks whether \a cursor has the signature of a `begin()` or `end()`
  * function called by a range-based `for` statement: either a member function
  * taking no arguments, or a non-member function taking one reference to a
@@ -575,152 +721,6 @@ static bool cxx_is_begin_end_signature( CXCursor cursor, bool is_const,
   } // switch
 }
 
-/**
- * Adds references from the current symbol to the `begin()` and `end()`
- * functions called by a range-based `for` statement on an object of \a type.
- *
- * @param type The type of the range, e.g., of an instantiated parameter.
- * @param svd The symbols_visitor_data to use.
- */
-static void cxx_range_for_add_refs( CXType type, symbols_visitor_data *svd ) {
-  CXType range_type = clang_getCanonicalType( type );
-  range_type = clang_getNonReferenceType( range_type );
-  bool const is_range_const = clang_isConstQualifiedType( range_type );
-
-  CXCursor cls_csr = clang_getTypeDeclaration( range_type );
-  if ( !tidy_Cursor_isClassDecl( cls_csr ) )
-    return;                             // not a class, e.g., an array
-  cls_csr = clang_getCanonicalCursor( cls_csr );
-
-  svd_cxx_for_range const prev_svd_cxx_for_range = svd->cxx_for_range;
-  svd->cxx_for_range = (svd_cxx_for_range){
-    .cls_csr = cls_csr,
-    .begin_csr = clang_getNullCursor(),
-    .end_csr = clang_getNullCursor(),
-    .is_const = is_range_const
-  };
-
-  if ( cxx_find_begin_end( cls_csr, svd ) ) {
-    cursor_add_ref( svd->cxx_for_range.begin_csr, svd );
-    cursor_add_ref( svd->cxx_for_range.end_csr, svd );
-  }
-
-  svd->cxx_for_range = prev_svd_cxx_for_range;
-}
-
-/**
- * Adds references for a dependent range-based `for` statement from every
- * instantiation of its function template that was seen.
- *
- * @param rf The range-based `for` statement.  Its \ref
- * cxx_dep_range_for::fn_tmpl_sym "fn_tmpl_sym" must not be NULL.
- * @param svd The symbols_visitor_data to use.
- * @return Returns `true` only if there was at least one instantiation and the
- * range's type was resolved for all of them.
- */
-NODISCARD
-static bool cxx_range_for_add_instance_refs( cxx_dep_range_for const *rf,
-                                             symbols_visitor_data *svd ) {
-  assert( rf != NULL );
-  assert( rf->fn_tmpl_sym != NULL );
-
-  bool found = false;
-
-  for ( size_t i = 0; i < cxx_fn_templates.len; ++i ) {
-    cxx_fn_template const *const ft = array_at_nc( &cxx_fn_templates, i );
-    if ( ft->tmpl_sym != rf->fn_tmpl_sym )
-      continue;
-
-    CXCursor const param_csr = clang_Cursor_getArgument(
-      ft->spec_csr, STATIC_CAST( unsigned, rf->param_idx )
-    );
-    if ( tidy_Cursor_isInvalid( param_csr ) )
-      return false;                     // e.g., a parameter pack
-
-    found = true;
-    CXType const param_type = clang_getCursorType( param_csr );
-    cxx_range_for_add_refs( param_type, svd );
-  } // for
-
-  return found;
-}
-
-/**
- * Cleans-up all the data for range-based `for` statements.
- */
-static void cxx_range_for_cleanup( void ) {
-  // LCOV_EXCL_START
-  if ( IS_VERBOSE( STATISTICS ) && cxx_dep_ref_names.size > 0 )
-    verbose_print_statistics( &stats_print );
-  // LCOV_EXCL_STOP
-
-  array_cleanup( &cxx_begin_end_fns, /*free_fn=*/NULL );
-  array_cleanup( &cxx_dep_range_fors, /*free_fn=*/NULL );
-  ht_table_cleanup( &cxx_dep_ref_names, /*free_fn=*/NULL );
-  array_cleanup( &cxx_fn_templates, /*free_fn=*/NULL );
-}
-
-/**
- * Gets whether \a range_expr_csr is just a reference to a parameter of a
- * function template; if so, gets the function template and the parameter's
- * index.
- *
- * @param range_expr_csr The range expression of a range-based `for` statement.
- * @param svd The symbols_visitor_data to use.
- * @param rv_tmpl_sym If the function returns `true`, receives the function
- * template's symbol.
- * @param rv_param_idx If the function returns `true`, receives the parameter's
- * zero-based index.
- * @return Returns `true` only if \a range_expr_csr is such a reference.
- */
-NODISCARD
-static bool cxx_range_for_param_get( CXCursor range_expr_csr,
-                                     symbols_visitor_data *svd,
-                                     tidy_symbol **rv_tmpl_sym,
-                                     int *rv_param_idx ) {
-  enum CXCursorKind kind;
-
-  // See through implicit conversions.
-  for (;;) {
-    kind = clang_getCursorKind( range_expr_csr );
-    if ( kind != CXCursor_UnexposedExpr )
-      break;
-    CXCursor const child_csr = tidy_Cursor_getFirstExprChild( range_expr_csr );
-    if ( unlikely( clang_Cursor_isNull( child_csr ) ) )
-      return false;                     // LCOV_EXCL_LINE
-    range_expr_csr = child_csr;
-  } // for
-
-  kind = clang_getCursorKind( range_expr_csr );
-  if ( kind != CXCursor_DeclRefExpr )
-    return false;
-
-  CXCursor const param_csr = clang_getCursorReferenced( range_expr_csr );
-  kind = clang_getCursorKind( param_csr );
-  if ( kind != CXCursor_ParmDecl )
-    return false;
-
-  CXCursor const fn_csr = clang_getCursorSemanticParent( param_csr );
-  kind = clang_getCursorKind( fn_csr );
-  if ( kind != CXCursor_FunctionTemplate )
-    return false;
-
-  int const param_idx = tidy_Cursor_getFunctionParamIndex( fn_csr, param_csr );
-  if ( unlikely( param_idx == -1 ) )
-    return false;                       // LCOV_EXCL_LINE
-
-  tidy_symbol *const fn_tmpl_sym = symbol_add( fn_csr, svd );
-  if ( fn_tmpl_sym == NULL )
-    return false;
-
-  assert( rv_tmpl_sym != NULL );
-  assert( rv_param_idx != NULL );
-
-  *rv_tmpl_sym = fn_tmpl_sym;
-  *rv_param_idx = param_idx;
-  return true;
-}
-
 // LCOV_EXCL_START
 /**
  * Prints statistics if requested.
@@ -760,18 +760,18 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
 
   tidy_symbol *const prev_curr_sym = svd->curr_sym;
 
-  for ( size_t i = 0; i < cxx_dep_range_fors.len; ++i ) {
-    cxx_dep_range_for const *const rf = array_at_nc( &cxx_dep_range_fors, i );
-    svd->curr_sym = rf->from_sym;
+  for ( size_t i = 0; i < cxx_dep_for_ranges.len; ++i ) {
+    cxx_dep_for_range const *const fr = array_at_nc( &cxx_dep_for_ranges, i );
+    svd->curr_sym = fr->from_sym;
 
     //
     // If the range is a parameter of a function template whose every
     // instantiation was seen, the instantiated parameter types are the actual
     // range types, so look up only the begin() and end() that they have.
     //
-    if ( rf->fn_tmpl_sym != NULL &&
-         cxx_fn_tmpl_instances_visible( rf->fn_tmpl_sym ) &&
-         cxx_range_for_add_instance_refs( rf, svd ) ) {
+    if ( fr->fn_tmpl_sym != NULL &&
+         cxx_fn_tmpl_instances_visible( fr->fn_tmpl_sym ) &&
+         cxx_for_range_add_instance_refs( fr, svd ) ) {
       continue;
     }
 
@@ -782,7 +782,7 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
     //
     for ( size_t j = 0; j < cxx_begin_end_fns.len; ++j ) {
       cxx_begin_end_fn const *const fn = array_at_nc( &cxx_begin_end_fns, j );
-      if ( rf->maybe_const || fn->is_const == rf->is_const )
+      if ( fr->maybe_const || fn->is_const == fr->is_const )
         cursor_add_ref( fn->fn_csr, svd );
     } // for
   } // for
@@ -790,28 +790,28 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
   svd->curr_sym = prev_curr_sym;
 
   // Cursors are invalid once this translation unit is disposed of.
-  array_clear( &cxx_dep_range_fors, /*free_fn=*/NULL );
+  array_clear( &cxx_dep_for_ranges, /*free_fn=*/NULL );
   array_clear( &cxx_begin_end_fns, /*free_fn=*/NULL );
   array_clear( &cxx_fn_templates, /*free_fn=*/NULL );
   ht_table_clear( &cxx_dep_ref_names, /*free_fn=*/NULL );
 }
 
-void cxx_dependent_range_for_add( CXCursor range_expr, bool is_const,
+void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
                                   bool maybe_const,
                                   symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
-  cxx_dep_range_for *const rf = array_push_back( &cxx_dep_range_fors );
-  *rf = (cxx_dep_range_for){
+  cxx_dep_for_range *const fr = array_push_back( &cxx_dep_for_ranges );
+  *fr = (cxx_dep_for_range){
     .from_sym = svd->curr_sym,
     .param_idx = -1,
     .is_const = is_const,
     .maybe_const = maybe_const
   };
-  if ( !cxx_range_for_param_get( range_expr, svd, &rf->fn_tmpl_sym,
-                                 &rf->param_idx ) ) {
-    rf->fn_tmpl_sym = NULL;
+  if ( !cxx_for_range_param_get( range_expr, svd, &fr->fn_tmpl_sym,
+                                 &fr->param_idx ) ) {
+    fr->fn_tmpl_sym = NULL;
   }
 }
 
@@ -857,14 +857,14 @@ void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
   *last = (cxx_fn_template){ .tmpl_sym = fn_tmpl_sym, .spec_csr = ref_csr };
 }
 
-void cxx_range_for_init( void ) {
+void cxx_for_range_init( void ) {
   ASSERT_RUN_ONCE();
   ht_table_init(
     &cxx_dep_ref_names, HT_DINT, 2.0, 256,
     POINTER_CAST( ht_cmp_fn_t, &strcmp ),
     POINTER_CAST( ht_hash_fn_t, &fnv1a_str )
   );
-  ATEXIT( &cxx_range_for_cleanup );
+  ATEXIT( &cxx_for_range_cleanup );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -32,7 +32,7 @@
 #include "color.h"
 #include "cursor_util.h"
 #include "cxx_adl.h"
-#include "cxx_range_for.h"
+#include "cxx_for_range.h"
 #include "cxx_symbol.h"
 #include "fnv1a.h"
 #include "fwd_dec.h"
@@ -1504,7 +1504,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     // range's class is a template argument that can't be seen here.
     //
     if ( range_type.kind == CXType_Unexposed ) {
-      cxx_dependent_range_for_add(
+      cxx_dependent_for_range_add(
         range_expr, is_range_const, /*maybe_const=*/!is_range_const, svd
       );
     }
@@ -1538,7 +1538,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     enum CXCursorKind const cls_kind = clang_getCursorKind( cls_csr );
     if ( cls_kind == CXCursor_ClassTemplate ||
          cls_kind == CXCursor_ClassTemplatePartialSpecialization ) {
-      cxx_dependent_range_for_add(
+      cxx_dependent_for_range_add(
         range_expr, is_range_const, /*maybe_const=*/false, svd
       );
     }
@@ -2354,7 +2354,7 @@ void symbols_init( void ) {
     POINTER_CAST( ht_hash_fn_t, &fnv1a_str_ptr )
   );
   cxx_adl_init();
-  cxx_range_for_init();
+  cxx_for_range_init();
   fwd_decs_init();
   red_decs_init();
   ATEXIT( &symbols_cleanup );

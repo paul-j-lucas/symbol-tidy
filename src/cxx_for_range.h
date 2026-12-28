@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/cxx_range_for.h
+**      src/cxx_for_range.h
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef cxx_range_for_h
-#define cxx_range_for_h
+#ifndef cxx_for_range_h
+#define cxx_for_range_h
 
 /**
  * @file
@@ -70,7 +70,7 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
 
 /**
  * Adds references from every range-based `for` statement recorded by
- * cxx_dependent_range_for_add() to the `begin()` and `end()` functions that it
+ * cxx_dependent_for_range_add() to the `begin()` and `end()` functions that it
  * calls, then forgets everything recorded for the translation unit.
  *
  * @remarks
@@ -124,7 +124,7 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd );
  * e.g., if its type is a bare template parameter.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_dependent_range_for_add( CXCursor range_expr, bool is_const,
+void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
                                   bool maybe_const,
                                   symbols_visitor_data *svd );
 
@@ -169,11 +169,11 @@ void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *tmpl_sym );
  *
  * @note This function must be called exactly once.
  */
-void cxx_range_for_init( void );
+void cxx_for_range_init( void );
 
 ///////////////////////////////////////////////////////////////////////////////
 
 /** @} */
 
-#endif /* cxx_range_for_h */
+#endif /* cxx_for_range_h */
 /* vim:set et sw=2 ts=2: */

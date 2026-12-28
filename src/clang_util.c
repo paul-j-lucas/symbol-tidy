@@ -388,8 +388,8 @@ static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
 }
 
 /**
- * Helper function for cxx_range_for_param_get() that finds the zero-based
- * index of a parameter among a function template's parameters.
+ * Helper function for tidy_Cursor_getFunctionParamIndex() that finds the zero-
+ * based index of a parameter among a function template's parameters.
  *
  * @param cursor The cursor being visited.
  * @param parent_csr The parent cursor of \a cursor.
