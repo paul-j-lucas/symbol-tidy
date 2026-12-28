@@ -29,6 +29,7 @@
 
 // local
 #include "pjl_config.h"
+#include "bit_util.h"
 #include "options.h"
 
 /// @cond DOXYGEN_IGNORE
@@ -87,8 +88,11 @@ tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path );
  * @sa cfg_symbol_get_ignored()
  */
 NODISCARD
-bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
-                            char const *path );
+inline bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
+                                   char const *path ) {
+  tidy_ignore const merged_ignore = cfg_symbol_get_ignored( sym_name, path );
+  return is_0n_bit_only_in_set( ignore, merged_ignore );
+}
 
 /**
  * Gets whether \a sym_name is a root symbol.

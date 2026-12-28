@@ -1920,12 +1920,6 @@ tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path ) {
   return merged_ignore;
 }
 
-bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
-                            char const *path ) {
-  tidy_ignore const merged_ignore = cfg_symbol_get_ignored( sym_name, path );
-  return is_0n_bit_only_in_set( ignore, merged_ignore );
-}
-
 bool cfg_symbol_is_root( char const *sym_name, char const *path ) {
   assert( sym_name != NULL );
   assert( path != NULL );
@@ -1957,5 +1951,12 @@ bool cfg_symbol_is_root( char const *sym_name, char const *path ) {
 ///////////////////////////////////////////////////////////////////////////////
 
 /** @} */
+
+/// @cond DOXYGEN_IGNORE
+
+extern inline bool cfg_symbol_is_ignored( tidy_ignore, char const*,
+                                          char const* );
+
+/// @endcond
 
 /* vim:set et sw=2 ts=2: */
