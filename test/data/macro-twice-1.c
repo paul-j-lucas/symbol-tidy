@@ -4,9 +4,9 @@
 
 #define DEFINE_INT(NAME)  int NAME = 0
 
-#include "macro-twice.h"
+#include "macro-twice-1.h"
 #define DEFINE_VAR
-#include "macro-twice.h"
+#include "macro-twice-1.h"
 
 int main( void ) {
   return x;

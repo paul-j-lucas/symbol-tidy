@@ -1,7 +1,7 @@
-EXPECTED_EXIT=0
+EXPECTED_EXIT=1
 
 test_tidy $TIDY_TEST_OPTIONS \
   $TIDY_TEST_CONFIG \
-  macro-twice.c
+  macro-twice-2.c
 
 # vim:set syntax=bash et sw=2 ts=2:
