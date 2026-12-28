@@ -30,7 +30,7 @@
 #include "cfg.h"
 #include "clang_util.h"
 #include "color.h"
-#include "cursor_util.h"
+#include "cursor.h"
 #include "cxx_adl.h"
 #include "cxx_for_range.h"
 #include "cxx_symbol.h"

@@ -23,7 +23,7 @@
 
 /**
  * @file
- * Declares functions for dealing with macros.
+ * Declares functions for macros.
  */
 
 // local
@@ -40,7 +40,7 @@
 
 /**
  * @defgroup tidy-macro-group Macros
- * Functions for dealing with macros.
+ * Functions for macros.
  * @{
  */
 

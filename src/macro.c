@@ -20,7 +20,7 @@
 
 /**
  * @file
- * Defines functions for dealing with macros.
+ * Defines functions for macros.
  */
 
 // local

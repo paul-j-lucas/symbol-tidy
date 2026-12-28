@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/cursor_util.h
+**      src/cursor.h
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -18,12 +18,12 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef tidy_cursor_util_h
-#define tidy_cursor_util_h
+#ifndef tidy_cursor_h
+#define tidy_cursor_h
 
 /**
  * @file
- * Declares utility functions for libclang cursors.
+ * Declares functions for libclang cursors.
  */
 
 // local
@@ -41,7 +41,8 @@
 /// @endcond
 
 /**
- * @defgroup tidy-cursor-util-group Cursor Utilities
+ * @defgroup tidy-cursor-group Cursors.
+ * Functions for libclang cursors.
  * @{
  */
 
@@ -126,5 +127,5 @@ bool cursor_is_maybe_int_link( CXCursor sym_csr );
 
 /** @} */
 
-#endif /* tidy_cursor_util_h */
+#endif /* tidy_cursor_h */
 /* vim:set et sw=2 ts=2: */

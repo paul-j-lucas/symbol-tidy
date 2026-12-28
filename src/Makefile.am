@@ -65,7 +65,7 @@ symbol_tidy_SOURCES =	array.c array.h \
 			cli_options.c cli_options.h \
 			cli_util.c cli_util.h \
 			color.c color.h \
-			cursor_util.c cursor_util.h \
+			cursor.c cursor.h \
 			cxx_adl.c cxx_adl.h \
 			cxx_for_range.c cxx_for_range.h \
 			cxx_symbol.c cxx_symbol.h \

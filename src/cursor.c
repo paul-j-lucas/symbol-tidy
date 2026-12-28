@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/cursor_util.c
+**      src/cursor.c
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -20,12 +20,12 @@
 
 /**
  * @file
- * Defines utility functions for libclang cursors.
+ * Defines functions for libclang cursors.
  */
 
 // local
 #include "pjl_config.h"
-#include "cursor_util.h"
+#include "cursor.h"
 #include "cfg.h"
 #include "clang_util.h"
 #include "options.h"
@@ -46,7 +46,7 @@
 /// @endcond
 
 /**
- * @addtogroup tidy-cursor-util-group
+ * @addtogroup tidy-cursor-group
  * @{
  */
 
