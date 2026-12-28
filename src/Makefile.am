@@ -130,7 +130,7 @@ util_test_SOURCES = 	$(BASE_TEST_SOURCES) \
 itidy:
 	@include-tidy $(ITIDY_FLAGS) $(TIDY_CFLAGS) *.[ch]
 
-stidy: symbol-tidy
+stidy: symbol-tidy clean-coverage-local
 	@symbol-tidy $(STIDY_FLAGS) $(TIDY_CFLAGS) *.c
 
 clean-coverage-local:
