@@ -2182,7 +2182,6 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd ) {
 
   if ( svd->source->lang == CXLanguage_CPlusPlus ) {
     sym->cxx_prototype = tidy_Cursor_getScopedDisplayName( sym_csr );
-
     //
     // A pure virtual function is never defined by design, so treat its
     // declaration as its definition.  (Deleted and defaulted functions are
