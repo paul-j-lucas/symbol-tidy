@@ -1504,7 +1504,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     // range's class is a template argument that can't be seen here.
     //
     if ( range_type.kind == CXType_Unexposed ) {
-      cxx_dependent_range_for_record(
+      cxx_dependent_range_for_add(
         range_expr, is_range_const, /*maybe_const=*/!is_range_const, svd
       );
     }
@@ -1538,7 +1538,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     enum CXCursorKind const cls_kind = clang_getCursorKind( cls_csr );
     if ( cls_kind == CXCursor_ClassTemplate ||
          cls_kind == CXCursor_ClassTemplatePartialSpecialization ) {
-      cxx_dependent_range_for_record(
+      cxx_dependent_range_for_add(
         range_expr, is_range_const, /*maybe_const=*/false, svd
       );
     }
@@ -1574,7 +1574,7 @@ static void visit_CXXDeleteExpr( CXCursor delete_csr,
 static void visit_CXXMethod( CXCursor method_csr, symbols_visitor_data *svd ) {
   assert( svd != NULL );
 
-  cxx_begin_end_fn_record( method_csr );
+  cxx_begin_end_fn_add( method_csr );
 
   CXCursor *overridden_csrs;
   unsigned  overridden_csrs_count;
@@ -1765,7 +1765,7 @@ static void visit_FunctionDecl( CXCursor fn_csr, symbols_visitor_data *svd ) {
   if ( svd->source->lang != CXLanguage_CPlusPlus || svd->curr_sym == NULL )
     return;
 
-  cxx_begin_end_fn_record( fn_csr );
+  cxx_begin_end_fn_add( fn_csr );
 
   CXType const fn_type = clang_getCursorType( fn_csr );
   int const num_params = clang_getNumArgTypes( fn_type );
@@ -1875,7 +1875,7 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
     symbol_add_ref( svd->curr_sym, ref_sym, svd );
     if ( is_cxx ) {
       cxx_mbr_def_ctor_add_ref( ref_csr, ref_sym, svd );
-      cxx_fn_template_record( ref_csr, ref_sym );
+      cxx_fn_template_add( ref_csr, ref_sym );
     }
   }
 
@@ -1909,7 +1909,7 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
-  cxx_dependent_ref_record( overloaded_csr );
+  cxx_dependent_ref_add( overloaded_csr );
 
   unsigned const num_decls = clang_getNumOverloadedDecls( overloaded_csr );
   for ( unsigned i = 0; i < num_decls; ++i ) {

@@ -739,7 +739,7 @@ static void stats_print( verbose_stat_ctx *vsc ) {
 
 ////////// extern functions ///////////////////////////////////////////////////
 
-void cxx_begin_end_fn_record( CXCursor fn_csr ) {
+void cxx_begin_end_fn_add( CXCursor fn_csr ) {
   if ( tidy_Cursor_isSpellingEqualToAny( fn_csr, "begin", "end" ) == -1 )
     return;
 
@@ -796,9 +796,9 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
   ht_table_clear( &cxx_dep_ref_names, /*free_fn=*/NULL );
 }
 
-void cxx_dependent_range_for_record( CXCursor range_expr, bool is_const,
-                                     bool maybe_const,
-                                     symbols_visitor_data *svd ) {
+void cxx_dependent_range_for_add( CXCursor range_expr, bool is_const,
+                                  bool maybe_const,
+                                  symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -815,7 +815,7 @@ void cxx_dependent_range_for_record( CXCursor range_expr, bool is_const,
   }
 }
 
-void cxx_dependent_ref_record( CXCursor overloaded_csr ) {
+void cxx_dependent_ref_add( CXCursor overloaded_csr ) {
   CXString const    name_cxs = clang_getCursorSpelling( overloaded_csr );
   char const *const name = clang_getCString( name_cxs );
   if ( !null_or_empty( name ) ) {
@@ -838,7 +838,7 @@ bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd ) {
   return false;
 }
 
-void cxx_fn_template_record( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
+void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *fn_tmpl_sym ) {
   assert( fn_tmpl_sym != NULL );
 
   enum CXCursorKind const kind = clang_getCursorKind( ref_csr );

@@ -66,12 +66,12 @@
  *
  * @param fn_csr The cursor of a function or member function.
  */
-void cxx_begin_end_fn_record( CXCursor fn_csr );
+void cxx_begin_end_fn_add( CXCursor fn_csr );
 
 /**
  * Adds references from every range-based `for` statement recorded by
- * cxx_dependent_range_for_record() to the `begin()` and `end()` functions that
- * it calls, then forgets everything recorded for the translation unit.
+ * cxx_dependent_range_for_add() to the `begin()` and `end()` functions that it
+ * calls, then forgets everything recorded for the translation unit.
  *
  * @remarks
  * @parblock
@@ -83,16 +83,16 @@ void cxx_begin_end_fn_record( CXCursor fn_csr );
  * However, libclang does expose each instantiation of a function template and
  * its parameters' types after substitution.  So if the range is a parameter of
  * a function template (e.g., `T &t` or `dep<T> &d`), then for every
- * instantiation recorded by cxx_fn_template_record(), the range's actual type
- * is the instantiated parameter's type, and the `begin()` and `end()` it calls
+ * instantiation recorded by cxx_fn_template_add(), the range's actual type is
+ * the instantiated parameter's type, and the `begin()` and `end()` it calls
  * are found the same way as for any other range-based `for` statement.
  *
  * This is used only if every instantiation of the template can be seen: the
- * template must not also be named by a dependent call in another template
- * (see cxx_dependent_ref_record()), nor by ADL from a standard header.
- * Otherwise, or if the range isn't a parameter, every `begin()` and `end()`
- * recorded by cxx_begin_end_fn_record() having the same constness is
- * referenced, since the range's type can't be determined.
+ * template must not also be named by a dependent call in another template (see
+ * cxx_dependent_ref_add()), nor by ADL from a standard header.  Otherwise, or
+ * if the range isn't a parameter, every `begin()` and `end()` recorded by
+ * cxx_begin_end_fn_add() having the same constness is referenced, since the
+ * range's type can't be determined.
  *
  * Instantiation-time lookup finds members of the argument's class and non-
  * members by ADL _as of the point of instantiation_, so functions declared
@@ -124,9 +124,9 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd );
  * e.g., if its type is a bare template parameter.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_dependent_range_for_record( CXCursor range_expr, bool is_const,
-                                     bool maybe_const,
-                                     symbols_visitor_data *svd );
+void cxx_dependent_range_for_add( CXCursor range_expr, bool is_const,
+                                  bool maybe_const,
+                                  symbols_visitor_data *svd );
 
 /**
  * Records that a dependent call to \a overloaded_csr's name was seen, i.e., a
@@ -139,7 +139,7 @@ void cxx_dependent_range_for_record( CXCursor range_expr, bool is_const,
  *
  * @param overloaded_csr The cursor of a `CXCursor_OverloadedDeclRef`.
  */
-void cxx_dependent_ref_record( CXCursor overloaded_csr );
+void cxx_dependent_ref_add( CXCursor overloaded_csr );
 
 /**
  * Attempts to find both the `begin()` and `end()` functions called by a C++
@@ -162,7 +162,7 @@ bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd );
  * @param tmpl_sym The symbol for \a ref_csr, which for a specialization is the
  * function template's symbol.
  */
-void cxx_fn_template_record( CXCursor ref_csr, tidy_symbol *tmpl_sym );
+void cxx_fn_template_add( CXCursor ref_csr, tidy_symbol *tmpl_sym );
 
 /**
  * Initializes the data for dealing with range-based `for` statements.
