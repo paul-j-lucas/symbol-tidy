@@ -49,7 +49,7 @@
 /**
  * Records \a fn_csr if it is a `begin` or `end` function having the signature
  * of one that a range-based `for` statement could call, so that
- * cxx_dependent_begin_end_resolve() can later find it without walking the
+ * cxx_dep_begin_end_resolve() can later find it without walking the
  * translation unit again.
  *
  * @remarks
@@ -70,7 +70,7 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
 
 /**
  * Adds references from every range-based `for` statement recorded by
- * cxx_dependent_for_range_add() to the `begin()` and `end()` functions that it
+ * cxx_dep_for_range_add() to the `begin()` and `end()` functions that it
  * calls, then forgets everything recorded for the translation unit.
  *
  * @remarks
@@ -89,8 +89,8 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
  *
  * This is used only if every instantiation of the template can be seen: the
  * template must not also be named by a dependent call in another template (see
- * cxx_dependent_ref_add()), nor by ADL from a standard header.  Otherwise, or
- * if the range isn't a parameter, every `begin()` and `end()` recorded by
+ * cxx_dep_ref_add()), nor by ADL from a standard header.  Otherwise, or if the
+ * range isn't a parameter, every `begin()` and `end()` recorded by
  * cxx_begin_end_fn_add() having the same constness is referenced, since the
  * range's type can't be determined.
  *
@@ -107,12 +107,12 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
  *
  * @param svd The symbols_visitor_data of the translation unit just tidied.
  */
-void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd );
+void cxx_dep_begin_end_resolve( symbols_visitor_data *svd );
 
 /**
  * Records the range-based `for` statement currently being visited, whose
- * range's type is dependent, so that cxx_dependent_begin_end_resolve() can
- * later add references from the current symbol.
+ * range's type is dependent, so that cxx_dep_begin_end_resolve() can later add
+ * references from the current symbol.
  *
  * @remarks The references come from \a svd's current symbol.  If there is
  * none, they're file-scope references that make `begin()` and `end()` roots,
@@ -124,9 +124,8 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd );
  * e.g., if its type is a bare template parameter.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
-                                  bool maybe_const,
-                                  symbols_visitor_data *svd );
+void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
+                            bool maybe_const, symbols_visitor_data *svd );
 
 /**
  * Records that a dependent call to \a overloaded_csr's name was seen, i.e., a
@@ -134,12 +133,12 @@ void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
  * instantiated.
  *
  * @remarks If the name is that of a function template, not all of its
- * instantiations can then be seen, so cxx_dependent_begin_end_resolve() doesn't
+ * instantiations can then be seen, so cxx_dep_begin_end_resolve() doesn't
  * rely on the ones that can.
  *
  * @param overloaded_csr The cursor of a `CXCursor_OverloadedDeclRef`.
  */
-void cxx_dependent_ref_add( CXCursor overloaded_csr );
+void cxx_dep_ref_add( CXCursor overloaded_csr );
 
 /**
  * Attempts to find both the `begin()` and `end()` functions called by a C++
@@ -155,8 +154,8 @@ bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd );
 
 /**
  * Records \a ref_csr if it is a specialization of a function template, i.e.,
- * an instantiation, so that cxx_dependent_begin_end_resolve() can later find
- * the actual types of the function's parameters.
+ * an instantiation, so that cxx_dep_begin_end_resolve() can later find the
+ * actual types of the function's parameters.
  *
  * @param ref_csr The cursor of what was referenced.
  * @param tmpl_sym The symbol for \a ref_csr, which for a specialization is the

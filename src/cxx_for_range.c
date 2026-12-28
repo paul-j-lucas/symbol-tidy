@@ -114,7 +114,7 @@ static void stats_print( verbose_stat_ctx* );
  * statement could call.
  *
  * @remarks Cursors are valid only for the translation unit they came from, so
- * this is cleared by cxx_dependent_begin_end_resolve() at the end of each one.
+ * this is cleared by cxx_dep_begin_end_resolve() at the end of each one.
  */
 static array_t cxx_begin_end_fns = ARRAY_INIT( sizeof( cxx_begin_end_fn ) );
 
@@ -122,7 +122,7 @@ static array_t cxx_begin_end_fns = ARRAY_INIT( sizeof( cxx_begin_end_fn ) );
  * All range-based `for` statements seen so far in the translation unit being
  * tidied whose range's type is dependent.
  *
- * @remarks Cleared by cxx_dependent_begin_end_resolve().
+ * @remarks Cleared by cxx_dep_begin_end_resolve().
  */
 static array_t cxx_dep_for_ranges = ARRAY_INIT( sizeof( cxx_dep_for_range ) );
 
@@ -133,7 +133,7 @@ static array_t cxx_dep_for_ranges = ARRAY_INIT( sizeof( cxx_dep_for_range ) );
  *
  * @remarks Such a call is resolved only when the calling template is
  * instantiated, so it isn't an instantiation that can be seen.  Initialized by
- * cxx_for_range_init() and cleared by cxx_dependent_begin_end_resolve().
+ * cxx_for_range_init() and cleared by cxx_dep_begin_end_resolve().
  */
 static hash_table_t cxx_dep_ref_names;
 
@@ -141,7 +141,7 @@ static hash_table_t cxx_dep_ref_names;
  * All instantiations of function templates seen so far in the translation unit
  * being tidied.
  *
- * @remarks Cleared by cxx_dependent_begin_end_resolve().
+ * @remarks Cleared by cxx_dep_begin_end_resolve().
  */
 static array_t cxx_fn_templates = ARRAY_INIT( sizeof( cxx_fn_template ) );
 
@@ -754,7 +754,7 @@ void cxx_begin_end_fn_add( CXCursor fn_csr ) {
   } // for
 }
 
-void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
+void cxx_dep_begin_end_resolve( symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -796,9 +796,8 @@ void cxx_dependent_begin_end_resolve( symbols_visitor_data *svd ) {
   ht_table_clear( &cxx_dep_ref_names, /*free_fn=*/NULL );
 }
 
-void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
-                                  bool maybe_const,
-                                  symbols_visitor_data *svd ) {
+void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
+                            bool maybe_const, symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
@@ -815,7 +814,7 @@ void cxx_dependent_for_range_add( CXCursor range_expr, bool is_const,
   }
 }
 
-void cxx_dependent_ref_add( CXCursor overloaded_csr ) {
+void cxx_dep_ref_add( CXCursor overloaded_csr ) {
   CXString const    name_cxs = clang_getCursorSpelling( overloaded_csr );
   char const *const name = clang_getCString( name_cxs );
   if ( !null_or_empty( name ) ) {

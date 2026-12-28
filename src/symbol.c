@@ -1504,7 +1504,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     // range's class is a template argument that can't be seen here.
     //
     if ( range_type.kind == CXType_Unexposed ) {
-      cxx_dependent_for_range_add(
+      cxx_dep_for_range_add(
         range_expr, is_range_const, /*maybe_const=*/!is_range_const, svd
       );
     }
@@ -1538,7 +1538,7 @@ static void visit_CXXForRangeStmt( CXCursor range_stmt_csr,
     enum CXCursorKind const cls_kind = clang_getCursorKind( cls_csr );
     if ( cls_kind == CXCursor_ClassTemplate ||
          cls_kind == CXCursor_ClassTemplatePartialSpecialization ) {
-      cxx_dependent_for_range_add(
+      cxx_dep_for_range_add(
         range_expr, is_range_const, /*maybe_const=*/false, svd
       );
     }
@@ -1909,7 +1909,7 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
 
-  cxx_dependent_ref_add( overloaded_csr );
+  cxx_dep_ref_add( overloaded_csr );
 
   unsigned const num_decls = clang_getNumOverloadedDecls( overloaded_csr );
   for ( unsigned i = 0; i < num_decls; ++i ) {
@@ -2531,7 +2531,7 @@ void symbols_visit( symbols_visitor_data *svd ) {
   clang_visitChildren( cursor, &symbols_visitor, svd );
 
   if ( svd->source->lang == CXLanguage_CPlusPlus )
-    cxx_dependent_begin_end_resolve( svd );
+    cxx_dep_begin_end_resolve( svd );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
