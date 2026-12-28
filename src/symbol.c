@@ -2202,24 +2202,14 @@ tidy_symbol* symbol_add( CXCursor sym_csr, symbols_visitor_data *svd ) {
     sym->is_defined = true;
 
   //
-  // Whether unneeded forward or redundant declarations of the symbol are
-  // ignored by name is likewise determined once here so it needn't be looked
-  // up on every visit.  (Ignoring them for the source being visited is checked
-  // separately via svd->ignore_forward or svd->ignore_redundant.)
+  // Whether unneeded forward, redundant, or unused declarations of the symbol
+  // are ignored by name is determined once here so it needn't be looked up on
+  // every visit.
   //
-  if ( cfg_symbol_is_ignored( TIDY_IGNORE_FORWARD, sym->name, sym_path ) )
-    sym->ignore_forward = true;
-  if ( cfg_symbol_is_ignored( TIDY_IGNORE_REDUNDANT, sym->name, sym_path ) )
-    sym->ignore_redundant = true;
-
-  //
-  // Whether the symbol is exempt from being reported as unused depends on the
-  // file in which it's declared, not on the source being visited.  Since this
-  // is done only when the symbol is first added, the result doesn't depend on
-  // the order of sources either.
-  //
-  if ( cfg_symbol_is_ignored( TIDY_IGNORE_UNUSED, sym->name, sym_path ) )
-    sym->ignore_unused = true;
+  tidy_ignore const ignored = cfg_symbol_get_ignored( sym->name, sym_path );
+  sym->ignore_forward   = (ignored & TIDY_IGNORE_FORWARD)   != TIDY_IGNORE_NONE;
+  sym->ignore_redundant = (ignored & TIDY_IGNORE_REDUNDANT) != TIDY_IGNORE_NONE;
+  sym->ignore_unused    = (ignored & TIDY_IGNORE_UNUSED)    != TIDY_IGNORE_NONE;
 
   //
   // If the symbol's name is "main", we have to mark it as a root since nothing

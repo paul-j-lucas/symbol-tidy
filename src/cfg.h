@@ -64,6 +64,18 @@ NODISCARD
 bool cfg_path_is_ignored( char const *path );
 
 /**
+ * Gets what should be ignored for \a sym_name.
+ *
+ * @param sym_name The symbol name to check.
+ * @param path The path containing \a sym_name.
+ * @return Returns what should be ignored for \a sym_name.
+ *
+ * @sa cfg_symbol_is_ignored()
+ */
+NODISCARD
+tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path );
+
+/**
  * Gets whether \a sym_name should be ignored.
  *
  * @param ignore What \a sym_name should be ignored with respect to.
@@ -71,6 +83,8 @@ bool cfg_path_is_ignored( char const *path );
  * @param path The path containing \a sym_name.
  * @return Returns `true` only if \a sym_name should be ignored with respect to
  * \a ignore and \a path.
+ *
+ * @sa cfg_symbol_get_ignored()
  */
 NODISCARD
 bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,

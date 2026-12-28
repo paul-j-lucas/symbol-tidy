@@ -1879,8 +1879,7 @@ bool cfg_path_is_ignored( char const *path ) {
   return (spec->ignore_mask & spec->ignore) == TIDY_IGNORE_ALL;
 }
 
-bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
-                            char const *path ) {
+tidy_ignore cfg_symbol_get_ignored( char const *sym_name, char const *path ) {
   assert( sym_name != NULL || path != NULL );
 
   tidy_ignore merged_ignore = opt_ignore;
@@ -1918,6 +1917,12 @@ bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
     } // for
   }
 
+  return merged_ignore;
+}
+
+bool cfg_symbol_is_ignored( tidy_ignore ignore, char const *sym_name,
+                            char const *path ) {
+  tidy_ignore const merged_ignore = cfg_symbol_get_ignored( sym_name, path );
   return is_0n_bit_only_in_set( ignore, merged_ignore );
 }
 
