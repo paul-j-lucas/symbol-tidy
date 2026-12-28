@@ -1,5 +1,11 @@
 2026-12-27  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * cfg.c, cfg.h: Made cfg_symbol_is_ignored() inline.
+   * symbol.c: Using cfg_symbol_get_ignored() more.
+   * cfg.c, cfg.h, symbol.c: Added cfg_symbol_get_ignored().
+   * test/Makefile.am, macro-twice-2.c, macro-twice-2.h, macro-twice-2.out,
+     macro-twice-2.test: Another macro parameter test.
+   * macro-param.out, macro-param.test: Added verbose symbols for a macro test.
    * test/Makefile.am, macro-param.c, macro-param.out, macro-param.test: Unused
      macro parameter test.
    * man/man1/symbol-tidy.1, cfg.c, bad-semantics-1.toml,
