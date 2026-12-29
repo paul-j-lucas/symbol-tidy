@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/ext.h
+**      src/lang.h
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http
 */
 
-#ifndef tidy_ext_h
-#define tidy_ext_h
+#ifndef tidy_lang_h
+#define tidy_lang_h
 
 /**
  * @file
@@ -37,7 +37,7 @@
 #include <stdbool.h>
 
 /**
- * @defgroup tidy-ext-group Filename Extensions & Languages
+ * @defgroup tidy-lang-group Filename Extensions & Languages
  * Data structre and function for source filename extensions and languages.
  * @{
  */
@@ -68,5 +68,5 @@ bool lang_name_find( char const *name, enum CXLanguageKind *rv_lang );
 
 /** @} */
 
-#endif /* tidy_ext_h */
+#endif /* tidy_lang_h */
 /* vim:set et sw=2 ts=2: */

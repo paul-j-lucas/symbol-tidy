@@ -72,10 +72,10 @@ symbol_tidy_SOURCES =	array.c array.h \
 			cxx_for_range.c cxx_for_range.h \
 			cxx_symbol.c cxx_symbol.h \
 			cxx_util.c cxx_util.h \
-			ext.c ext.h \
 			fnv1a.c fnv1a.h \
 			fwd_dec.c fwd_dec.h \
 			hash_table.c hash_table.h \
+			lang.c lang.h \
 			macro.c macro.h \
 			options.c options.h \
 			path_util.c path_util.h \

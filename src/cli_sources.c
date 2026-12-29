@@ -29,7 +29,7 @@
 #include "array.h"
 #include "cli_util.h"
 #include "compiler.h"
-#include "ext.h"
+#include "lang.h"
 #include "path_util.h"
 #include "source.h"
 #include "str_util.h"

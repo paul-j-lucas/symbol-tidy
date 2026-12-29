@@ -1,6 +1,6 @@
 /*
 **      symbol-tidy -- Symbol tidier
-**      src/ext.c
+**      src/lang.c
 **
 **      Copyright (C) 2026  Paul J. Lucas
 **
@@ -26,7 +26,7 @@
 
 // local
 #include "pjl_config.h"                 /* must go first */
-#include "ext.h"
+#include "lang.h"
 #include "util.h"
 
 /// @cond DOXYGEN_IGNORE
@@ -44,7 +44,7 @@
 /// @endcond
 
 /**
- * @addtogroup tidy-ext-group
+ * @addtogroup tidy-lang-group
  * @{
  */
 

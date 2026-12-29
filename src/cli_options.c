@@ -30,7 +30,7 @@
 #include "array.h"
 #include "cli_util.h"
 #include "compiler.h"
-#include "ext.h"
+#include "lang.h"
 #include "options.h"
 #include "print.h"
 #include "source.h"
