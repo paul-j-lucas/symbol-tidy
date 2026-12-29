@@ -33,6 +33,9 @@
 // libclang
 #include <clang-c/Index.h>
 
+// standard
+#include <stdbool.h>
+
 /**
  * @defgroup tidy-ext-group Filename Extensions & Languages
  * Data structre and function for source filename extensions and languages.
@@ -50,6 +53,16 @@
  */
 NODISCARD
 enum CXLanguageKind lang_parse_ext( char const *ext );
+
+/**
+ * Gets the language corresponding to \a name.
+ *
+ * @param name The language name.  Must be one of `"c"`, `"c++"`, or `"none"`.
+ * @param rv_lang Receives the language corresponding to \a name.
+ * @return Returns `true` only if \a name is valid.
+ */
+NODISCARD
+bool lang_name_find( char const *name, enum CXLanguageKind *rv_lang );
 
 ///////////////////////////////////////////////////////////////////////////////
 
