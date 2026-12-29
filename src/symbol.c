@@ -842,14 +842,14 @@ static void symbol_cleanup( tidy_symbol *sym ) {
     FREE( sym->cxx_prototype );
     loc_cleanup( &sym->dec_tloc );
     loc_cleanup( &sym->def_tloc );
+    ht_table_cleanup( &sym->cxx_adl_usr_set, /*free_fn=*/NULL );
+    ht_table_cleanup( &sym->ref_sym_set, /*free_fn=*/NULL );
+
     loc_cleanup( &sym->ext_link.header_dec_tloc );
 
-    loc_cleanup( &sym->macro.spelling_tloc );
-    loc_cleanup( &sym->macro.name_tloc );
     FREE( sym->macro.name );
-
-    ht_table_cleanup( &sym->ref_sym_set, /*free_fn=*/NULL );
-    ht_table_cleanup( &sym->cxx_adl_usr_set, /*free_fn=*/NULL );
+    loc_cleanup( &sym->macro.name_tloc );
+    loc_cleanup( &sym->macro.spelling_tloc );
   }
 }
 
@@ -1009,7 +1009,7 @@ static bool symbol_is_unneeded_ext_link( tidy_symbol const *sym ) {
 
   // But this check must come after those.
   if ( sym->ext_link.ref_tsid == 0 )
-    return true;                       // used, but referenced indirectly
+    return true;                        // used, but referenced indirectly
 
   // And this check must come after the one above.
   if ( sym->ext_link.ref_tsid != sym->ext_link.def_tsid )
