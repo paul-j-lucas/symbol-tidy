@@ -873,6 +873,21 @@ static bool tidy_Cursor_isUnscopedEnumConstantDecl( CXCursor cursor ) {
 }
 
 /**
+ * Calls `clang_getCString()`, duplicates the result, and returns it.
+ *
+ * @param cxs The `CXString` to get and duplicate.  It is disposed of.
+ * @return Returns a copy of the C string for \a cxs or NULL if \a cxs is NULL
+ * or empty.
+ */
+NODISCARD
+static char* tidy_dupCString( CXString cxs ) {
+  char const *const cs = clang_getCString( cxs );
+  char *const rv_cs = null_or_empty( cs ) ? NULL : strdup_or_exit( cs );
+  clang_disposeString( cxs );
+  return rv_cs;
+}
+
+/**
  * Gets the cursor for the identifier given by \a token within \a scope_csr,
  * but only if \a token actually is an identifier.
  *
@@ -1563,13 +1578,6 @@ bool tidy_Cursor_redeclarationAffectsInline( CXCursor dec_csr,
   bool const canon_is_extern = canon_storage == CX_SC_Extern;
 
   return dec_is_inline != canon_is_inline || dec_is_extern != canon_is_extern;
-}
-
-char* tidy_dupCString( CXString cxs ) {
-  char const *const cs = clang_getCString( cxs );
-  char *const rv_cs = null_or_empty( cs ) ? NULL : strdup_or_exit( cs );
-  clang_disposeString( cxs );
-  return rv_cs;
 }
 
 char* tidy_dupCursorSpelling( CXCursor cursor ) {
