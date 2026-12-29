@@ -194,7 +194,7 @@ struct tidy_symbol {
     unsigned    def_tsid;               ///< Source of most recent definition.
     unsigned    ref_tsid;               ///< The one source that referenced it.
     bool        is_def_in_main_file;    ///< Defined in source's main file?
-    bool        is_maybe_internal;      ///< Could maybe be static?
+    bool        is_maybe_internal;      ///< Could maybe be `static`?
     bool        is_ref_from_other_file; ///< Referenced from other file?
   } ext_link;
 
