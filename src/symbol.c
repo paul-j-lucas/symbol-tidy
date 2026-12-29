@@ -89,6 +89,12 @@ struct symbol_stats {
 
 /**
  * A header included in a translation unit.
+ *
+ * @remarks \ref fuid and \ref lang together identify a header, whereas \ref
+ * tsid is the value stored for it: the source that saw it first.  A header
+ * found with a different \ref tsid than the current source's has already been
+ * visited, so it can be skipped.  Since \ref lang is part of the identity, a
+ * header is visited once per language.
  */
 struct tidy_header {
   CXFileUniqueID      fuid;             ///< The file's unique ID.
@@ -108,8 +114,8 @@ static bool symbol_ignores_forwards( tidy_symbol const*, CXCursor,
                                       symbols_visitor_data const* );
 
 static void symbol_print_name_quoted( tidy_symbol const*, FILE* );
-static void symbol_update_macro_name_loc( tidy_symbol*, CXFile,
-                                          symbols_visitor_data const* );
+static void symbol_update_macro_name_tloc( tidy_symbol*, CXFile,
+                                           symbols_visitor_data const* );
 
 static void visit_Constructor( CXCursor, symbols_visitor_data* );
 static void visit_CXXDeleteExpr( CXCursor, symbols_visitor_data* );
@@ -150,7 +156,7 @@ static symbol_stats stats;              ///< Additional statistics.
  */
 NODISCARD
 static inline bool symbol_is_def_in_macro( tidy_symbol const *sym ) {
-  return sym->macro.spelling_loc.line > 0;
+  return sym->macro.spelling_tloc.line > 0;
 }
 
 /**
@@ -473,7 +479,10 @@ static bool file_previously_seen( CXFile file, symbols_visitor_data *svd ) {
 /**
  * Compares two tidy_header objects.
  *
- * @note The \ref tidy_header::tsid "tsid" field is intentionally not compared.
+ * @note The \ref tidy_header::tsid "tsid" field is intentionally not compared:
+ * \ref tidy_header::fuid "fuid" and \ref tidy_header::lang "lang" identify a
+ * header, whereas \ref tidy_header::tsid "tsid" is the value stored for it,
+ * i.e., which source saw it first.
  *
  * @param i_hdr The first tidy_header.
  * @param j_hdr The second tidy_header.
@@ -490,7 +499,9 @@ static int header_cmp( tidy_header const *i_hdr, tidy_header const *j_hdr ) {
  * Calculates the hash of \a hdr.
  *
  * @note The \ref tidy_header::tsid "tsid" field is intentionally not part of
- * the hash.
+ * the hash: \ref tidy_header::fuid "fuid" and \ref tidy_header::lang "lang"
+ * identify a header, whereas \ref tidy_header::tsid "tsid" is the value stored
+ * for it, i.e., which source saw it first.
  *
  * @param hdr The tidy_header to calculate the hash for.
  * @return Returns said hash.
@@ -764,13 +775,13 @@ static void symbol_add_def( tidy_symbol *sym, CXSourceLocation sym_sloc,
   };
 
   if ( is_defined_in_macro ) {
-    loc_cleanup( &sym->macro.spelling_loc );
-    sym->macro.spelling_loc = (tidy_loc){
+    loc_cleanup( &sym->macro.spelling_tloc );
+    sym->macro.spelling_tloc = (tidy_loc){
       .path = macro_path,
       .line = def_line,
       .col  = def_col
     };
-    symbol_update_macro_name_loc( sym, ref_file, svd );
+    symbol_update_macro_name_tloc( sym, ref_file, svd );
   }
 
 skip:
@@ -835,8 +846,8 @@ static void symbol_cleanup( tidy_symbol *sym ) {
     loc_cleanup( &sym->def_tloc );
     loc_cleanup( &sym->ext_link.header_dec_tloc );
 
-    loc_cleanup( &sym->macro.spelling_loc );
-    loc_cleanup( &sym->macro.name_loc );
+    loc_cleanup( &sym->macro.spelling_tloc );
+    loc_cleanup( &sym->macro.name_tloc );
     FREE( sym->macro.name );
 
     ht_table_cleanup( &sym->ref_sym_set, /*free_fn=*/NULL );
@@ -1058,10 +1069,10 @@ static void symbol_print( tidy_symbol const *sym, size_t mbr_off ) {
   symbol_print_name_quoted( sym, stderr );
   if ( is_def_in_macro ) {
     EPUTS( " (defined at " );
-    loc_print( &sym->macro.spelling_loc );
-    if ( sym->macro.name_loc.line > 0 ) {
+    loc_print( &sym->macro.spelling_tloc );
+    if ( sym->macro.name_tloc.line > 0 ) {
       EPRINTF( " via macro \"%s\" at ", sym->macro.name );
-      loc_print( &sym->macro.name_loc );
+      loc_print( &sym->macro.name_tloc );
     }
     EPUTC( ')' );
   }
@@ -1107,20 +1118,20 @@ static void symbol_print_path( tidy_symbol const *sym, size_t mbr_off ) {
 }
 
 /**
- * Updates \a sym's \ref tidy_symbol::ts_macro::name_loc "macro.name_loc" to
+ * Updates \a sym's \ref tidy_symbol::ts_macro::name_tloc "macro.name_tloc" to
  * the location of the name of the macro whose expansion defined \a sym, i.e.,
  * the macro's name in its `#define`.
  *
  * @note If the macro in the same file as \a sym's definition, the \ref
- * tidy_loc::path "path" of \a sym's \ref tidy_symbol::ts_macro::name_loc
- * "macro.name_loc" is set to NULL.
+ * tidy_loc::path "path" of \a sym's \ref tidy_symbol::ts_macro::name_tloc
+ * "macro.name_tloc" is set to NULL.
  *
  * @param sym The tidy_symbol to update the macro defintion location of.
  * @param sym_file The file \a sym's expansion location is in.
  * @param svd The symbols_visitor_data to use.
  */
-static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
-                                          symbols_visitor_data const *svd ) {
+static void symbol_update_macro_name_tloc( tidy_symbol *sym, CXFile sym_file,
+                                           symbols_visitor_data const *svd ) {
   assert( sym != NULL );
   assert( svd != NULL );
 
@@ -1142,13 +1153,13 @@ static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
   if ( unlikely( tidy_Cursor_isInvalid( macro_def_csr ) ) )
     return;                             // LCOV_EXCL_LINE
 
-  CXSourceLocation const macro_name_loc =
+  CXSourceLocation const macro_name_tloc =
     clang_getCursorLocation( macro_def_csr );
 
   CXFile macro_def_file;
   unsigned macro_def_line, macro_def_col;
   clang_getSpellingLocation(
-    macro_name_loc, &macro_def_file, &macro_def_line, &macro_def_col,
+    macro_name_tloc, &macro_def_file, &macro_def_line, &macro_def_col,
     /*offset=*/NULL
   );
   if ( unlikely( macro_def_file == NULL ) )
@@ -1165,8 +1176,8 @@ static void symbol_update_macro_name_loc( tidy_symbol *sym, CXFile sym_file,
   if ( likely( macro_name != NULL ) ) {
     FREE( sym->macro.name );
     sym->macro.name = macro_name;
-    loc_cleanup( &sym->macro.name_loc );
-    sym->macro.name_loc = (tidy_loc){
+    loc_cleanup( &sym->macro.name_tloc );
+    sym->macro.name_tloc = (tidy_loc){
       .path = str_move( &macro_def_path ),
       .line = macro_def_line,
       .col  = macro_def_col

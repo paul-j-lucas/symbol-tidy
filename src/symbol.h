@@ -147,7 +147,7 @@ struct tidy_symbol {
    *
    * @sa symbol_add_def()
    * @sa ts_ext_link::header_dec_tloc
-   * @sa ts_macro::spelling_loc
+   * @sa ts_macro::spelling_tloc
    */
   tidy_loc      def_tloc;
 
@@ -203,7 +203,7 @@ struct tidy_symbol {
    *
    * @par Example
    * @parblock
-   * To see the difference between \ref spelling_loc and \ref def_tloc,
+   * To see the difference between \ref spelling_tloc and \ref def_tloc,
    * consider:
    *
    *      // foo.h
@@ -217,9 +217,9 @@ struct tidy_symbol {
    * Then for the symbol `bar`:
    *
    *  + \ref def_tloc = `"foo.c":4,1` (`DEF_FN` is invoked here)
-   *  + \ref spelling_loc = `4,9` (`bar` is written here)
+   *  + \ref spelling_tloc = `4,9` (`bar` is written here)
    *  + \ref name = `"DEF_FN"`
-   *  + \ref name_loc = `"foo.h":2,9` (`DEF_FN` is defined here)
+   *  + \ref name_tloc = `"foo.h":2,9` (`DEF_FN` is defined here)
    * @endparblock
    *
    * @par Example
@@ -237,9 +237,9 @@ struct tidy_symbol {
    * Then for the symbol `bar`:
    *
    *  + \ref def_tloc = `"foo.c":4,1` (`DEF_FN` is invoked here)
-   *  + \ref spelling_loc = `"foo.h":2,29` (`bar` is here)
+   *  + \ref spelling_tloc = `"foo.h":2,29` (`bar` is here)
    *  + \ref name = `"DEF_FN"`
-   *  + \ref name_loc = `"foo.h":2,9` (`DEF_FN` is defined here)
+   *  + \ref name_tloc = `"foo.h":2,9` (`DEF_FN` is defined here)
    * @endparblock
    */
   struct ts_macro {
@@ -254,7 +254,7 @@ struct tidy_symbol {
      * @note If its \ref tidy_loc::path "path" is NULL, it means the location
      * is in the same file as \ref def_tloc.
      */
-    tidy_loc    name_loc;
+    tidy_loc    name_tloc;
 
     /**
      * Where the symbol's name was written in the source.
@@ -262,7 +262,7 @@ struct tidy_symbol {
      * @note If its \ref tidy_loc::path "path" is NULL, it means the location
      * is in the same file as \ref def_tloc.
      */
-    tidy_loc    spelling_loc;
+    tidy_loc    spelling_tloc;
   } macro;
 
   /**
@@ -331,6 +331,26 @@ struct tidy_symbol {
   bool          ignore_unused;
 
   /**
+   * Is this symbol "dead"?
+   *
+   * @remarks
+   * @parblock
+   * A "dead" symbol is one that is excluded from being considered unused (even
+   * if it is unused).  A symbol becomes dead if any of the following are true:
+   *
+   *  1. Its \ref tidy_symbol::def_tloc "def_tloc"<tt>.</tt>\ref tidy_loc::path
+   *     "path" is NULL or its \ref tidy_symbol::def_tloc
+   *     "def_tloc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
+   *     for symbols in system headers).
+   *
+   *  2. It's within an unused scope.
+   * @endparblock
+   *
+   * @sa symbol_in_unused_scope()
+   */
+  bool          is_dead;
+
+  /**
    * Is this symbol defined somewhere (or doesn't need to be)?
    *
    * @remarks
@@ -354,6 +374,15 @@ struct tidy_symbol {
    * @endparblock
    */
   bool          is_defined;
+
+  /**
+   * Is this symbol a parameter of a function-like macro?
+   *
+   * @remarks Such a symbol is added only if the parameter is unused and its
+   * \ref parent_sym is the macro's symbol.  It's reported only if the macro
+   * itself isn't reported as unused.
+   */
+  bool          is_macro_param;
 
   /**
    * Is this a "root" symbol?
@@ -381,35 +410,6 @@ struct tidy_symbol {
    * @endparblock
    */
   bool          is_root;
-
-  /**
-   * Is this symbol "dead"?
-   *
-   * @remarks
-   * @parblock
-   * A "dead" symbol is one that is excluded from being considered unused (even
-   * if it is unused).  A symbol becomes dead if any of the following are true:
-   *
-   *  1. Its \ref tidy_symbol::def_tloc "def_tloc"<tt>.</tt>\ref tidy_loc::path
-   *     "path" is NULL or its \ref tidy_symbol::def_tloc
-   *     "def_tloc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
-   *     for symbols in system headers).
-   *
-   *  2. It's within an unused scope.
-   * @endparblock
-   *
-   * @sa symbol_in_unused_scope()
-   */
-  bool          is_dead;
-
-  /**
-   * Is this symbol a parameter of a function-like macro?
-   *
-   * @remarks Such a symbol is added only if the parameter is unused and its
-   * \ref parent_sym is the macro's symbol.  It's reported only if the macro
-   * itself isn't reported as unused.
-   */
-  bool          is_macro_param;
 
   /**
    * Is this symbol a scope?
