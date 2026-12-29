@@ -338,17 +338,18 @@ struct tidy_symbol {
    * A "dead" symbol is one that is excluded from being considered unused (even
    * if it is unused).  A symbol becomes dead if any of the following are true:
    *
-   *  1. Its \ref tidy_symbol::def_tloc "def_tloc"<tt>.</tt>\ref tidy_loc::path
-   *     "path" is NULL or its \ref tidy_symbol::def_tloc
-   *     "def_tloc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
-   *     for symbols in system headers).
+   *  + Its \ref tidy_symbol::def_tloc "def_tloc"<tt>.</tt>\ref tidy_loc::path
+   *    "path" is NULL (as it is if no definition was visited or it's in a file
+   *    that isn't a source file, e.g., a standard header).
    *
-   *  2. It has a `maybe_unused` attribute.
+   *  + It has a `maybe_unused` attribute.
    *
-   *  3. It's within an unused scope.
+   *  + It's a parameter of a function-like macro (\ref is_macro_param) that is
+   *    itself unused.  (The macro is reported instead.)
+   *
+   *  + It's within an unused scope (\ref is_scope).
+   *
    * @endparblock
-   *
-   * @sa symbol_in_unused_scope()
    */
   bool          is_dead;
 
