@@ -113,7 +113,7 @@ static hash_table_t red_dec_set;
 ////////// local functions ////////////////////////////////////////////////////
 
 /**
- * Cleans-up all forward declarations.
+ * Cleans-up all redundant declarations.
  */
 static void red_decs_cleanup( void ) {
   // LCOV_EXCL_START
@@ -179,7 +179,7 @@ static ht_hash_val_t red_dec_hash( red_dec const *rd ) {
 
 // LCOV_EXCL_START
 /**
- * Prints statistics for forward declarations.
+ * Prints statistics for redundant declarations.
  *
  * @param vsc The verbose_stat_ctx to use.
  */
