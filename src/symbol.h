@@ -244,14 +244,6 @@ struct tidy_symbol {
    */
   struct ts_macro {
     /**
-     * Where the symbol's name was written in the source.
-     *
-     * @note If its \ref tidy_loc::path "path" is NULL, it means the location
-     * is in the same file as \ref def_tloc.
-     */
-    tidy_loc    spelling_loc;
-
-    /**
      * The name of the macro that defined the symbol.
      */
     char const *name;
@@ -263,6 +255,14 @@ struct tidy_symbol {
      * is in the same file as \ref def_tloc.
      */
     tidy_loc    name_loc;
+
+    /**
+     * Where the symbol's name was written in the source.
+     *
+     * @note If its \ref tidy_loc::path "path" is NULL, it means the location
+     * is in the same file as \ref def_tloc.
+     */
+    tidy_loc    spelling_loc;
   } macro;
 
   /**
