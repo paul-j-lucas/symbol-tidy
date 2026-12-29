@@ -213,7 +213,7 @@ bool opt_verbose_parse( char const *verbose_format ) {
     } // switch
   } // for
 
-  opt_verbose = verbose;
+  opt_verbose |= verbose;
   return true;
 }
 
