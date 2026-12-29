@@ -62,19 +62,24 @@ struct ext_lang {
   enum CXLanguageKind   lang;           ///< Language for \ref ext.
 };
 
+////////// local constants ////////////////////////////////////////////////////
+
+/**
+ * Array of common C/C++ filename extensions.
+ */
+static ext_lang const EXT_MAP[] = {
+  { "c",   CXLanguage_C         },
+  { "c++", CXLanguage_CPlusPlus },
+  { "cc",  CXLanguage_CPlusPlus },
+  { "cp",  CXLanguage_CPlusPlus },
+  { "cpp", CXLanguage_CPlusPlus },
+  { "cxx", CXLanguage_CPlusPlus },
+};
+
 ////////// extern functions ///////////////////////////////////////////////////
 
 enum CXLanguageKind lang_from_ext( char const *ext ) {
   assert( ext != NULL );
-
-  static ext_lang const EXT_MAP[] = {
-    { "c",   CXLanguage_C         },
-    { "c++", CXLanguage_CPlusPlus },
-    { "cc",  CXLanguage_CPlusPlus },
-    { "cp",  CXLanguage_CPlusPlus },
-    { "cpp", CXLanguage_CPlusPlus },
-    { "cxx", CXLanguage_CPlusPlus },
-  };
 
   FOREACH_ARRAY_ELEMENT( ext_lang, map, EXT_MAP ) {
     if ( strcasecmp( ext, map->ext ) == 0 )
