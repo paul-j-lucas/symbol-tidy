@@ -64,7 +64,7 @@ struct ext_lang {
 
 ////////// extern functions ///////////////////////////////////////////////////
 
-enum CXLanguageKind lang_parse_ext( char const *ext ) {
+enum CXLanguageKind lang_from_ext( char const *ext ) {
   assert( ext != NULL );
 
   static ext_lang const EXT_MAP[] = {

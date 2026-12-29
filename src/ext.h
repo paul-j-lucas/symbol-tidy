@@ -52,7 +52,7 @@
  * `CXLanguage_Invalid` if not.
  */
 NODISCARD
-enum CXLanguageKind lang_parse_ext( char const *ext );
+enum CXLanguageKind lang_from_ext( char const *ext );
 
 /**
  * Gets the language corresponding to \a name.

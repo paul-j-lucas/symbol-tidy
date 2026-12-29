@@ -103,7 +103,7 @@ static bool is_source_arg( char const *arg, char const *prev_arg,
   char const *const ext = path_ext( arg );
   if ( ext == NULL )
     return false;
-  enum CXLanguageKind ext_lang = lang_parse_ext( ext );
+  enum CXLanguageKind ext_lang = lang_from_ext( ext );
   return ext_lang != CXLanguage_Invalid;
 }
 
@@ -126,7 +126,7 @@ static void source_add( char const *source_path, enum CXLanguageKind x_lang,
         "; use -x/--language\n", source_path
       );
     }
-    x_lang = lang_parse_ext( ext );
+    x_lang = lang_from_ext( ext );
     if ( x_lang == CXLanguage_Invalid ) {
       fatal_error( EX_USAGE,
         "\"%s\": can't deduce language from extension"
