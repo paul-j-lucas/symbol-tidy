@@ -168,7 +168,7 @@ int sources_from_argv( int argc, char const *argv[], array_t *rv_sources ) {
       lang_value = argv_get_long_value( argc, argv, "language", &i );
     if ( lang_value != NULL ) {
       MAYBE_UNUSED bool const is_lang_valid =
-        lang_name_find( lang_value, &x_lang );
+        lang_name_parse( lang_value, &x_lang );
       // Value of -x/--language was checked in move_tidy_args().
       assert( is_lang_valid );
       prev_arg = NULL;

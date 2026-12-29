@@ -62,7 +62,7 @@ enum CXLanguageKind lang_from_ext( char const *ext );
  * @return Returns `true` only if \a name is valid.
  */
 NODISCARD
-bool lang_name_find( char const *name, enum CXLanguageKind *rv_lang );
+bool lang_name_parse( char const *name, enum CXLanguageKind *rv_lang );
 
 ///////////////////////////////////////////////////////////////////////////////
 

@@ -84,7 +84,7 @@ enum CXLanguageKind lang_from_ext( char const *ext ) {
   return CXLanguage_Invalid;
 }
 
-bool lang_name_find( char const *name, enum CXLanguageKind *rv_lang ) {
+bool lang_name_parse( char const *name, enum CXLanguageKind *rv_lang ) {
   assert( name != NULL );
   assert( rv_lang != NULL );
 

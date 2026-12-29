@@ -328,7 +328,7 @@ static enum CXLanguageKind move_tidy_args( int *pargc, char const *argv[],
     if ( lang_value == NULL )
       lang_value = argv_get_long_value( argc, argv, "language", &i_copy );
     if ( lang_value != NULL ) {
-      if ( !lang_name_find( lang_value, &x_lang ) ) {
+      if ( !lang_name_parse( lang_value, &x_lang ) ) {
         fatal_error( EX_USAGE,
           "\"%s\": invalid value for -x/--language;"
           " must be one of \"c\", \"c++\", or \"none\"\n",
