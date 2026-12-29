@@ -2394,8 +2394,9 @@ unsigned symbols_mark_used( void ) {
          (sym->is_macro_param && symbol_is_unused( sym->parent_sym )) ) {
       sym->is_dead = true;
     }
-    else if ( symbol_is_unused( sym ) )
+    else if ( symbol_is_unused( sym ) ) {
       ++unused_count;
+    }
   } // for
 
   return unused_count;
