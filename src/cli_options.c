@@ -572,7 +572,7 @@ static int sources_from_argv( int argc, char const *argv[],
  * Blank lines are skipped.
  *
  * @param file_path The path of the text file containing paths of source files
- * to be tidied, one per line.
+ * to be tidied, one per line.  If `-`, standard input is read.
  * @param x_lang The language specified by the most recent `-x`/`--language`
  * option, if any.
  * @param rv_sources An array to receive the tidy_source files to be tidied.
@@ -609,10 +609,7 @@ static void sources_from_file( char const *file_path,
   } // while
 
   free( line );
-  bool const had_error = ferror( fin ) != 0;
-  if ( !is_stdin )
-    fclose( fin );
-  if ( had_error ) {
+  if ( ferror( fin ) != 0 ) {
     // LCOV_EXCL_START
     fatal_error( EX_IOERR,
       "\"%s\": %s\n", is_stdin ? "<stdin>" : file_path,
@@ -620,6 +617,8 @@ static void sources_from_file( char const *file_path,
     );
     // LCOV_EXCL_STOP
   }
+  if ( !is_stdin )
+    fclose( fin );
 }
 
 /**
