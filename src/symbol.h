@@ -343,7 +343,9 @@ struct tidy_symbol {
    *     "def_tloc"<tt>.</tt>\ref tidy_loc::line "line" is 0 (as they would be
    *     for symbols in system headers).
    *
-   *  2. It's within an unused scope.
+   *  2. It has a `maybe_unused` attribute.
+   *
+   *  3. It's within an unused scope.
    * @endparblock
    *
    * @sa symbol_in_unused_scope()
