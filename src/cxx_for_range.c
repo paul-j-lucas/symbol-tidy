@@ -160,12 +160,12 @@ static inline bool svd_found_begin_end( symbols_visitor_data const *svd ) {
 }
 
 /**
- * Helper function for cxx_find_begin_end() that resets the `begin` and `end`
+ * Helper function for cxx_find_begin_end() that clears the `begin` and `end`
  * cursors of \ref symbols_visitor_data::cxx_for_range "cxx_for_range".
  *
  * @param svd The symbols_visitor_data to use.
  */
-static inline void svd_reset_cxx_for_range( symbols_visitor_data *svd ) {
+static inline void svd_clear_cxx_for_range( symbols_visitor_data *svd ) {
   svd->cxx_for_range.begin_csr = clang_getNullCursor();
   svd->cxx_for_range.end_csr = svd->cxx_for_range.begin_csr;
 }
@@ -297,7 +297,7 @@ CXChildVisitResult cxx_find_begin_end_friend_visitor( CXCursor cursor,
  * Only functions whose constness matches that of the range being iterated over
  * are considered.
  * @par
- * Unlike cxx_find_begin_end(), this function does not reset `begin_csr` and
+ * Unlike cxx_find_begin_end(), this function does not clear `begin_csr` and
  * `end_csr` on failure so that it can recurse into base classes without
  * discarding what was found in a derived class.
  *
@@ -375,7 +375,7 @@ skip:
  * parameter is \a cls_csr or a more-derived base is preferred.
  * @endparblock
  *
- * @note Unlike cxx_find_begin_end(), this function does not reset `begin_csr`
+ * @note Unlike cxx_find_begin_end(), this function does not clear `begin_csr`
  * and `end_csr` on failure so that it can recurse into base classes without
  * discarding what was found so far.
  *
@@ -828,11 +828,11 @@ void cxx_dep_ref_add( CXCursor overloaded_csr ) {
 bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd ) {
   if ( cxx_find_begin_end_mbrs( cls_csr, svd ) )
     return true;
-  svd_reset_cxx_for_range( svd );
+  svd_clear_cxx_for_range( svd );
 
   if ( cxx_find_begin_end_non_mbrs( cls_csr, svd ) )
     return true;
-  svd_reset_cxx_for_range( svd );
+  svd_clear_cxx_for_range( svd );
 
   return false;
 }

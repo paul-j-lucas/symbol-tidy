@@ -812,7 +812,7 @@ static void symbol_check_int_link( tidy_symbol *sym, CXCursor sym_csr,
        !cursor_is_maybe_int_link( sym_csr ) ) {
     return;
   }
-  sym->ext_link.is_maybe_internal = true;
+  sym->ext_link.is_maybe_int_link = true;
 
   //
   // The canonical cursor is the first declaration.  If it's in a header, then
@@ -998,7 +998,7 @@ static bool symbol_is_unneeded_ext_link( tidy_symbol const *sym ) {
   assert( sym != NULL );
 
   // These checks can be in any order.
-  if ( !sym->ext_link.is_maybe_internal )
+  if ( !sym->ext_link.is_maybe_int_link )
     return false;                       // not a candidate for internal
   if ( sym->is_dead )
     return false;                       // dead symbols are ignored

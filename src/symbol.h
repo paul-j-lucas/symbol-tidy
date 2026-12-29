@@ -157,7 +157,7 @@ struct tidy_symbol {
   struct ts_ext_link {
     /**
      * Location where first declared, but only if in a header and only if \ref
-     * is_maybe_internal is `true`.
+     * is_maybe_int_link is `true`.
      *
      * @note Only the location of the _first_ declaration is stored.  Any
      * others, in headers or elsewhere, aren't.
@@ -194,7 +194,7 @@ struct tidy_symbol {
     unsigned    def_tsid;               ///< Source of most recent definition.
     unsigned    ref_tsid;               ///< The one source that referenced it.
     bool        is_def_in_main_file;    ///< Defined in source's main file?
-    bool        is_maybe_internal;      ///< Could maybe be `static`?
+    bool        is_maybe_int_link;      ///< Could maybe be `static`?
     bool        is_ref_from_other_file; ///< Referenced from other file?
   } ext_link;
 

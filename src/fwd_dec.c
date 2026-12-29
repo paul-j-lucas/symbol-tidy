@@ -275,9 +275,9 @@ static void fwd_decs_cleanup( void ) {
 }
 
 /**
- * Resets forward declarations for another translation unit.
+ * Clears forward declarations for another translation unit.
  */
-static void fwd_decs_reset( void ) {
+static void fwd_decs_clear( void ) {
   if ( fwd_dec_set.size == 0 )
     return;
 
@@ -485,7 +485,7 @@ next:
   array_cleanup( &fwd_array, /*free_fn=*/NULL );
 
 done:
-  fwd_decs_reset();
+  fwd_decs_clear();
   return unneeded_count;
 }
 
