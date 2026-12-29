@@ -455,13 +455,13 @@ static bool file_previously_seen( CXFile file, symbols_visitor_data *svd ) {
 
   bool seen = false;
 
-  tidy_header find_header = {
+  tidy_header new_header = {
     .fuid = tidy_getFileUniqueID( file ),
     .lang = svd->source->lang,
     .tsid = svd->source->tsid
   };
   ht_insert_rv_t const hti =
-    ht_table_insert( &header_set, &find_header, sizeof find_header );
+    ht_table_insert( &header_set, &new_header, sizeof new_header );
   if ( !hti.inserted ) {
     tidy_header const *const found_header = HT_DINT( hti.entry );
     seen = found_header->tsid != svd->source->tsid;
