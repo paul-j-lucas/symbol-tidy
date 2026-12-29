@@ -541,15 +541,13 @@ static int loc_cmp( tidy_loc const *i_tloc, tidy_loc const *j_tloc ) {
   assert( j_tloc != NULL );
   assert( j_tloc->path != NULL );
 
-  int const cmp = strcmp( i_tloc->path, j_tloc->path );
+  int cmp = strcmp( i_tloc->path, j_tloc->path );
   if ( cmp != 0 )
     return cmp;
-  if ( i_tloc->line < j_tloc->line ) return -1;
-  if ( i_tloc->line > j_tloc->line ) return  1;
-  // LCOV_EXCL_START
-  if ( i_tloc->col  < j_tloc->col  ) return -1;
-  if ( i_tloc->col  > j_tloc->col  ) return  1;
-  return 0;
+  cmp = CMP_3WAY( i_tloc->line, j_tloc->line );
+  if ( cmp != 0 )
+    return cmp;
+  return CMP_3WAY( i_tloc->col, j_tloc->col );  // LCOV_EXCL_LINE
   // LCOV_EXCL_STOP
 }
 
