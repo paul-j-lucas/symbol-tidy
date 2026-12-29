@@ -200,7 +200,7 @@ static inline bool symbol_is_unused( tidy_symbol const *sym ) {
 /**
  * Dispatch to the visitor-handling function based on the kind of \a sym_csr.
  *
- * @note This function must only be called for a cursor that _is_ a definition.
+ * @note This function must only be called for a cursor that is a definition.
  *
  * @param sym_csr The cursor for a definition.
  * @param sym The tidy_symbol for \a sym_csr.
