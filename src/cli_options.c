@@ -599,8 +599,11 @@ static void sources_from_file( char const *file_path,
   ssize_t line_len;
 
   while ( (line_len = getline( &line, &line_cap, fin )) != -1 ) {
-    char const *const path =
-      path_no_dot_slash( strn_trim( line, STATIC_CAST( size_t, line_len ) ) );
+    char const *const trimmed_line =
+      strn_trim( line, STATIC_CAST( size_t, line_len ) );
+    if ( trimmed_line[0] == '\0' )
+      continue;
+    char const *const path = path_no_dot_slash( trimmed_line );
     if ( path[0] != '\0' )
       source_add( path, x_lang, rv_sources );
   } // while
