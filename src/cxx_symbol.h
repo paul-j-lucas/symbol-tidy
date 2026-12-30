@@ -50,25 +50,25 @@
  * is found, look for the base class's default constructor and add a reference
  * to it, if any.
  *
- * @param cursor The cursor to visit.
- * @param parent_csr Not used.
+ * @param cursor The cursor being visited.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  */
 enum CXChildVisitResult cxx_def_ctor_add_ref_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
+                                                      CXCursor vis_par_csr,
                                                       CXClientData data );
 
 /**
  * Helper function for visit_CXXDeleteExpr() that adds a reference to the
  * destructor of the object's class.
  *
- * @param cursor The cursor to visit.
- * @param parent_csr Not used.
+ * @param cursor The cursor being visited.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Recurse`.
  */
 enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
-                                                CXCursor parent_csr,
+                                                CXCursor vis_par_csr,
                                                 CXClientData data );
 
 /**
@@ -107,14 +107,14 @@ void cxx_field_def_ctor_add_ref( CXCursor field_csr,
 /**
  * A helper function for cxx_field_def_ctor_add_ref().
  *
- * @param cursor The cursor to visit.
- * @param parent_csr Not used.
+ * @param cursor The cursor being visited.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
-enum CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
-                                                            CXCursor parent_csr,
-                                                            CXClientData data );
+enum CXChildVisitResult
+cxx_field_def_ctor_add_ref_visitor( CXCursor cursor, CXCursor vis_par_csr,
+                                    CXClientData data );
 
 /**
  * Adds references from the current symbol to the members named by a member

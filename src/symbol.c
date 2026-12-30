@@ -1261,12 +1261,12 @@ static void symbols_cleanup( void ) {
  * Visits each symbol in a translation unit.
  *
  * @param cursor The cursor for the symbol in the AST being visited.
- * @param parent_csr The parent cursor of \a cursor.
+ * @param vis_par_csr The parent cursor of \a cursor.
  * @param data A pointer to a symbols_visitor_data.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
-                                                CXCursor parent_csr,
+                                                CXCursor vis_par_csr,
                                                 CXClientData data ) {
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
@@ -1293,8 +1293,8 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
       //
     }
 
-    enum CXCursorKind const parent_kind = clang_getCursorKind( parent_csr );
-    if ( parent_kind == CXCursor_TranslationUnit ) {
+    enum CXCursorKind const vis_par_kind = clang_getCursorKind( vis_par_csr );
+    if ( vis_par_kind == CXCursor_TranslationUnit ) {
       //
       // For a top-level cursor, skip it (and its whole subtree) if its file
       // was already included by an earlier translation unit.
@@ -1387,7 +1387,7 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
     // Now, f() references x, so it would be marked used --- correctly.
     //
     if ( is_expression && svd->curr_sym != NULL && !svd->curr_sym->is_scope &&
-         tidy_Cursor_isLocalVarDecl( parent_csr ) ) {
+         tidy_Cursor_isLocalVarDecl( vis_par_csr ) ) {
       svd->curr_sym = svd->curr_sym->parent_sym;
     }
 
@@ -1422,9 +1422,9 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
   }
 
   if ( is_cxx && clang_isDeclaration( kind ) ) {
-    CXCursor const sem_csr = clang_getCursorSemanticParent( cursor );
-    enum CXCursorKind const sem_kind = clang_getCursorKind( sem_csr );
-    switch ( sem_kind ) {
+    CXCursor const sem_par_csr = clang_getCursorSemanticParent( cursor );
+    enum CXCursorKind const sem_par_kind = clang_getCursorKind( sem_par_csr );
+    switch ( sem_par_kind ) {
       case CXCursor_ClassTemplate:
       case CXCursor_ClassTemplatePartialSpecialization:;
         //
@@ -1447,8 +1447,8 @@ static enum CXChildVisitResult symbols_visitor( CXCursor cursor,
         // from those of its class template (T), so remember it so that uses of
         // X can be mapped back to T.
         //
-        CXCursor const lex_csr = clang_getCursorLexicalParent( cursor );
-        if ( !clang_equalCursors( sem_csr, lex_csr ) )
+        CXCursor const lex_par_csr = clang_getCursorLexicalParent( cursor );
+        if ( !clang_equalCursors( sem_par_csr, lex_par_csr ) )
           svd->cxx_ool_tmpl_mbr_csr = cursor;
         break;
       default:
@@ -1853,7 +1853,7 @@ static void visit_MacroDefinition( CXCursor macro_csr,
 /**
  * Visits most kinds of reference cursor since they are handled the same way.
  *
- * @param cursor The cursor to visit.
+ * @param cursor The cursor being visited.
  * @param svd The symbols_visitor_data to use.
  */
 static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
@@ -1891,15 +1891,15 @@ static void visit_most_Ref( CXCursor cursor, symbols_visitor_data *svd ) {
   if ( svd->curr_sym == NULL )
     return;
 
-  CXCursor const sem_parent = clang_getCursorSemanticParent( ref_csr );
-  enum CXCursorKind const sem_parent_kind = clang_getCursorKind( sem_parent );
-  if ( sem_parent_kind == CXCursor_EnumDecl ) {
+  CXCursor const sem_par_csr = clang_getCursorSemanticParent( ref_csr );
+  enum CXCursorKind const sem_par_kind = clang_getCursorKind( sem_par_csr );
+  if ( sem_par_kind == CXCursor_EnumDecl ) {
     //
     // Special case: if any enumeration constant is referenced, add a reference
     // to the enumeration declaration so if any enumeration constant is used,
     // the declaration will be also.
     //
-    cursor_add_ref( sem_parent, svd );
+    cursor_add_ref( sem_par_csr, svd );
   }
 }
 
@@ -1937,7 +1937,7 @@ static void visit_OverloadedDeclRef( CXCursor overloaded_csr,
 /**
  * Visits a template parameter kind of cursor.
  *
- * @param cursor The cursor to visit.
+ * @param cursor The cursor being visited.
  * @param param_csr The cursor for the template parameter (the referenced
  * cursor of cursor).
  * @param svd The symbols_visitor_data to use.

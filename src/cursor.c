@@ -108,8 +108,8 @@ bool cursor_is_config_root( CXCursor sym_csr, char const *sym_name ) {
   if ( !tidy_Cursor_isClassFunction( sym_csr ) )
     return false;
 
-  CXCursor const parent_csr = clang_getCursorSemanticParent( sym_csr );
-  CXCursor const cls_csr = clang_getCanonicalCursor( parent_csr );
+  CXCursor const sem_par_csr = clang_getCursorSemanticParent( sym_csr );
+  CXCursor const cls_csr = clang_getCanonicalCursor( sem_par_csr );
   if ( !tidy_Cursor_isClassDecl( cls_csr ) )
     return false;
 
@@ -148,13 +148,13 @@ bool cursor_is_definition( CXCursor cursor ) {
     case CXCursor_TemplateTypeParameter:
       if ( tidy_Cursor_isSpellingEqualTo( cursor, "" ) )
         return false;                   // nameless template parameter
-      CXCursor const parent_csr = clang_getCursorSemanticParent( cursor );
-      enum CXCursorKind parent_kind = clang_getCursorKind( parent_csr );
-      switch ( parent_kind ) {
+      CXCursor const sem_par_csr = clang_getCursorSemanticParent( cursor );
+      enum CXCursorKind sem_par_kind = clang_getCursorKind( sem_par_csr );
+      switch ( sem_par_kind ) {
         case CXCursor_ClassTemplate:
         case CXCursor_ClassTemplatePartialSpecialization:
         case CXCursor_FunctionTemplate:
-          return tidy_isCursorDefinition( parent_csr );
+          return tidy_isCursorDefinition( sem_par_csr );
         default:
           return false;
       } // switch
@@ -190,12 +190,12 @@ bool cursor_is_excluded( CXCursor sym_csr, char const *sym_name,
   char                   *cls_name = NULL;
   bool                    is_excluded = false;
   enum CXCursorKind const kind = clang_getCursorKind( sym_csr );
-  CXCursor                parent_csr;
+  CXCursor                sem_par_csr;
 
   switch ( kind ) {
     case CXCursor_Constructor:
-      parent_csr = clang_getCursorSemanticParent( sym_csr );
-      cls_name = tidy_Cursor_getScopedSpelling( parent_csr );
+      sem_par_csr = clang_getCursorSemanticParent( sym_csr );
+      cls_name = tidy_Cursor_getScopedSpelling( sem_par_csr );
       if ( clang_CXXConstructor_isCopyConstructor( sym_csr ) &&
            cfg_symbol_is_ignored( TIDY_IGNORE_CXX_COPY_CTOR, cls_name,
                                   sym_path ) ) {
@@ -209,8 +209,8 @@ bool cursor_is_excluded( CXCursor sym_csr, char const *sym_name,
       break;
 
     case CXCursor_CXXMethod:
-      parent_csr = clang_getCursorSemanticParent( sym_csr );
-      cls_name = tidy_Cursor_getScopedSpelling( parent_csr );
+      sem_par_csr = clang_getCursorSemanticParent( sym_csr );
+      cls_name = tidy_Cursor_getScopedSpelling( sem_par_csr );
       if ( clang_CXXMethod_isCopyAssignmentOperator( sym_csr ) ) {
         if ( cfg_symbol_is_ignored( TIDY_IGNORE_CXX_COPY_ASSIGN,
                                     cls_name, sym_path ) ) {
@@ -274,8 +274,8 @@ bool cursor_is_maybe_int_link( CXCursor sym_csr ) {
   if ( !tidy_Cursor_isExternalLinkage( sym_csr ) )
     return false;                       // already static
 
-  CXCursor const parent_csr = clang_getCursorSemanticParent( sym_csr );
-  if ( tidy_Cursor_isClassDecl( parent_csr ) )
+  CXCursor const sem_par_csr = clang_getCursorSemanticParent( sym_csr );
+  if ( tidy_Cursor_isClassDecl( sem_par_csr ) )
     return false;                       // static data member
 
   CXCursor const tmpl_csr = clang_getSpecializedCursorTemplate( sym_csr );

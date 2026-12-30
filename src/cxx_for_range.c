@@ -224,16 +224,16 @@ static bool cxx_fbev_is_exact_match( CXCursor func_csr,
  * class.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
  * been found; `CXChildVisit_Continue` otherwise.
  */
 static enum
 CXChildVisitResult cxx_find_begin_end_base_visitor( CXCursor cursor,
-                                                    CXCursor parent_csr,
+                                                    CXCursor vis_par_csr,
                                                     CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -259,7 +259,7 @@ skip:
  * children.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
  * been found; `CXChildVisit_Recurse` for a friend declaration;
@@ -267,14 +267,14 @@ skip:
  */
 static enum
 CXChildVisitResult cxx_find_begin_end_friend_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
+                                                      CXCursor vis_par_csr,
                                                       CXClientData data ) {
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   switch ( kind ) {
     case CXCursor_FriendDecl:
       return CXChildVisit_Recurse;      // visit the friend's declaration
     case CXCursor_FunctionDecl:
-      return cxx_find_begin_end_visitor( cursor, parent_csr, data );
+      return cxx_find_begin_end_visitor( cursor, vis_par_csr, data );
     default:
       return CXChildVisit_Continue;
   } // switch
@@ -322,15 +322,15 @@ static bool cxx_find_begin_end_mbrs( CXCursor cls_csr,
  * base class since ADL considers the friends and namespaces of base classes.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Break` only if both `begin` and `end` have
  * been found; `CXChildVisit_Continue` otherwise.
  */
 static enum CXChildVisitResult
-cxx_find_begin_end_non_mbr_base_visitor( CXCursor cursor, CXCursor parent_csr,
+cxx_find_begin_end_non_mbr_base_visitor( CXCursor cursor, CXCursor vis_par_csr,
                                          CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -422,14 +422,14 @@ static bool cxx_find_begin_end_non_mbrs( CXCursor cls_csr,
  * statement.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult cxx_find_begin_end_visitor( CXCursor cursor,
-                                                           CXCursor parent_csr,
+                                                           CXCursor vis_par_csr,
                                                            CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 

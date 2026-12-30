@@ -81,16 +81,16 @@ static void cxx_type_tmpl_args_dtor_add_ref( CXType, symbols_visitor_data* );
  * A helper function for visit_VarDecl() that adds a reference to each base
  * class's destructor.
  *
- * @param cursor The cursor to visit.
- * @param parent_csr Not used.
+ * @param cursor The cursor being visited.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns either `CXChildVisit_Continue` or `CXChildVisit_Recurse`.
  */
 static
 enum CXChildVisitResult cxx_base_dtor_add_ref_visitor( CXCursor cursor,
-                                                       CXCursor parent_csr,
+                                                       CXCursor vis_par_csr,
                                                        CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -202,16 +202,16 @@ static void cxx_dtor_add_ref( CXCursor cls_csr, symbols_visitor_data *svd ) {
 /**
  * A helper function for cxx_dtors_add_refs().
  *
- * @param cursor The cursor to visit.
- * @param parent_csr Not used.
+ * @param cursor The cursor being visited.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
 static enum
 CXChildVisitResult cxx_field_dtor_add_ref_visitor( CXCursor cursor,
-                                                   CXCursor parent_csr,
+                                                   CXCursor vis_par_csr,
                                                    CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind == CXCursor_FieldDecl ) {
@@ -298,15 +298,15 @@ static bool cxx_mbr_add_refs_by_name( CXCursor cls_csr, char const *name,
  * data member whose name matches.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
 static enum
 CXChildVisitResult cxx_mbr_add_refs_by_name_visitor( CXCursor cursor,
-                                                     CXCursor parent_csr,
+                                                     CXCursor vis_par_csr,
                                                      CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   switch ( kind ) {
@@ -333,15 +333,15 @@ CXChildVisitResult cxx_mbr_add_refs_by_name_visitor( CXCursor cursor,
  * class.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum
 CXChildVisitResult cxx_mbr_by_name_base_visitor( CXCursor cursor,
-                                                 CXCursor parent_csr,
+                                                 CXCursor vis_par_csr,
                                                  CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
@@ -370,14 +370,14 @@ skip:
  * member operator whose name matches.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult cxx_oper_add_refs_visitor( CXCursor cursor,
-                                                          CXCursor parent_csr,
+                                                          CXCursor vis_par_csr,
                                                           CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
@@ -404,14 +404,14 @@ static enum CXChildVisitResult cxx_oper_add_refs_visitor( CXCursor cursor,
  * Helper function for cxx_oper_add_refs() that recurses into each base class.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The symbols_visitor_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static enum CXChildVisitResult cxx_oper_base_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
+                                                      CXCursor vis_par_csr,
                                                       CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
@@ -510,14 +510,14 @@ static bool cxx_tmpl_ctors_param( CXCursor spec_csr, unsigned param_idx ) {
  * class template looking for evidence that it constructs its type parameter.
  *
  * @param cursor The cursor being visited.
- * @param parent_csr Not used.
+ * @param vis_par_csr The visit parent of \a cursor.
  * @param data The parameter name to find.
  * @return Returns `CXChildVisit_Break` or `CXChildVisit_Recurse`.
  */
 static enum CXChildVisitResult cxx_tmpl_ctors_visitor( CXCursor cursor,
-                                                       CXCursor parent_csr,
+                                                       CXCursor vis_par_csr,
                                                        CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind kind = clang_getCursorKind( cursor );
   CXType            type = clang_getCursorType( cursor );
@@ -669,9 +669,9 @@ static void cxx_type_tmpl_args_dtor_add_ref( CXType type,
 ////////// extern functions ///////////////////////////////////////////////////
 
 enum CXChildVisitResult cxx_def_ctor_add_ref_visitor( CXCursor cursor,
-                                                      CXCursor parent_csr,
+                                                      CXCursor vis_par_csr,
                                                       CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
   assert( data != NULL );
   symbols_visitor_data *const svd = data;
 
@@ -716,9 +716,9 @@ skip:
 }
 
 enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
-                                                CXCursor parent_csr,
+                                                CXCursor vis_par_csr,
                                                 CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   CXType type = clang_getCursorType( cursor );
   if ( type.kind == CXType_Invalid )
@@ -824,9 +824,9 @@ void cxx_field_def_ctor_add_ref( CXCursor field_csr,
 
 enum
 CXChildVisitResult cxx_field_def_ctor_add_ref_visitor( CXCursor cursor,
-                                                       CXCursor parent_csr,
+                                                       CXCursor vis_par_csr,
                                                        CXClientData data ) {
-  (void)parent_csr;
+  (void)vis_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind == CXCursor_FieldDecl ) {
