@@ -48,7 +48,7 @@
 
 /**
  * Records \a fn_csr if it is a `begin` or `end` function having the signature
- * of one that a range-based `for` statement could call, so that
+ * of one that a range-based `for` statement could call so that
  * cxx_dep_begin_end_resolve() can later find it without walking the
  * translation unit again.
  *
@@ -61,7 +61,7 @@
  *  + For a non-member function, one lvalue or rvalue reference parameter whose
  *    type is a class.
  *
- * The constness of the member function or of the parameter is recorded too.
+ * The `const`-ness of the member function or parameter is also recorded.
  * @endparblock
  *
  * @param fn_csr The cursor of a function or member function.
@@ -91,7 +91,7 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
  * template must not also be named by a dependent call in another template (see
  * cxx_dep_ref_add()), nor by ADL from a standard header.  Otherwise, or if the
  * range isn't a parameter, every `begin()` and `end()` recorded by
- * cxx_begin_end_fn_add() having the same constness is referenced, since the
+ * cxx_begin_end_fn_add() having the same `const`-ness is referenced, since the
  * range's type can't be determined.
  *
  * Instantiation-time lookup finds members of the argument's class and non-
@@ -114,17 +114,18 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd );
  * range's type is dependent, so that cxx_dep_begin_end_resolve() can later add
  * references from the current symbol.
  *
- * @remarks The references come from \a svd's current symbol.  If there is
- * none, they're file-scope references that make `begin()` and `end()` roots,
- * like any other reference from there.
+ * @remarks The references come from \a svd's \ref
+ * symbols_visitor_data::curr_sym "curr_sym".  If NULL, they're file-scope
+ * references that make `begin()` and `end()` roots like any other reference
+ * from there.
  *
- * @param range_expr The range expression.
+ * @param range_expr_csr The cursor for the range expression.
  * @param is_const Whether the range being iterated over is `const`.
  * @param maybe_const If `true`, the range might be `const` once instantiated,
  * e.g., if its type is a bare template parameter.
  * @param svd The symbols_visitor_data to use.
  */
-void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
+void cxx_dep_for_range_add( CXCursor range_expr_csr, bool is_const,
                             bool maybe_const, symbols_visitor_data *svd );
 
 /**

@@ -796,7 +796,7 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd ) {
   array_clear( &cxx_fn_tmpls, /*free_fn=*/NULL );
 }
 
-void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
+void cxx_dep_for_range_add( CXCursor range_expr_csr, bool is_const,
                             bool maybe_const, symbols_visitor_data *svd ) {
   assert( svd != NULL );
   assert( svd->source->lang == CXLanguage_CPlusPlus );
@@ -808,7 +808,7 @@ void cxx_dep_for_range_add( CXCursor range_expr, bool is_const,
     .is_const = is_const,
     .maybe_const = maybe_const
   };
-  if ( !cxx_for_range_param_get( range_expr, svd, &fr->fn_tmpl_sym,
+  if ( !cxx_for_range_param_get( range_expr_csr, svd, &fr->fn_tmpl_sym,
                                  &fr->param_idx ) ) {
     fr->fn_tmpl_sym = NULL;
   }
