@@ -55,12 +55,9 @@
  *
  *      struct S { };
  *
- *      std::ostream& operator<<( std::ostream &os, S const& ) {
- *        return os;
- *      }
+ *      std::ostream& operator<<( std::ostream&, S const& );
  *
- *      int main() {
- *        std::vector<S> v{ 1 };
+ *      void f( std::vector<S> const &v ) {
  *        std::copy( v.begin(), v.end(),
  *                   std::ostream_iterator<S>( std::cout ) );
  *      }
@@ -140,8 +137,7 @@ void cxx_adl_init( void );
  *        return os;
  *      }
  *
- *      int main() {
- *        std::vector<S> v{ 1 };
+ *      void f( std::vector<S> const &v ) {
  *        std::copy( v.begin(), v.end(),
  *                   std::ostream_iterator<S>( std::cout ) );
  *        T t;
