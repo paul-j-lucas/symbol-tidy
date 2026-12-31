@@ -407,8 +407,9 @@ struct tidy_symbol {
    * ref_sym_set as used.  All symbols not reachable from a root symbol are
    * unused.
    *
-   * In C, the only root symbol is `main()`; in C++, the following are also
-   * roots:
+   * In C, the only root symbols are `main()` and preprocessor macros used in
+   * conditional compilation directives (`#if`, `#ifdef`, etc.). In C++, the
+   * following are also roots:
    *
    *  + All symbols in system headers since template code calls back into user
    *    code, so they should be marked as roots.
