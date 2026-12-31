@@ -134,6 +134,8 @@ static array_t cxx_dep_for_ranges = ARRAY_INIT( sizeof( cxx_dep_for_range ) );
  * @remarks Such a call is resolved only when the calling template is
  * instantiated, so it isn't an instantiation that can be seen.  Initialized by
  * cxx_for_range_init() and cleared by cxx_dep_begin_end_resolve().
+ *
+ * @note Entries are strings stored internally.
  */
 static hash_table_t cxx_dep_ref_names;
 

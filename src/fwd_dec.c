@@ -110,6 +110,8 @@ static void stats_print( verbose_stat_ctx* );
 /**
  * The set of possibly unneeded forward declarations for the current
  * translation unit.
+ *
+ * @note Entries are \ref fwd_dec objects stored internally.
  */
 static hash_table_t   fwd_dec_set;
 

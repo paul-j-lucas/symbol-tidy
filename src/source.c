@@ -57,7 +57,13 @@
 
 ////////// local variables ////////////////////////////////////////////////////
 
-static hash_table_t source_path_set;    ///< Source files being tidied.
+/**
+ * Set of paths of all source files being tidied.
+ *
+ * @note Entries are strings stored internally.
+ */
+static hash_table_t source_path_set;
+
 static CXIndex      tidy_index;         ///< Libclang index.
 
 ////////// local functions ////////////////////////////////////////////////////

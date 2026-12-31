@@ -93,7 +93,13 @@ struct tidy_symbol {
   char const   *name;                   ///< Symbol's name.
   char const   *cxx_prototype;          ///< C++ prototype.
   tidy_symbol  *parent_sym;             ///< Parent symbol, if any.
-  hash_table_t  ref_sym_set;            ///< Symbol(s) referenced from this.
+
+  /**
+   * Symbols referenced from this symbol.
+   *
+   * @note Entries are pointers to `tidy_symbol`.
+   */
+  hash_table_t  ref_sym_set;
 
   /**
    * Location of the symbol's first (canonical) declaration.
@@ -290,6 +296,8 @@ struct tidy_symbol {
    * isn't a C++ template function with at least one user-defined class among
    * its parameter types.
    * @endparblock
+   *
+   * @note Entries are strings stored internally.
    *
    * @sa https://en.cppreference.com/cpp/language/adl
    * @sa https://en.wikipedia.org/wiki/Argument-dependent_name_lookup
@@ -654,7 +662,12 @@ void symbols_visit( symbols_vtor_data *svd );
 
 ////////// extern variables ///////////////////////////////////////////////////
 
-extern hash_table_t tidy_symbol_set;    ///< Set of symbols.
+/**
+ * Set of all symbols across all source files.
+ *
+ * @note Entries are \ref tidy_symbol objects stored internally.
+ */
+extern hash_table_t tidy_symbol_set;
 
 ///////////////////////////////////////////////////////////////////////////////
 

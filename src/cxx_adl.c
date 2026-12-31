@@ -76,6 +76,8 @@ hash_table_t cxx_adl_name_set;
  *
  * @remarks These are the classes that can make a user's function visible to
  * ADL from within an instantiation of a standard template.
+ *
+ * @note Entries are strings stored internally.
  */
 static hash_table_t cxx_adl_type_set;
 

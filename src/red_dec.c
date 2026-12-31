@@ -107,6 +107,8 @@ static void stats_print( verbose_stat_ctx* );
 /**
  * The set of redundant declarations seen by all translation units, keyed by
  * location, so each is recorded (and reported) only once.
+ *
+ * @note Entries are \ref red_dec objects stored internally.
  */
 static hash_table_t red_dec_set;
 
