@@ -45,11 +45,37 @@
 ////////// extern variables ///////////////////////////////////////////////////
 
 /**
- * Set of function names referenced via an `OverloadedDeclRef` from within
- * standard headers, e.g., `operator<<`: such a reference is a dependent call
- * that may find user-defined functions by ADL when instantiated.
+ * Set of names referenced via an `OverloadedDeclRef` from within standard
+ * headers, e.g., `operator<<`: such a reference is a dependent call that may
+ * find user-defined functions by ADL when instantiated.
  *
- * @remarks Lazily initialized.  Entries are strings stored internally.
+ * @par Example
+ * @parblock
+ * Given:
+ *
+ *      struct S { };
+ *
+ *      std::ostream& operator<<( std::ostream &os, S const& ) {
+ *        return os;
+ *      }
+ *
+ *      int main() {
+ *        std::vector<S> v{ 1 };
+ *        std::copy( v.begin(), v.end(),
+ *                   std::ostream_iterator<S>( std::cout ) );
+ *      }
+ *
+ * `operator<<` is never referenced by name in user code: it's called only by
+ * `std::ostream_iterator<S>::operator=` in `<iterator>` via an unqualified
+ * dependent expression like `*out_stream << value`.  Hence, `operator<<` is
+ * added to this set.
+ *
+ * Since `S`, a parameter type of `operator<<`, is also a template argument of
+ * a type used in user code, cxx_adl_mark_roots() marks `operator<<` as a root
+ * so it isn't reported as unused.
+ * @endparblock
+ *
+ * @note Entries are strings stored internally.
  */
 extern hash_table_t cxx_adl_name_set;
 
@@ -60,8 +86,10 @@ extern hash_table_t cxx_adl_name_set;
  * enumerations) in \a type to \a set, descending through pointers, references,
  * arrays, and, recursively, template arguments.
  *
- * @remarks Classes in standard headers are never added: a user's function
- * can't be found by ADL through `std` (or any other standard namespace) alone.
+ * @remarks Classes (and enumerations) declared in standard headers are never
+ * added to \a set, though their template arguments are still considered. A
+ * user's function can't be found by ADL through `std` (or any other standard
+ * namespace) alone.
  *
  * @param type The type to collect from.
  * @param skip_top If `true`, the outermost class itself is not added (but its
@@ -79,7 +107,7 @@ void cxx_adl_init( void );
 
 /**
  * Marks as roots all user-defined free functions that template code in
- * standard headers can call via ADL.
+ * standard headers can call via argument-dependent lookup (ADL).
  *
  * @remarks
  * @parblock
@@ -94,6 +122,35 @@ void cxx_adl_init( void );
  * Condition 2 is what prevents every user `operator<<` from being marked
  * merely because some standard header shifts a dependent integer.
  * @endparblock
+ *
+ * @par Example
+ * @parblock
+ * Given:
+ *
+ *      struct S { };
+ *      struct T { };
+ *
+ *      void dump( S const& ) { }                                 // fails 1
+ *
+ *      std::ostream& operator<<( std::ostream &os, S const& ) {  // marked
+ *        return os;
+ *      }
+ *
+ *      std::ostream& operator<<( std::ostream &os, T const& ) {  // fails 2
+ *        return os;
+ *      }
+ *
+ *      int main() {
+ *        std::vector<S> v{ 1 };
+ *        std::copy( v.begin(), v.end(),
+ *                   std::ostream_iterator<S>( std::cout ) );
+ *        T t;
+ *      }
+ *
+ * Only the first `operator<<` is marked.  The second one isn't because `T` is
+ * never a template argument, and `dump` isn't because no standard header makes
+ * a dependent call by that name.  Both are reported as unused.
+ * @endparblock
  */
 void cxx_adl_mark_roots( void );
 
@@ -106,8 +163,26 @@ void cxx_adl_name_set_add( char const *name );
 
 /**
  * Adds the USRs (Unified Symbol Resolutions) of user-defined classes appearing
- * as template arguments of \a type to cxx_adl_type_set.  If \a type is a
+ * as template arguments of \a type to cxx_adl_type_set; if \a type is a
  * function type, its result and parameter types are considered.
+ *
+ * @par Example
+ * @parblock
+ * Given:
+ *
+ *      struct K { };
+ *      struct V { };
+ *      struct S { };
+ *
+ *      std::map<K,V*> m;                 // adds K and V
+ *      std::vector<std::vector<S>> vv;   // adds S
+ *      S s;                              // adds nothing
+ *      std::vector<S> f( K const& );     // adds S, but not K
+ *
+ * `S s` adds nothing because the outermost class is never added: only classes
+ * used as template arguments are.  For the same reason, `f`'s parameter type
+ * `K const&` adds nothing.
+ * @endparblock
  *
  * @param type The type to collect from.
  */
