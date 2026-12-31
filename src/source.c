@@ -68,7 +68,7 @@ static CXIndex      tidy_index;         ///< Libclang index.
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void source_cpp_visit( symbols_vtor_data*, CXFile, char const* );
+static void source_cpp_visit( CXFile, char const*, symbols_vtor_data* );
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -115,7 +115,7 @@ static void include_vtor( CXFile included_file,
 
   assert( data != NULL );
   symbols_vtor_data *const svd = data;
-  source_cpp_visit( svd, included_file, path_cs );
+  source_cpp_visit( included_file, path_cs, svd );
 
 skip:
   clang_disposeString( path_cxs );
@@ -166,15 +166,15 @@ static void source_check_diagnostics( tidy_source const *source ) {
  * followed by a conditional directive name and check subsequent tokens for
  * identifiers.
  *
- * @param svd The symbols_vtor_data to use.
  * @param file The file whose preprocessor directives to visit.
- * @param path The path of \a file.
+ * @param file_path The path of \a file.
+ * @param svd The symbols_vtor_data to use.
  */
-static void source_cpp_visit( symbols_vtor_data *svd, CXFile file,
-                              char const *path ) {
-  assert( svd != NULL );
+static void source_cpp_visit( CXFile file, char const *file_path,
+                              symbols_vtor_data *svd ) {
   assert( file != NULL );
-  assert( path != NULL );
+  assert( file_path != NULL );
+  assert( svd != NULL );
 
   CXTranslationUnit const tu = svd->source->tu;
 
@@ -183,7 +183,7 @@ static void source_cpp_visit( symbols_vtor_data *svd, CXFile file,
     clang_getFileContents( tu, file, &file_size );
   if ( unlikely( source_text == NULL ) ) {
     // LCOV_EXCL_START
-    print_file_error( path, 0, 0, "libclang could not load file\n" );
+    print_file_error( file_path, 0, 0, "libclang could not load file\n" );
     exit( EX_UNAVAILABLE );
     // LCOV_EXCL_STOP
   }
@@ -228,10 +228,8 @@ static void source_cpp_visit( symbols_vtor_data *svd, CXFile file,
         break;
 
       case CXToken_Keyword:
-        if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], "if", "else" )
-             == -1 ) {
+        if ( !tidy_Token_isSpellingEqualTo( tu, tokens[i], "if" ) )
           continue;
-        }
         break;
 
       default:
@@ -377,7 +375,7 @@ void source_cleanup( tidy_source *source ) {
 void source_parse( symbols_vtor_data *svd ) {
   assert( svd != NULL );
   source_parse_impl( svd->source );
-  source_cpp_visit( svd, svd->source->file, svd->source->path );
+  source_cpp_visit( svd->source->file, svd->source->path, svd );
   clang_getInclusions( svd->source->tu, &include_vtor, svd );
 }
 
