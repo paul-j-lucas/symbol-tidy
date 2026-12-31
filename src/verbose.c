@@ -95,14 +95,14 @@ static char const VERBOSE_PREFIX[] = "// tidy | ";
  * Visits each child cursor of a cursor collecting its CXSourceRange.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to an array_t to append the CXSourceRange to.
  * @return Always returns `CXChildVisit_Continue`.
  */
-static enum CXChildVisitResult cursor_ranges_visitor( CXCursor cursor,
-                                                      CXCursor vis_par_csr,
-                                                      CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult cursor_ranges_vtor( CXCursor cursor,
+                                                   CXCursor vtor_par_csr,
+                                                   CXClientData data ) {
+  (void)vtor_par_csr;
 
   //
   // Restrict range collection to expressions and statements only.
@@ -191,7 +191,7 @@ static void tidy_Cursor_printAbridgedTokens( CXCursor cursor ) {
   }
 
   array_t cursor_ranges = ARRAY_INIT( sizeof( CXSourceRange ) );
-  clang_visitChildren( cursor, cursor_ranges_visitor, &cursor_ranges );
+  clang_visitChildren( cursor, cursor_ranges_vtor, &cursor_ranges );
 
   bool                      eliding_tokens = false;
   enum CXLanguageKind const lang = clang_getCursorLanguage( cursor );

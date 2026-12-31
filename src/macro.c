@@ -98,7 +98,7 @@ static CXCursor macro_getCursorByNameToken( CXTranslationUnit tu,
 ////////// extern functions ///////////////////////////////////////////////////
 
 void macro_add_unused_params( CXToken const *tokens, unsigned token_count,
-                              unsigned repl_idx, symbols_visitor_data *svd ) {
+                              unsigned repl_idx, symbols_vtor_data *svd ) {
   assert( tokens != NULL );
   assert( repl_idx >= 2 );
   assert( svd != NULL );

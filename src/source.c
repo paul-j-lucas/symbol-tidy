@@ -62,7 +62,7 @@ static CXIndex      tidy_index;         ///< Libclang index.
 
 ////////// local functions ////////////////////////////////////////////////////
 
-static void source_cpp_visit( symbols_visitor_data*, CXFile, char const* );
+static void source_cpp_visit( symbols_vtor_data*, CXFile, char const* );
 
 ////////// local functions ////////////////////////////////////////////////////
 
@@ -83,9 +83,9 @@ static void source_cpp_visit( symbols_visitor_data*, CXFile, char const* );
  *
  * @sa source_cpp_visit()
  */
-static void include_visitor( CXFile included_file,
-                             CXSourceLocation *inclusion_stack,
-                             unsigned inclusion_len, CXClientData data ) {
+static void include_vtor( CXFile included_file,
+                          CXSourceLocation *inclusion_stack,
+                          unsigned inclusion_len, CXClientData data ) {
   (void)inclusion_stack;
   (void)inclusion_len;
 
@@ -108,7 +108,7 @@ static void include_visitor( CXFile included_file,
     goto skip;
 
   assert( data != NULL );
-  symbols_visitor_data *const svd = data;
+  symbols_vtor_data *const svd = data;
   source_cpp_visit( svd, included_file, path_cs );
 
 skip:
@@ -160,11 +160,11 @@ static void source_check_diagnostics( tidy_source const *source ) {
  * followed by a conditional directive name and check subsequent tokens for
  * identifiers.
  *
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  * @param file The file whose preprocessor directives to visit.
  * @param path The path of \a file.
  */
-static void source_cpp_visit( symbols_visitor_data *svd, CXFile file,
+static void source_cpp_visit( symbols_vtor_data *svd, CXFile file,
                               char const *path ) {
   assert( svd != NULL );
   assert( file != NULL );
@@ -368,11 +368,11 @@ void source_cleanup( tidy_source *source ) {
   }
 };
 
-void source_parse( symbols_visitor_data *svd ) {
+void source_parse( symbols_vtor_data *svd ) {
   assert( svd != NULL );
   source_parse_impl( svd->source );
   source_cpp_visit( svd, svd->source->file, svd->source->path );
-  clang_getInclusions( svd->source->tu, &include_visitor, svd );
+  clang_getInclusions( svd->source->tu, &include_vtor, svd );
 }
 
 bool source_path_add( char const *path ) {

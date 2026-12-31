@@ -51,34 +51,34 @@
  * to it, if any.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
- * @param data The symbols_visitor_data to use.
+ * @param vtor_par_csr The visit parent of \a cursor.
+ * @param data The symbols_vtor_data to use.
  */
-enum CXChildVisitResult cxx_def_ctor_add_ref_visitor( CXCursor cursor,
-                                                      CXCursor vis_par_csr,
-                                                      CXClientData data );
+enum CXChildVisitResult cxx_def_ctor_add_ref_vtor( CXCursor cursor,
+                                                   CXCursor vtor_par_csr,
+                                                   CXClientData data );
 
 /**
  * Helper function for visit_CXXDeleteExpr() that adds a reference to the
  * destructor of the object's class.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
- * @param data The symbols_visitor_data to use.
+ * @param vtor_par_csr The visit parent of \a cursor.
+ * @param data The symbols_vtor_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Recurse`.
  */
-enum CXChildVisitResult cxx_DeleteExpr_visitor( CXCursor cursor,
-                                                CXCursor vis_par_csr,
-                                                CXClientData data );
+enum CXChildVisitResult cxx_DeleteExpr_vtor( CXCursor cursor,
+                                             CXCursor vtor_par_csr,
+                                             CXClientData data );
 
 /**
  * Adds references to the destructor of the class of \a decl_csr and all its
  * base class and field destructors.
  *
  * @param decl_csr A field or variable declaration cursor.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
-void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd );
+void cxx_dtors_add_refs( CXCursor decl_csr, symbols_vtor_data *svd );
 
 /**
  * Adds references from the destructor \a dtor_csr to the destructors of its
@@ -91,30 +91,29 @@ void cxx_dtors_add_refs( CXCursor decl_csr, symbols_visitor_data *svd );
  * destructor itself is.
  *
  * @param dtor_csr The destructor's cursor.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
-void cxx_dtor_mbr_add_refs( CXCursor dtor_csr, symbols_visitor_data *svd );
+void cxx_dtor_mbr_add_refs( CXCursor dtor_csr, symbols_vtor_data *svd );
 
 /**
  * Adds a reference from a field to its initializer if it's a constructor.
  *
  * @param field_csr The field to add the reference from.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
-void cxx_field_def_ctor_add_ref( CXCursor field_csr,
-                                 symbols_visitor_data *svd );
+void cxx_field_def_ctor_add_ref( CXCursor field_csr, symbols_vtor_data *svd );
 
 /**
  * A helper function for cxx_field_def_ctor_add_ref().
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
- * @param data The symbols_visitor_data to use.
+ * @param vtor_par_csr The visit parent of \a cursor.
+ * @param data The symbols_vtor_data to use.
  * @return Returns `CXChildVisit_Continue`.
  */
-enum CXChildVisitResult
-cxx_field_def_ctor_add_ref_visitor( CXCursor cursor, CXCursor vis_par_csr,
-                                    CXClientData data );
+enum CXChildVisitResult cxx_field_def_ctor_add_ref_vtor( CXCursor cursor,
+                                                         CXCursor vtor_par_csr,
+                                                         CXClientData data );
 
 /**
  * Adds references from the current symbol to the members named by a member
@@ -122,10 +121,10 @@ cxx_field_def_ctor_add_ref_visitor( CXCursor cursor, CXCursor vis_par_csr,
  * inside a class template, which libclang can't resolve.
  *
  * @param mbr_csr The cursor of the member access.
- * @param svd The symbols_visitor_data to use.  References are added from its
+ * @param svd The symbols_vtor_data to use.  References are added from its
  * current symbol.
  */
-void cxx_mbr_add_ref( CXCursor mbr_csr, symbols_visitor_data *svd );
+void cxx_mbr_add_ref( CXCursor mbr_csr, symbols_vtor_data *svd );
 
 /**
  * Adds a reference from \a mbr_sym for either a non-static member function or
@@ -162,10 +161,10 @@ void cxx_mbr_add_ref( CXCursor mbr_csr, symbols_visitor_data *svd );
  *
  * @param mbr_csr The cursor for the member.
  * @param mbr_sym The member symbol to add a reference from.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
 void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
-                               symbols_visitor_data *svd );
+                               symbols_vtor_data *svd );
 
 /**
  * Adds references to the member operators of \a cls_csr named either \a name
@@ -175,22 +174,21 @@ void cxx_mbr_def_ctor_add_ref( CXCursor mbr_csr, tidy_symbol *mbr_sym,
  * @param cls_csr The class's cursor.
  * @param name The operator's name, e.g., `"operator new"`.
  * @param array_name The array operator's name, e.g., `"operator new[]"`.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  * @return Returns `true` only if at least one reference was added.
  */
 PJL_DISCARD
 bool cxx_oper_add_refs( CXCursor cls_csr, char const *name,
-                        char const *array_name, symbols_visitor_data *svd );
+                        char const *array_name, symbols_vtor_data *svd );
 
 /**
  * Recursively checks the template arguments of a variable's type and adds
  * references to the default constructors of any class arguments.
  *
  * @param type The type to check for template arguments.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
-void cxx_var_tmpl_args_def_ctor_add_ref( CXType type,
-                                         symbols_visitor_data *svd );
+void cxx_var_tmpl_args_def_ctor_add_ref( CXType type, symbols_vtor_data *svd );
 
 ///////////////////////////////////////////////////////////////////////////////
 

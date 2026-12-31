@@ -69,7 +69,7 @@
  * some reasonable size away and tokenize that.
  * @endparblock
  *
- * @sa hasMaybeUnusedAttr_visitor()
+ * @sa hasMaybeUnusedAttr_vtor()
  */
 #define ATTR_TOKENIZE_WINDOW_SIZE 64
 
@@ -94,7 +94,7 @@ typedef struct getTemplateParamIndex_data   getTemplateParamIndex_data;
 ////////// structs ////////////////////////////////////////////////////////////
 
 /**
- * Additional data passed to callsBaseConstructor_visitor().
+ * Additional data passed to callsBaseConstructor_vtor().
  */
 struct callsBaseConstructor_data {
   CXCursor  find_base_cls_csr;          ///< The base class cursor to find.
@@ -102,7 +102,7 @@ struct callsBaseConstructor_data {
 };
 
 /**
- * Additional data passed to getCursorByName_visitor().
+ * Additional data passed to getCursorByName_vtor().
  */
 struct getCursorByName_data {
   char const *find_name;                ///< The name to find.
@@ -112,8 +112,8 @@ struct getCursorByName_data {
 };
 
 /**
- * Additional data passed by getFieldInitializer_visitor() and
- * getFieldMemInitializer_visitor().
+ * Additional data passed by getFieldInitializer_vtor() and
+ * getFieldMemInitializer_vtor().
  */
 struct getFieldInitializer_data {
   CXCursor  field_csr;                  ///< The field to look for.
@@ -121,7 +121,7 @@ struct getFieldInitializer_data {
 };
 
 /**
- * Additional data passed to getFunctionParamIndex_visitor().
+ * Additional data passed to getFunctionParamIndex_vtor().
  */
 struct getFunctionParamIndex_data {
   CXCursor  find_param_csr;             ///< The parameter to find.
@@ -129,7 +129,7 @@ struct getFunctionParamIndex_data {
 };
 
 /**
- * Additional data passed to getInheritedConstructor_visitor().
+ * Additional data passed to getInheritedConstructor_vtor().
  */
 struct getInheritedConstructor_data {
   CXSourceLocation  ctor_sloc;          ///< Location of the inherited ctor.
@@ -137,7 +137,7 @@ struct getInheritedConstructor_data {
 };
 
 /**
- * Additional data passed to getPrimaryTemplateParam_visitor()
+ * Additional data passed to getPrimaryTemplateParam_vtor()
  */
 struct getPrimaryTemplateParam_data {
   array_t tmpl_param_csrs;              ///< The template parameter cursors.
@@ -145,7 +145,7 @@ struct getPrimaryTemplateParam_data {
 };
 
 /**
- * Additional data passed to getTemplateParamIndex_visitor().
+ * Additional data passed to getTemplateParamIndex_vtor().
  */
 struct getTemplateParamIndex_data {
   unsigned  find_idx;                   ///< Index of parameter to find.
@@ -169,15 +169,14 @@ static CXCursor tidy_getCursorDefinition( CXCursor );
  * explicit base class constructor call.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data The getCursorByName_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Continue`.
  */
-static
-enum CXChildVisitResult callsBaseConstructor_visitor( CXCursor cursor,
-                                                      CXCursor vis_par_csr,
-                                                      CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult callsBaseConstructor_vtor( CXCursor cursor,
+                                                          CXCursor vtor_par_csr,
+                                                          CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CallExpr )
@@ -209,14 +208,14 @@ skip:
  * A helper function for tidy_Cursor_getConstructorInfo().
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to receive that the class has a constuctor.
  * @return Always returns `CXChildVisit_Continue`.
  */
-static enum CXChildVisitResult getConstructorInfo_visitor( CXCursor cursor,
-                                                           CXCursor vis_par_csr,
-                                                           CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult getConstructorInfo_vtor( CXCursor cursor,
+                                                        CXCursor vtor_par_csr,
+                                                        CXClientData data ) {
+  (void)vtor_par_csr;
   assert( data != NULL );
   tidy_ConstructorInfo *const ctor_info = data;
 
@@ -258,15 +257,15 @@ static enum CXChildVisitResult getConstructorInfo_visitor( CXCursor cursor,
  * "find_name".
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data The getCursorByName_data to use.
  * @return Returns `CXChildVisit_Break` only if found or
  * `CXChildVisit_Continue` or `CXChildVisit_Recurse` otherwise.
  */
-static enum CXChildVisitResult getCursorByName_visitor( CXCursor cursor,
-                                                        CXCursor vis_par_csr,
-                                                        CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult getCursorByName_vtor( CXCursor cursor,
+                                                     CXCursor vtor_par_csr,
+                                                     CXClientData data ) {
+  (void)vtor_par_csr;
   assert( data != NULL );
 
   getCursorByName_data *const gcbnd = data;
@@ -284,7 +283,7 @@ static enum CXChildVisitResult getCursorByName_visitor( CXCursor cursor,
       }
       if ( !tidy_Cursor_isInvalid( base_cls_csr ) ) {
         CXCursor const cls_def_csr = tidy_getCursorDefinition( base_cls_csr );
-        clang_visitChildren( cls_def_csr, &getCursorByName_visitor, data );
+        clang_visitChildren( cls_def_csr, &getCursorByName_vtor, data );
       }
       break;
 
@@ -314,15 +313,15 @@ skip:
  * symbol attempting to find a default constructor.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to receive the cursor for the default constructor.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Recurse`.
  */
 static
-enum CXChildVisitResult getDefaultConstructor_visitor( CXCursor cursor,
-                                                       CXCursor vis_par_csr,
-                                                       CXClientData data ) {
-  (void)vis_par_csr;
+enum CXChildVisitResult getDefaultConstructor_vtor( CXCursor cursor,
+                                                    CXCursor vtor_par_csr,
+                                                    CXClientData data ) {
+  (void)vtor_par_csr;
 
   if ( clang_CXXConstructor_isDefaultConstructor( cursor ) ) {
     assert( data != NULL );
@@ -339,15 +338,15 @@ enum CXChildVisitResult getDefaultConstructor_visitor( CXCursor cursor,
  * attempting to find a destructor.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to receive the cursor for the default constructor.
  * @return Returns `CXChildVisit_Break` only if found or
  * `CXChildVisit_Continue` if not.
  */
-static enum CXChildVisitResult getDestructor_visitor( CXCursor cursor,
-                                                      CXCursor vis_par_csr,
-                                                      CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult getDestructor_vtor( CXCursor cursor,
+                                                   CXCursor vtor_par_csr,
+                                                   CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind == CXCursor_Destructor ) {
@@ -365,17 +364,17 @@ static enum CXChildVisitResult getDestructor_visitor( CXCursor cursor,
  * first expression child cursor, if any, of a cursor.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to receive the first expression child cursor.
  * @return Returns `CXChildVisit_Break` only if \a cursor is an expression or
  * `CXChildVisit_Continue` otherwise.
  *
- * @sa getFirstChild_visitor()
+ * @sa getFirstChild_vtor()
  */
-static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
-                                                          CXCursor vis_par_csr,
-                                                          CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult getFirstExprChild_vtor( CXCursor cursor,
+                                                       CXCursor vtor_par_csr,
+                                                       CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( clang_isExpression( kind ) ) {
@@ -392,22 +391,22 @@ static enum CXChildVisitResult getFirstExprChild_visitor( CXCursor cursor,
  * based index of a parameter among a function template's parameters.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The parent cursor of \a cursor.
+ * @param vtor_par_csr The parent cursor of \a cursor.
  * @param data A pointer to the getFunctionParamIndex_data to use.
  * @return Returns `CXChildVisit_Break` only if the parameter is found;
  * `CXChildVisit_Continue` otherwise.
  */
 static
-enum CXChildVisitResult getFunctionParamIndex_visitor( CXCursor cursor,
-                                                       CXCursor vis_par_csr,
-                                                       CXClientData data ) {
-  (void)vis_par_csr;
+enum CXChildVisitResult getFunctionParamIndex_vtor( CXCursor cursor,
+                                                    CXCursor vtor_par_csr,
+                                                    CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_ParmDecl )
     goto skip;
   CXCursor const sem_par_csr = clang_getCursorSemanticParent( cursor );
-  if ( !clang_equalCursors( sem_par_csr, vis_par_csr ) )
+  if ( !clang_equalCursors( sem_par_csr, vtor_par_csr ) )
     goto skip;
 
   assert( data != NULL );
@@ -480,18 +479,18 @@ static char* getScopedName_thunk( CXCursor cursor, getCursorName_fn name_fn ) {
 }
 
 /**
- * A helper function for getFieldInitializer_visitor() that looks to see whether
- * a field is mem-initialized by a constructor.
+ * A helper function for getFieldInitializer_vtor() that looks to see whether a
+ * field is mem-initialized by a constructor.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The parent of \a cursor.
+ * @param vtor_par_csr The parent of \a cursor.
  * @param data The getFieldInitializer_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Continue`.
  */
 static
-enum CXChildVisitResult getFieldMemInitializer_visitor( CXCursor cursor,
-                                                        CXCursor vis_par_csr,
-                                                        CXClientData data ) {
+enum CXChildVisitResult getFieldMemInitializer_vtor( CXCursor cursor,
+                                                     CXCursor vtor_par_csr,
+                                                     CXClientData data ) {
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_MemberRef )
     goto skip;
@@ -501,7 +500,7 @@ enum CXChildVisitResult getFieldMemInitializer_visitor( CXCursor cursor,
 
   CXCursor const ref_csr = clang_getCursorReferenced( cursor );
   if ( clang_equalCursors( ref_csr, gfid->field_csr ) ) {
-    gfid->init_csr = vis_par_csr;
+    gfid->init_csr = vtor_par_csr;
     return CXChildVisit_Break;
   }
 
@@ -514,15 +513,14 @@ skip:
  * construcor that mem-initializes a given field.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data The getFieldInitializer_data to use.
  * @return Returns either `CXChildVisit_Break` or `CXChildVisit_Continue`.
  */
-static
-enum CXChildVisitResult getFieldInitializer_visitor( CXCursor cursor,
-                                                     CXCursor vis_par_csr,
-                                                     CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult getFieldInitializer_vtor( CXCursor cursor,
+                                                         CXCursor vtor_par_csr,
+                                                         CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_Constructor )
@@ -530,7 +528,7 @@ enum CXChildVisitResult getFieldInitializer_visitor( CXCursor cursor,
 
   assert( data != NULL );
   getFieldInitializer_data *const gfid = data;
-  if ( clang_visitChildren( cursor, &getFieldMemInitializer_visitor, gfid ) )
+  if ( clang_visitChildren( cursor, &getFieldMemInitializer_vtor, gfid ) )
     return CXChildVisit_Break;
 
 skip:
@@ -542,16 +540,16 @@ skip:
  * using declaration that declared an inherited constructor.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data The getInheritedConstructor_data to use.
  * @return Returns `CXChildVisit_Break` only if the using declaration is found;
  * otherwise returns `CXChildVisit_Continue`.
  */
 static
-enum CXChildVisitResult getInheritedConstructor_visitor( CXCursor cursor,
-                                                         CXCursor vis_par_csr,
-                                                         CXClientData data ) {
-  (void)vis_par_csr;
+enum CXChildVisitResult getInheritedConstructor_vtor( CXCursor cursor,
+                                                      CXCursor vtor_par_csr,
+                                                      CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_UsingDeclaration )
@@ -575,15 +573,15 @@ skip:
  * template parameters into an array.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data The getPrimaryTemplateParam_data to use.
  * @return Always returns `CXChildVisit_Continue`.
  */
 static
-enum CXChildVisitResult getPrimaryTemplateParam_visitor( CXCursor cursor,
-                                                         CXCursor vis_par_csr,
-                                                         CXClientData data ) {
-  (void)vis_par_csr;
+enum CXChildVisitResult getPrimaryTemplateParam_vtor( CXCursor cursor,
+                                                      CXCursor vtor_par_csr,
+                                                      CXClientData data ) {
+  (void)vtor_par_csr;
   assert( data != NULL );
   getPrimaryTemplateParam_data *const gptpd = data;
 
@@ -602,15 +600,15 @@ enum CXChildVisitResult getPrimaryTemplateParam_visitor( CXCursor cursor,
  * template's direct children looking for its i-th template parameter.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
- * @param data The cxx_tmpl_param_visitor_data to use.
+ * @param vtor_par_csr The visit parent of \a cursor.
+ * @param data The getTemplateParamIndex_data to use.
  * @return Returns `CXChildVisit_Break` or `CXChildVisit_Continue`.
  */
 static
-enum CXChildVisitResult getTemplateParamIndex_visitor( CXCursor cursor,
-                                                       CXCursor vis_par_csr,
-                                                       CXClientData data ) {
-  (void)vis_par_csr;
+enum CXChildVisitResult getTemplateParamIndex_vtor( CXCursor cursor,
+                                                    CXCursor vtor_par_csr,
+                                                    CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind kind = clang_getCursorKind( cursor );
   switch ( kind ) {
@@ -637,15 +635,15 @@ enum CXChildVisitResult getTemplateParamIndex_visitor( CXCursor cursor,
  * attribute.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data Not used.
  * @return Returns `CXChildVisit_Break` only if \a cursor is an attribute;
  * otherwise returns `CXChildVisit_Continue`.
  */
-static enum CXChildVisitResult hasAnyAttr_visitor( CXCursor cursor,
-                                                   CXCursor vis_par_csr,
-                                                   CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult hasAnyAttr_vtor( CXCursor cursor,
+                                                CXCursor vtor_par_csr,
+                                                CXClientData data ) {
+  (void)vtor_par_csr;
   (void)data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
@@ -661,17 +659,17 @@ static enum CXChildVisitResult hasAnyAttr_visitor( CXCursor cursor,
  * through the cursor's tokens for it.
  *
  * @param cursor The cursor for the symbol in the AST being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data Not used.
  * @return Returns `CXChildVisit_Break` only if found or
  * `CXChildVisit_Continue` if not.
  *
  * @sa #ATTR_TOKENIZE_WINDOW_SIZE
  */
-static enum CXChildVisitResult hasMaybeUnusedAttr_visitor( CXCursor cursor,
-                                                           CXCursor vis_par_csr,
-                                                           CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult hasMaybeUnusedAttr_vtor( CXCursor cursor,
+                                                        CXCursor vtor_par_csr,
+                                                        CXClientData data ) {
+  (void)vtor_par_csr;
   (void)data;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
@@ -730,15 +728,15 @@ skip:
  * recursively.
  *
  * @param cursor The cursor being visited.
- * @param vis_par_csr The visit parent of \a cursor.
+ * @param vtor_par_csr The visit parent of \a cursor.
  * @param data A pointer to the (canonical) cursor of the class to look for.
  * @return Returns `CXChildVisit_Break` only if the class is found;
  * `CXChildVisit_Continue` otherwise.
  */
-static enum CXChildVisitResult isDerivedFrom_visitor( CXCursor cursor,
-                                                      CXCursor vis_par_csr,
-                                                      CXClientData data ) {
-  (void)vis_par_csr;
+static enum CXChildVisitResult isDerivedFrom_vtor( CXCursor cursor,
+                                                   CXCursor vtor_par_csr,
+                                                   CXClientData data ) {
+  (void)vtor_par_csr;
 
   enum CXCursorKind const kind = clang_getCursorKind( cursor );
   if ( kind != CXCursor_CXXBaseSpecifier )
@@ -939,7 +937,7 @@ bool tidy_Cursor_callsBaseConstructor( CXCursor ctor_csr,
   callsBaseConstructor_data cbcd = {
     .find_base_cls_csr = clang_getCanonicalCursor( base_cls_csr )
   };
-  clang_visitChildren( ctor_csr, &callsBaseConstructor_visitor, &cbcd );
+  clang_visitChildren( ctor_csr, &callsBaseConstructor_vtor, &cbcd );
   return cbcd.explicitly_calls_base_ctor;
 }
 
@@ -981,7 +979,7 @@ bool tidy_Cursor_getConstructorInfo( CXCursor cursor,
     .def_ctor_csr = clang_getNullCursor()
   };
   CXCursor const cls_def_csr = tidy_getCursorDefinition( cls_csr );
-  clang_visitChildren( cls_def_csr, &getConstructorInfo_visitor, ctor_info );
+  clang_visitChildren( cls_def_csr, &getConstructorInfo_vtor, ctor_info );
 
   bool has_ctor =
     !clang_Cursor_isNull( ctor_info->def_ctor_csr ) ||
@@ -992,7 +990,7 @@ bool tidy_Cursor_getConstructorInfo( CXCursor cursor,
     CXCursor tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
       tmpl_csr = tidy_getCursorDefinition( tmpl_csr );
-      clang_visitChildren( tmpl_csr, &getConstructorInfo_visitor, ctor_info );
+      clang_visitChildren( tmpl_csr, &getConstructorInfo_vtor, ctor_info );
     }
   }
 
@@ -1005,7 +1003,7 @@ bool tidy_Cursor_getConstructorInfo( CXCursor cursor,
 CXCursor tidy_Cursor_getDefaultConstructor( CXCursor cls_csr ) {
   cls_csr = tidy_getCursorDefinition( cls_csr );
   CXCursor def_ctor_csr = clang_getNullCursor();
-  clang_visitChildren( cls_csr, &getDefaultConstructor_visitor, &def_ctor_csr );
+  clang_visitChildren( cls_csr, &getDefaultConstructor_vtor, &def_ctor_csr );
   return def_ctor_csr;
 }
 
@@ -1014,13 +1012,12 @@ CXCursor tidy_Cursor_getDestructor( CXCursor cls_csr ) {
     return cls_csr;                     // LCOV_EXCL_LINE
   CXCursor const cls_def_csr = tidy_getCursorDefinition( cls_csr );
   CXCursor dtor_csr = clang_getNullCursor();
-  if ( !clang_visitChildren( cls_def_csr, &getDestructor_visitor,
-                             &dtor_csr ) ) {
+  if ( !clang_visitChildren( cls_def_csr, &getDestructor_vtor, &dtor_csr ) ) {
     // If cls_csr is a template specialization, try again.
     CXCursor tmpl_csr = clang_getSpecializedCursorTemplate( cls_csr );
     if ( !tidy_Cursor_isInvalid( tmpl_csr ) ) {
       tmpl_csr = tidy_getCursorDefinition( tmpl_csr );
-      clang_visitChildren( tmpl_csr, &getDestructor_visitor, &dtor_csr );
+      clang_visitChildren( tmpl_csr, &getDestructor_vtor, &dtor_csr );
     }
   }
 
@@ -1037,13 +1034,13 @@ CXCursor tidy_Cursor_getFieldInitializer( CXCursor field_csr ) {
     .init_csr = clang_getNullCursor()
   };
   CXCursor const cls_csr = clang_getCursorSemanticParent( field_csr );
-  clang_visitChildren( cls_csr, &getFieldInitializer_visitor, &gfid );
+  clang_visitChildren( cls_csr, &getFieldInitializer_vtor, &gfid );
   return gfid.init_csr;
 }
 
 CXCursor tidy_Cursor_getFirstExprChild( CXCursor cursor ) {
   CXCursor expr_child_csr = clang_getNullCursor();
-  clang_visitChildren( cursor, &getFirstExprChild_visitor, &expr_child_csr );
+  clang_visitChildren( cursor, &getFirstExprChild_vtor, &expr_child_csr );
   return expr_child_csr;
 }
 
@@ -1065,7 +1062,7 @@ CXCursor tidy_Cursor_getFunctionParamClass( CXCursor func_csr,
 
 int tidy_Cursor_getFunctionParamIndex( CXCursor func_csr, CXCursor param_csr ) {
   getFunctionParamIndex_data gfpid = { .find_param_csr = param_csr };
-  if ( clang_visitChildren( func_csr, &getFunctionParamIndex_visitor, &gfpid ) )
+  if ( clang_visitChildren( func_csr, &getFunctionParamIndex_vtor, &gfpid ) )
     return STATIC_CAST( int, gfpid.param_idx );
   return -1;                            // LCOV_EXCL_LINE
 }
@@ -1099,10 +1096,8 @@ CXCursor tidy_Cursor_getInheritedConstructor( CXCursor cursor ) {
     .ctor_sloc = clang_getCursorLocation( cursor ),
     .using_csr = clang_getNullCursor()
   };
-  if ( !clang_visitChildren( cls_csr, &getInheritedConstructor_visitor,
-                             &gicd ) ) {
+  if ( !clang_visitChildren( cls_csr, &getInheritedConstructor_vtor, &gicd ) )
     return clang_getNullCursor();       // LCOV_EXCL_LINE
-  }
 
   //
   // The using declaration "references" the set of constructors it inherits
@@ -1153,9 +1148,9 @@ CXCursor tidy_Cursor_getPrimaryTemplateParam( CXCursor param_csr,
     .tmpl_param_csrs = ARRAY_INIT( sizeof(CXCursor) )
   };
 
-  clang_visitChildren( ool_mbr_csr, &getPrimaryTemplateParam_visitor, &from );
+  clang_visitChildren( ool_mbr_csr, &getPrimaryTemplateParam_vtor, &from );
   CXCursor const mbr_par_csr = clang_getCursorSemanticParent( ool_mbr_csr );
-  clang_visitChildren( mbr_par_csr, &getPrimaryTemplateParam_visitor, &to );
+  clang_visitChildren( mbr_par_csr, &getPrimaryTemplateParam_vtor, &to );
 
   CXCursor rv_csr = clang_getNullCursor();
 
@@ -1188,7 +1183,7 @@ CXCursor tidy_Cursor_getTemplateParamIndex( CXCursor tmpl_csr,
     .find_idx = index,
     .found_csr = clang_getNullCursor()
   };
-  tidy_visitClassChildren( tmpl_csr, &getTemplateParamIndex_visitor, &gtpid );
+  tidy_visitClassChildren( tmpl_csr, &getTemplateParamIndex_vtor, &gtpid );
   return gtpid.found_csr;
 }
 
@@ -1205,7 +1200,7 @@ CXCursor tidy_Cursor_getUnderlyingTypeDecl( CXCursor cursor ) {
 
 bool tidy_Cursor_hasAnyAttr( CXCursor cursor ) {
   if ( clang_Cursor_hasAttrs( cursor ) &&
-       clang_visitChildren( cursor, &hasAnyAttr_visitor, NULL ) ) {
+       clang_visitChildren( cursor, &hasAnyAttr_vtor, NULL ) ) {
     return true;
   }
 
@@ -1261,7 +1256,7 @@ bool tidy_Cursor_hasAnyAttr( CXCursor cursor ) {
 
 bool tidy_Cursor_hasMaybeUnusedAttr( CXCursor cursor ) {
   return  clang_Cursor_hasAttrs( cursor ) &&
-          clang_visitChildren( cursor, &hasMaybeUnusedAttr_visitor, NULL );
+          clang_visitChildren( cursor, &hasMaybeUnusedAttr_vtor, NULL );
 }
 
 bool tidy_Cursor_inAnonymousClass( CXCursor cursor ) {
@@ -1388,7 +1383,7 @@ bool tidy_Cursor_isClassFunction( CXCursor cursor ) {
 
 bool tidy_Cursor_isDerivedFrom( CXCursor cls_csr, CXCursor base_csr ) {
   return  tidy_Cursor_isClassDecl( cls_csr ) &&
-          tidy_visitClassChildren( cls_csr, &isDerivedFrom_visitor, &base_csr );
+          tidy_visitClassChildren( cls_csr, &isDerivedFrom_vtor, &base_csr );
 }
 
 bool tidy_Cursor_isEnclosingScope( CXCursor cursor ) {
@@ -1621,7 +1616,7 @@ CXCursor tidy_getCursorByName( char const *name, CXCursor scope_csr ) {
   };
 
   while ( !tidy_Cursor_isInvalid( scope_csr ) ) {
-    clang_visitChildren( scope_csr, &getCursorByName_visitor, &gcbnd );
+    clang_visitChildren( scope_csr, &getCursorByName_vtor, &gcbnd );
     if ( !clang_Cursor_isNull( gcbnd.found_csr ) )
       return gcbnd.found_csr;
     enum CXCursorKind const kind = clang_getCursorKind( scope_csr );

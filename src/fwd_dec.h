@@ -60,34 +60,34 @@
  *
  * @param fn_csr The cursor for a `CXCursor_FunctionDecl` that is _not_ a
  * definition.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  *
  * @sa fwd_dec_visit_ref()
  */
-void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_visitor_data const *svd );
+void fwd_dec_maybe_unneeded( CXCursor fn_csr, symbols_vtor_data const *svd );
 
 /**
  * Records the definition of a function.  If the function is a candidate,
  * remembers where its definition is.
  *
  * @param fn_csr The cursor for a function definition.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  *
  * @sa fwd_dec_maybe_unneeded()
  * @sa fwd_dec_visit_ref()
  */
-void fwd_dec_visit_def( CXCursor fn_csr, symbols_visitor_data const *svd );
+void fwd_dec_visit_def( CXCursor fn_csr, symbols_vtor_data const *svd );
 
 /**
  * Notes a reference to a function.  If the function is a candidate and this is
  * its first reference, remembers where.
  *
  * @param ref_csr The cursor of the function referenced.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  *
  * @sa fwd_dec_visit_def()
  */
-void fwd_dec_visit_ref( CXCursor ref_csr, symbols_visitor_data const *svd );
+void fwd_dec_visit_ref( CXCursor ref_csr, symbols_vtor_data const *svd );
 
 /**
  * Initializes forward declarations.

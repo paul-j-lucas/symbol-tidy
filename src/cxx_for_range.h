@@ -105,9 +105,9 @@ void cxx_begin_end_fn_add( CXCursor fn_csr );
  * cost of a false "used" is a missed unused symbol, but the cost of a false
  * "unused" would be advising the removal of a function that is needed.
  *
- * @param svd The symbols_visitor_data of the translation unit just tidied.
+ * @param svd The symbols_vtor_data of the translation unit just tidied.
  */
-void cxx_dep_begin_end_resolve( symbols_visitor_data *svd );
+void cxx_dep_begin_end_resolve( symbols_vtor_data *svd );
 
 /**
  * Records the range-based `for` statement currently being visited, whose
@@ -115,7 +115,7 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd );
  * references from the current symbol.
  *
  * @remarks The references come from \a svd's \ref
- * symbols_visitor_data::curr_sym "curr_sym".  If NULL, they're file-scope
+ * symbols_vtor_data::curr_sym "curr_sym".  If NULL, they're file-scope
  * references that make `begin()` and `end()` roots like any other reference
  * from there.
  *
@@ -123,10 +123,10 @@ void cxx_dep_begin_end_resolve( symbols_visitor_data *svd );
  * @param is_const Whether the range being iterated over is `const`.
  * @param maybe_const If `true`, the range might be `const` once instantiated,
  * e.g., if its type is a bare template parameter.
- * @param svd The symbols_visitor_data to use.
+ * @param svd The symbols_vtor_data to use.
  */
 void cxx_dep_for_range_add( CXCursor range_expr_csr, bool is_const,
-                            bool maybe_const, symbols_visitor_data *svd );
+                            bool maybe_const, symbols_vtor_data *svd );
 
 /**
  * Records that a dependent call to \a overloaded_csr's name was seen, i.e., a
@@ -146,12 +146,12 @@ void cxx_dep_ref_add( CXCursor overloaded_csr );
  * range-based `for` statement on an object of the class \a cls_csr.
  *
  * @param cls_csr The class's cursor.
- * @param svd The symbols_visitor_data to use.  If found, \ref
- * symbols_visitor_data::cxx_for_range "cxx_for_range" is updated.
+ * @param svd The symbols_vtor_data to use.  If found, \ref
+ * symbols_vtor_data::cxx_for_range "cxx_for_range" is updated.
  * @return Returns `true` only if both are found.
  */
 NODISCARD
-bool cxx_find_begin_end( CXCursor cls_csr, symbols_visitor_data *svd );
+bool cxx_find_begin_end( CXCursor cls_csr, symbols_vtor_data *svd );
 
 /**
  * Records \a ref_csr if it is a specialization of a function template, i.e.,
