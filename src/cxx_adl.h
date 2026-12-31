@@ -39,6 +39,8 @@
 /**
  * @defgroup tidy-cxx-adl-group C++ ADL
  * Functions for dealing with C++ argument-dependent lookup (ADL).
+ *
+ * @sa https://en.wikipedia.org/wiki/Argument-dependent_name_lookup
  * @{
  */
 
@@ -47,7 +49,8 @@
 /**
  * Set of names referenced via an `OverloadedDeclRef` from within standard
  * headers, e.g., `operator<<`: such a reference is a dependent call that may
- * find user-defined functions by ADL when instantiated.
+ * find user-defined functions by argument-dependent lookup (ADL) when
+ * instantiated.
  *
  * @par Example
  * @parblock
@@ -85,8 +88,8 @@ extern hash_table_t cxx_adl_name_set;
  *
  * @remarks Classes (and enumerations) declared in standard headers are never
  * added to \a set, though their template arguments are still considered. A
- * user's function can't be found by ADL through `std` (or any other standard
- * namespace) alone.
+ * user's function can't be found by argument-dependent lookup (ADL) through
+ * `std` (or any other standard namespace) alone.
  *
  * @param type The type to collect from.
  * @param skip_top If `true`, the outermost class itself is not added (but its
