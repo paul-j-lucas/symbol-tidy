@@ -70,8 +70,9 @@ hash_table_t cxx_adl_name_set;
 ////////// local variables ////////////////////////////////////////////////////
 
 /**
- * Set of USRs of user-defined classes and enumerations that appear, at any
- * depth, as template arguments of types seen in user code.
+ * Set of USRs (Unified Symbol Resolutions) of user-defined classes and
+ * enumerations that appear, at any depth, as template arguments of types seen
+ * in user code.
  *
  * @remarks These are the classes that can make a user's function visible to
  * ADL from within an instantiation of a standard template.

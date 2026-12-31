@@ -45,8 +45,8 @@
 ////////// extern variables ///////////////////////////////////////////////////
 
 /**
- * Set of names of functions referenced via an `OverloadedDeclRef` from within
- * standard headers, e.g., `operator<<`.  Such a reference is a dependent call
+ * Set of function names referenced via an `OverloadedDeclRef` from within
+ * standard headers, e.g., `operator<<`: such a reference is a dependent call
  * that may find user-defined functions by ADL when instantiated.
  *
  * @remarks Lazily initialized.  Entries are strings stored internally.
@@ -56,9 +56,9 @@ extern hash_table_t cxx_adl_name_set;
 ////////// extern functions ///////////////////////////////////////////////////
 
 /**
- * Adds the USRs of the user-defined classes (and enumerations) in \a type to
- * \a set, descending through pointers, references, arrays, and, recursively,
- * template arguments.
+ * Adds the USRs (Unified Symbol Resolutions) of the user-defined classes (and
+ * enumerations) in \a type to \a set, descending through pointers, references,
+ * arrays, and, recursively, template arguments.
  *
  * @remarks Classes in standard headers are never added: a user's function
  * can't be found by ADL through `std` (or any other standard namespace) alone.
@@ -105,9 +105,9 @@ void cxx_adl_mark_roots( void );
 void cxx_adl_name_set_add( char const *name );
 
 /**
- * Adds the USRs of user-defined classes appearing as template arguments of
- * \a type to cxx_adl_type_set.  If \a type is a function type, its result and
- * parameter types are considered.
+ * Adds the USRs (Unified Symbol Resolutions) of user-defined classes appearing
+ * as template arguments of \a type to cxx_adl_type_set.  If \a type is a
+ * function type, its result and parameter types are considered.
  *
  * @param type The type to collect from.
  */

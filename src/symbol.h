@@ -266,8 +266,9 @@ struct tidy_symbol {
   } macro;
 
   /**
-   * For C++ functions only, USRs of user-defined classes and enumerations that
-   * appear in the parameter types of this function.
+   * For C++ functions only, USRs (Unified Symbol Resolutions) of user-defined
+   * classes and enumerations that appear in the parameter types of this
+   * function.
    *
    * @remarks
    * @parblock
