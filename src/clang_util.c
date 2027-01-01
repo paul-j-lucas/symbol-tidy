@@ -1895,6 +1895,42 @@ CXToken const* tidy_Token_getNext( CXToken const tokens[], unsigned token_count,
   return pnext_token;
 }
 
+bool tidy_Token_getNextCPPDirective( CXTranslationUnit tu,
+                                     CXToken const tokens[],
+                                     unsigned token_count,
+                                     unsigned *ptoken_idx,
+                                     unsigned *pend_line ) {
+  assert( tokens != NULL );
+  assert( ptoken_idx != NULL );
+  assert( pend_line != NULL );
+
+  for ( unsigned i = *ptoken_idx; i < token_count; ++i ) {
+    CXSourceLocation const sloc = clang_getTokenLocation( tu, tokens[i] );
+    if ( clang_Location_isInSystemHeader( sloc ) )
+      continue;
+    CXTokenKind token_kind = clang_getTokenKind( tokens[i] );
+    if ( token_kind != CXToken_Punctuation )
+      continue;
+    if ( !tidy_Token_isSpellingEqualTo( tu, tokens[i], "#" ) )
+      continue;
+
+    unsigned end_line = tidy_getSpellingLocation_Line( sloc );
+    for ( unsigned j = i + 1;
+          j < token_count &&
+          tidy_Token_continuesLine( tu, tokens, j, &end_line );
+          ++j ) {
+      token_kind = clang_getTokenKind( tokens[j] );
+      if ( token_kind != CXToken_Comment ) {
+        *ptoken_idx = j;
+        *pend_line = end_line;
+        return true;
+      }
+    } // for
+  } // for
+
+  return false;
+}
+
 CXToken const* tidy_Token_getPrev( CXToken const tokens[], int *ptoken_idx ) {
   assert( ptoken_idx != NULL );
 

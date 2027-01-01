@@ -203,32 +203,10 @@ static void source_cpp_visit( CXFile file, char const *file_path,
 
   CXCursor const tu_csr = clang_getTranslationUnitCursor( tu );
 
-  for ( unsigned i = 0; i < token_count; ++i ) {
-    CXSourceLocation const token_sloc =
-      clang_getTokenLocation( tu, tokens[i] );
-    if ( clang_Location_isInSystemHeader( token_sloc ) )
-      continue;
-
+  unsigned i = 0, end_line;
+  while ( tidy_Token_getNextCPPDirective( tu, tokens, token_count, &i,
+                                          &end_line ) ) {
     CXTokenKind token_kind = clang_getTokenKind( tokens[i] );
-    if ( token_kind != CXToken_Punctuation )
-      continue;
-    if ( !tidy_Token_isSpellingEqualTo( tu, tokens[i], "#" ) )
-      continue;
-    unsigned end_line = tidy_getSpellingLocation_Line( token_sloc );
-
-    // Find the directive name, if any, skipping comments.
-    bool found_name = false;
-    while ( !found_name && ++i < token_count &&
-            tidy_Token_continuesLine( tu, tokens, i, &end_line ) ) {
-      token_kind = clang_getTokenKind( tokens[i] );
-      found_name = token_kind != CXToken_Comment;
-    } // while
-    if ( !found_name ) {                // null directive
-      --i;                              // revisit this token
-      continue;
-    }
-
-    token_kind = clang_getTokenKind( tokens[i] );
     switch ( token_kind ) {
       case CXToken_Identifier:
         if ( tidy_Token_isSpellingEqualToAny( tu, tokens[i], "ifdef", "ifndef",
@@ -273,7 +251,7 @@ static void source_cpp_visit( CXFile file, char const *file_path,
 
 skip: clang_disposeString( token_cxs );
     } // while
-  } // for
+  } // while
 
   clang_disposeTokens( tu, tokens, token_count );
 }

@@ -1022,6 +1022,25 @@ CXToken const* tidy_Token_getNext( CXToken const tokens[], unsigned token_count,
                                    unsigned *ptoken_idx );
 
 /**
+ * Gets the next non-null preprocessor directive, if any.
+ *
+ * @param tu The translation unit of \a tokens.
+ * @param tokens The array of tokens.
+ * @param token_count The length of \a tokens.
+ * @param ptoken_idx A pointer to the index to start at.  If `true` is
+ * returned, it's updated to the index of the directive name.
+ * @param pend_line If `true` is returned, set to the line on which the
+ * directive name ends.
+ * @return Returns `true` only if a directive name was found.
+ */
+NODISCARD
+bool tidy_Token_getNextCPPDirective( CXTranslationUnit tu,
+                                     CXToken const tokens[],
+                                     unsigned token_count,
+                                     unsigned *ptoken_idx,
+                                     unsigned *pend_line );
+
+/**
  * Gets a pointer to the previous non-comment token in \a tokens, if any.
  *
  * @param tokens The array of tokens.
