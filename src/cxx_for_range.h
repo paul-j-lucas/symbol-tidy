@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef cxx_for_range_h
-#define cxx_for_range_h
+#ifndef tidy_cxx_for_range_h
+#define tidy_cxx_for_range_h
 
 /**
  * @file
@@ -175,5 +175,5 @@ void cxx_for_range_init( void );
 
 /** @} */
 
-#endif /* cxx_for_range_h */
+#endif /* tidy_cxx_for_range_h */
 /* vim:set et sw=2 ts=2: */

@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef cxx_adl_h
-#define cxx_adl_h
+#ifndef tidy_cxx_adl_h
+#define tidy_cxx_adl_h
 
 /**
  * @file
@@ -191,5 +191,5 @@ void cxx_adl_type_set_add( CXType type );
 
 /** @} */
 
-#endif /* cxx_adl_h */
+#endif /* tidy_cxx_adl_h */
 /* vim:set et sw=2 ts=2: */

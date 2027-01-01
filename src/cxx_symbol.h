@@ -18,8 +18,8 @@
 **      along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef cxx_symbol_h
-#define cxx_symbol_h
+#ifndef tidy_cxx_symbol_h
+#define tidy_cxx_symbol_h
 
 /**
  * @file
@@ -194,5 +194,5 @@ void cxx_var_tmpl_args_def_ctor_add_ref( CXType type, symbols_vtor_data *svd );
 
 /** @} */
 
-#endif /* cxx_symbol_h */
+#endif /* tidy_cxx_symbol_h */
 /* vim:set et sw=2 ts=2: */
