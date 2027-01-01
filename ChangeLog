@@ -1,5 +1,9 @@
 2026-12-31  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * clang_util.c, clang_util.h, source.c: Added
+     tidy_Token_getNextCPPDirective().
+   * clang_util.c, clang_util.h, source.c: Fixed handline of null preprpcessor
+     directives.
    * source.c: Removed "else" -- not needed.
 
 2026-12-29  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
