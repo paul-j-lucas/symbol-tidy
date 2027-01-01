@@ -2004,11 +2004,11 @@ int tidy_Token_isSpellingEqualToAny_impl( CXTranslationUnit tu, CXToken token,
                                           char const *values[static 1] ) {
   assert( values != NULL );
 
-  CXString const    cxs = clang_getTokenSpelling( tu, token );
-  char const *const cs = empty_if_null( clang_getCString( cxs ) );
-  int const         equal_idx = str_is_any( cs, values );
+  CXString const    token_cxs = clang_getTokenSpelling( tu, token );
+  char const *const token_cs = empty_if_null( clang_getCString( token_cxs ) );
+  int const         equal_idx = str_is_any( token_cs, values );
 
-  clang_disposeString( cxs );
+  clang_disposeString( token_cxs );
   return equal_idx;
 }
 
