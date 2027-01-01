@@ -632,7 +632,7 @@ bool tidy_Cursor_isSpellingEqualTo( CXCursor cursor, char const *value );
  */
 NODISCARD
 int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
-                                           char const *values[] );
+                                           char const *values[static 1] );
 
 /**
  * Gets whether \a cursor is a template parameter.
@@ -1130,7 +1130,7 @@ bool tidy_Token_isSpellingEqualTo( CXTranslationUnit tu, CXToken token,
  */
 NODISCARD
 int tidy_Token_isSpellingEqualToAny_impl( CXTranslationUnit tu, CXToken token,
-                                          char const *values[] );
+                                          char const *values[static 1] );
 
 /**
  * Gets the canonical, underlying type of \a type.

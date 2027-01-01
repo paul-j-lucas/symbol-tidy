@@ -1528,7 +1528,7 @@ bool tidy_Cursor_isSpellingEqualTo( CXCursor cursor, char const *value ) {
 }
 
 int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
-                                           char const *values[] ) {
+                                           char const *values[static 1] ) {
   assert( values != NULL );
 
   CXString const    cxs = clang_getCursorSpelling( cursor );
@@ -2009,7 +2009,7 @@ bool tidy_Token_isSpellingEqualTo( CXTranslationUnit tu, CXToken token,
 }
 
 int tidy_Token_isSpellingEqualToAny_impl( CXTranslationUnit tu, CXToken token,
-                                          char const *values[] ) {
+                                          char const *values[static 1] ) {
   assert( values != NULL );
 
   CXString const    cxs = clang_getTokenSpelling( tu, token );
