@@ -2,7 +2,7 @@
 **      symbol-tidy -- Symbol tidier
 **      src/symbol-tidy.h
 **
-**      Copyright (C) 2026  Paul J. Lucas, et al.
+**      Copyright (C) 2026-2027  Paul J. Lucas, et al.
 **
 **      This program is free software: you can redistribute it and/or modify
 **      it under the terms of the GNU General Public License as published by
@@ -50,7 +50,7 @@
 /**
  * **symbol-tidy** latest copyright year.
  */
-#define TIDY_COPYRIGHT_YEAR       "2026"
+#define TIDY_COPYRIGHT_YEAR       "2027"
 
 /**
  * **symbol-tidy** license.
