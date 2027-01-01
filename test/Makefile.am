@@ -37,6 +37,7 @@ TESTS=	tests/anon-class.test \
 	tests/labels.test \
 	tests/macro_get_params.test \
 	tests/macro-param.test \
+	tests/macro-root.test \
 	tests/macro-twice-1.test \
 	tests/macro-twice-2.test \
 	tests/main-static.test \
