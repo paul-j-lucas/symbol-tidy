@@ -991,6 +991,22 @@ bool tidy_spellingLocation_isEqual( CXSourceLocation i_loc,
                                     CXSourceLocation j_loc );
 
 /**
+ * Gets whether a token continues a logical line.
+ *
+ * @param tu The translation unit of \a tokens.
+ * @param tokens The array of tokens.
+ * @param token_idx The index of the token to check.
+ * @param plast_line A pointer to the line on which the logical line currently
+ * ends.  If `true` is returned, it's updated to the line on which the token
+ * ends.
+ * @return Returns `true` only if `tokens[token_idx]` isn't separated from what
+ * came before by a newline that is neither escaped nor inside a comment.
+ */
+NODISCARD
+bool tidy_Token_continuesLine( CXTranslationUnit tu, CXToken const tokens[],
+                               unsigned token_idx, unsigned *pend_line );
+
+/**
  * Gets a pointer to the next non-comment token in \a tokens, if any.
  *
  * @param tokens The array of tokens.

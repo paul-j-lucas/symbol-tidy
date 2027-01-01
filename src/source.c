@@ -214,8 +214,19 @@ static void source_cpp_visit( CXFile file, char const *file_path,
       continue;
     if ( !tidy_Token_isSpellingEqualTo( tu, tokens[i], "#" ) )
       continue;
-    if ( unlikely( ++i == token_count ) )
-      break;                            // LCOV_EXCL_LINE
+    unsigned end_line = tidy_getSpellingLocation_Line( token_sloc );
+
+    // Find the directive name, if any, skipping comments.
+    bool found_name = false;
+    while ( !found_name && ++i < token_count &&
+            tidy_Token_continuesLine( tu, tokens, i, &end_line ) ) {
+      token_kind = clang_getTokenKind( tokens[i] );
+      found_name = token_kind != CXToken_Comment;
+    } // while
+    if ( !found_name ) {                // null directive
+      --i;                              // revisit this token
+      continue;
+    }
 
     token_kind = clang_getTokenKind( tokens[i] );
     switch ( token_kind ) {
@@ -236,17 +247,10 @@ static void source_cpp_visit( CXFile file, char const *file_path,
         continue;
     } // switch
 
-    unsigned last_line = tidy_getSpellingLocation_Line( token_sloc );
-
     while ( ++i < token_count ) {
-      unsigned const token_line =
-        tidy_getTokenLocation_Line( tu, tokens[i] );
-      if ( token_line > last_line ) {
-        if ( !tidy_isEscapedNewline( tu, tokens, i ) ) {
-          --i;
-          break;
-        }
-        last_line = token_line;
+      if ( !tidy_Token_continuesLine( tu, tokens, i, &end_line ) ) {
+        --i;
+        break;
       }
 
       token_kind = clang_getTokenKind( tokens[i] );

@@ -1856,6 +1856,26 @@ bool tidy_Location_isFromFile( CXSourceLocation sloc, CXFile file ) {
   return loc_file != NULL && clang_File_isEqual( loc_file, file );
 }
 
+bool tidy_Token_continuesLine( CXTranslationUnit tu, CXToken const tokens[],
+                               unsigned token_idx, unsigned *pend_line ) {
+  assert( tokens != NULL );
+  assert( pend_line != NULL );
+
+  unsigned const token_line =
+    tidy_getTokenLocation_Line( tu, tokens[ token_idx ] );
+
+  if ( token_line > *pend_line &&
+       !tidy_isEscapedNewline( tu, tokens, token_idx ) ) {
+    return false;
+  }
+
+  CXSourceRange const range = clang_getTokenExtent( tu, tokens[ token_idx ] );
+  CXSourceLocation const end_sloc = clang_getRangeEnd( range );
+  *pend_line = tidy_getSpellingLocation_Line( end_sloc );
+
+  return true;
+}
+
 CXToken const* tidy_Token_getNext( CXToken const tokens[], unsigned token_count,
                                    unsigned *ptoken_idx ) {
   assert( ptoken_idx != NULL );
