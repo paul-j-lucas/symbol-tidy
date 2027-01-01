@@ -1,3 +1,9 @@
+2027-01-01  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * test/Makefile.am, macro-root.c, macro-root.out, macro-root.test: Added
+     macro is_root test.
+   * cxx_adl.h, cxx_for_range.h, cxx_symbol.h: Inserted tidy_.
+
 2026-12-31  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
    * clang_util.c, clang_util.h, source.c: Added
