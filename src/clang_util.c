@@ -1533,15 +1533,7 @@ int tidy_Cursor_isSpellingEqualToAny_impl( CXCursor cursor,
 
   CXString const    cxs = clang_getCursorSpelling( cursor );
   char const *const cs = empty_if_null( clang_getCString( cxs ) );
-
-  int equal_idx = -1;
-
-  for ( int i = 0; values[i] != NULL; ++i ) {
-    if ( strcmp( cs, values[i] ) == 0 ) {
-      equal_idx = i;
-      break;
-    }
-  } // for
+  int const         equal_idx = str_is_any( cs, values );
 
   clang_disposeString( cxs );
   return equal_idx;
@@ -2014,15 +2006,7 @@ int tidy_Token_isSpellingEqualToAny_impl( CXTranslationUnit tu, CXToken token,
 
   CXString const    cxs = clang_getTokenSpelling( tu, token );
   char const *const cs = empty_if_null( clang_getCString( cxs ) );
-
-  int equal_idx = -1;
-
-  for ( int i = 0; values[i] != NULL; ++i ) {
-    if ( strcmp( cs, values[i] ) == 0 ) {
-      equal_idx = i;
-      break;
-    }
-  } // for
+  int const         equal_idx = str_is_any( cs, values );
 
   clang_disposeString( cxs );
   return equal_idx;
