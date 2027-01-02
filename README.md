@@ -2,15 +2,19 @@
 
 ## Introduction
 
+C or C++ compilers
+can typically only warn you about redundant or unused symbols
+in a single source file;
 **symbol-tidy** (**Tidy**) is a command-line tool
-that allows you to tidy-up symbols
-in a set of either C or C++ source files
-comprising a program.
-Specifically,
-**Tidy** can warn you about:
+that can warn you about such symbols
+across **_all_** C or C++ source files
+comprising an entire program or library,
+specifically:
 
-+ Unused symbols, specifically unused functions, labels, macros, parameters,
-  types, and variables.
++ Unused symbols, specifically unused functions
+  (including those with external linkage, i.e., _not_ `static`),
+  labels, macros, parameters, types, and variables
+  (also including those with external linkage).
 
 + Functions or variables with unneeded external linkage
   that could instead be declared `static`.
@@ -20,12 +24,6 @@ Specifically,
 + Unneeded function forward declarations.
 
 + Undefined symbols.
-
-C or C++ compilers can only warn you about redundant
-or unused
-symbols
-in a single source file;
-**Tidy** can warn you about the above across **_all_** source files.
 
 **symbol-tidy** has a companion
 [**include-tidy**](https://github.com/paul-j-lucas/include-tidy/)
