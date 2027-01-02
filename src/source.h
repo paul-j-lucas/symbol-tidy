@@ -54,6 +54,7 @@ typedef struct tidy_source        tidy_source;
  */
 struct tidy_source {
   char const         *path;             ///< Source file's path.
+  CXTranslationUnit   tu;               ///< Translation unit for \ref path.
   CXFile              file;             ///< The file for \ref path.
   unsigned            tsid;             ///< Unique source ID.
   enum CXLanguageKind lang;             ///< Language of source file.
@@ -63,8 +64,6 @@ struct tidy_source {
    * pass to `clang_parseTranslationUnit2` corresponding to \ref lang.
    */
   array_t const      *ptu_argv;
-
-  CXTranslationUnit   tu;               ///< Translation unit.
 };
 
 ////////// extern functions ///////////////////////////////////////////////////
