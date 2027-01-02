@@ -239,17 +239,14 @@ static void source_cpp_visit( CXFile file, char const *file_path,
         clang_getTokenSpelling( tu, tokens[i] );
       char const *const token_cs = clang_getCString( token_cxs );
 
-      if ( strcmp( token_cs, "defined" ) == 0 )
-        goto skip;
-      if ( strcmp( token_cs, "__has_include" ) == 0 )
-        goto skip;
+      if ( str_is_any_list( token_cs, "defined", "__has_include" ) == -1 ) {
+        CXCursor const sym_csr = tidy_getCursorByName( token_cs, tu_csr );
+        tidy_symbol *const sym = symbol_add( sym_csr, svd );
+        if ( sym != NULL )
+          sym->is_root = true;
+      }
 
-      CXCursor const sym_csr = tidy_getCursorByName( token_cs, tu_csr );
-      tidy_symbol *const sym = symbol_add( sym_csr, svd );
-      if ( sym != NULL )
-        sym->is_root = true;
-
-skip: clang_disposeString( token_cxs );
+      clang_disposeString( token_cxs );
     } // while
   } // while
 
