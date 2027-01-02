@@ -1,5 +1,10 @@
+2027-01-02  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
+
+   * source.c: Now using str_is_any_list.
+
 2027-01-01  Paul J. Lucas <7366785+paul-j-lucas@users.noreply.github.com>
 
+   * str_util_test.c: Updated str_is_any test.
    * clang_util.c, str_util.c, str_util.h, verbose.c: Made str_is_any return
      int.
    * clang_util.c, clang_util.h: Added static 1.
